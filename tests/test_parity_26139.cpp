@@ -2096,6 +2096,9 @@ void w5_w1_leftovers() {
     const PreparedDefinition& sz = def_for("TS0601", "_TZE204_b8vxct9l");
     check(w5_enum(sz, "relay_mode", {"auto", "manual"}) && w5_enum(sz, "radar_mode", {"people_on", "people_off"}),
           "SZLR08T relay_mode / radar_mode enums");
+    // ZT08: the def already carries kFzTuyaMcuSyncTime; zt08ClockSync answers in the 1970 epoch.
+    for (const char* manu : {"_TZE284_hodyryli", "_TZE2841000000_hodyryli"})
+        check(::zhc::tuya::time_start(def_for("TS0601", manu), manu, "TS0601") == 1, "ZT08 answers mcuSyncTime (1970)");
 }
 
 }  // namespace

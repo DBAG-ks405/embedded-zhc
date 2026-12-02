@@ -188,6 +188,7 @@ across the ZHAC platform.
 - **z2m v26.139.0 parity, wave 5 (Tuya).** Same branch and ledger.
   - HOBEIAN ZG-205Z/A matches z2m's fingerprints (TS0225 `_TZE200_2aaelwxk` / `_TZE200_crq3r3la` / `_TZD200_sjq0qok6` / `_TZD200_1a9lu9iy`, CK-BL702-MWS-01(7016) from HOBEIAN / `_TZE200_crq3r3la`, zigbee models ZG-205Z/A / HS205Z/A / HS205Z, white label HYSYIOT HS205Z/A) with `motion_state` and z2m's controls; ZG-205ZL also matches TS0225 `_TZE200_hl0ss9oa` / `_TZE200_y4mdop0b` and CK-BL702-MWS-01(7016) from ZGAF-205L.
   - Tuya TS0301_dual_rail (`_TZE210_inpjmc0h` / `_TZE210_yqwse3h5`, Yooksmart YKV24SAED): `position_bottom` / `position_top` and `state_bottom` / `state_top` come from the position reports only (bottom inverted, values above 100 ignored); echoes of the open / close / set-position commands no longer overwrite them.
+  - Tuya ZT08 (`_TZE284_hodyryli` / `_TZE2841000000_hodyryli`) gets the time for its LCD clock: the hub answers its time requests in the 1970 epoch, as z2m does; they went unanswered.
 
 ### Changed
 

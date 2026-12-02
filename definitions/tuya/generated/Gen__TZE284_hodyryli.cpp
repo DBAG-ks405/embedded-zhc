@@ -3,6 +3,10 @@
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_hodyryli).
 // Hand-fixed (z2m v26.139.0, tuya.ts #ZT08): DP1 / DP38 temperatures are signed
 // 16-bit with a junk upper word (`(v << 16) >> 16`), hence kTuyaDpFlagSigned16.
+// Hand-fixed (z2m v26.139.0, tuya.ts #ZT08): fzLocal.zt08ClockSync answers mcuSyncTime with
+// UTC + local seconds since 1970, so `.tuya_time_start=1` (kFzTuyaMcuSyncTime is already in
+// the fz list). Not ported: its DP17 write 500 ms after the reply, and DP17 `time_format`
+// (upstream decodes it with valueConverter.onOff, ON / OFF, under a 12h / 24h enum).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -73,5 +77,6 @@ extern const PreparedDefinition kDefGen__TZE284_hodyryli{
     .to_zigbee=kTz__TZE284_hodyryli,
     .to_zigbee_count=sizeof(kTz__TZE284_hodyryli)/sizeof(kTz__TZE284_hodyryli[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),
-    .on_event=nullptr };
+    .on_event=nullptr,
+    .tuya_time_start=1 };
 }  // namespace zhc::devices::tuya
