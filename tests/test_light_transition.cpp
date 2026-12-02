@@ -253,6 +253,81 @@ void onoff_restore_clears_saved_level() {
     CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0xFE, 0x19, 0x00}));
 }
 
+// z2m clears "turned off with transition" on a brightness write (toZigbee.ts
+// 1383) and on a plain OFF while the state is ON (1320-1329): the light is
+// no longer where the fade left it, so the next ON must not jump back to the
+// saved level. Both also drop the saved level (as R16).
+void brightness_write_clears_fade_memory() {
+    Rig g; auto def = def_of(kLightTz);
+    shadow("1", "200");
+    g.ctx.transition_ds = 25;
+    g.send(def, "state", str("OFF"));                       // fade off at 200
+    CHECK(g.level() == 200 && g.flags() != 0);
+    shadow("1", "100");                                     // the light is on again
+    g.ctx.transition_ds = kTransitionUnset;
+    CHECK(frame_is(g.send(def, "brightness", uns(100)), g.buf, kLevel, 0x04, {100, 0x00, 0x00}));
+    CHECK(g.level() == 0);
+    CHECK(g.flags() == 0);
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kOnOff, 0x01, {}));
+    // With a transition the next ON falls back to the shadow brightness.
+    g.ctx.transition_ds = 25;
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {100, 0x19, 0x00}));
+}
+
+// Brightness 0 is an off, not a new level: the fade memory stays.
+void brightness_zero_write_keeps_fade_memory() {
+    Rig g; auto def = def_of(kLightTz);
+    shadow("1", "200");
+    g.ctx.transition_ds = 25;
+    g.send(def, "state", str("OFF"));
+    g.ctx.transition_ds = kTransitionUnset;
+    g.send(def, "brightness", uns(0));
+    CHECK(g.level() == 200);
+    CHECK(g.flags() != 0);
+}
+
+void plain_off_while_on_clears_fade_memory() {
+    Rig g; auto def = def_of(kLightTz);
+    shadow("1", "200");
+    g.ctx.transition_ds = 25;
+    g.send(def, "state", str("OFF"));                       // fade off at 200
+    CHECK(g.level() == 200 && g.flags() != 0);
+    shadow("1", "100");                                     // turned on elsewhere, at 100
+    g.ctx.transition_ds = kTransitionUnset;
+    CHECK(frame_is(g.send(def, "state", str("OFF")), g.buf, kOnOff, 0x00, {}));
+    CHECK(g.level() == 0);
+    CHECK(g.flags() == 0);
+    shadow("0", "0");
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kOnOff, 0x01, {}));
+    // A TOGGLE that turns an ON light off, with no transition, forgets it too.
+    Rig h; auto def2 = def_of(kLightTz);
+    shadow("1", "200");
+    h.ctx.transition_ds = 25;
+    h.send(def2, "state", str("OFF"));
+    shadow("1", "100");
+    h.ctx.transition_ds = kTransitionUnset;
+    CHECK(frame_is(h.send(def2, "state", str("TOGGLE")), h.buf, kOnOff, 0x02, {}));
+    CHECK(h.level() == 0);
+    CHECK(h.flags() == 0);
+}
+
+// A plain OFF while the shadow says OFF (or nothing) is no news: the memory stays.
+void plain_off_while_off_keeps_fade_memory() {
+    Rig g; auto def = def_of(kLightTz);
+    shadow("1", "200");
+    g.ctx.transition_ds = 25;
+    g.send(def, "state", str("OFF"));
+    g.ctx.transition_ds = kTransitionUnset;
+    shadow("0", "0");
+    CHECK(frame_is(g.send(def, "state", str("OFF")), g.buf, kOnOff, 0x00, {}));
+    shadow(nullptr, nullptr);
+    CHECK(frame_is(g.send(def, "state", str("OFF")), g.buf, kOnOff, 0x00, {}));
+    CHECK(g.level() == 200);
+    CHECK(g.flags() != 0);
+    shadow("0", "0");
+    CHECK(frame_is(g.send(def, "state", str("ON")), g.buf, kLevel, 0x04, {0xC8, 0x00, 0x00}));
+}
+
 void onoff_plain_without_transition_unchanged() {
     Rig g; auto def = def_of(kLightTz);
     shadow("1", "200");
@@ -413,6 +488,10 @@ int main() {
         CASE(onoff_fade_on_restores),
         CASE(onoff_on_plain_after_restore),
         CASE(onoff_restore_clears_saved_level),
+        CASE(brightness_write_clears_fade_memory),
+        CASE(brightness_zero_write_keeps_fade_memory),
+        CASE(plain_off_while_on_clears_fade_memory),
+        CASE(plain_off_while_off_keeps_fade_memory),
         CASE(onoff_plain_without_transition_unchanged),
         CASE(transition_zero_is_specified),
         CASE(onoff_transition_non_light_stays_genonoff),

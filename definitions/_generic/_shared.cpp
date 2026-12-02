@@ -2387,6 +2387,18 @@ void level_mem_store(RuntimeContext& ctx, const LevelMem& m) {
         std::memcpy(st->scratch.data() + kLevelMemOff, &m, sizeof(m));
 }
 
+// The light is no longer where a fade left it (brightness written, or turned
+// off plainly while on, as z2m clears turnedOffWithTransition): drop the
+// remembered level and the fact, so the next ON does not jump back to it.
+void level_mem_forget(RuntimeContext& ctx) {
+    LevelMem m{};
+    if (level_mem_load(ctx, m) && (m.level || m.flags)) {
+        m.level = 0;
+        m.flags = 0;
+        level_mem_store(ctx, m);
+    }
+}
+
 // The shadow's on/off state, from the host's text ("1"/"0" from the hub's
 // shadow, or "ON"/"OFF"): 1 on, 0 off, -1 unknown (no hook, nothing kept).
 int shadow_on(const RuntimeContext& ctx) {
@@ -2452,6 +2464,8 @@ bool tz_on_off(std::string_view key, const Value& input,
     //     remembered level, else the shadow's, else 254 (z2m reads onLevel
     //     first; the previous brightness is its fallback), clearing the fact
     //     and the remembered level.
+    // A plain OFF while the shadow says ON, and a brightness write (tz_brightness),
+    // forget both: the light is no longer where the fade left it.
     // TOGGLE takes its target from the shadow; unknown stays a plain toggle,
     // and so does any case above that does not apply.
     if (self.cluster_id == 0x0006 && light_fade_def(def)) {
@@ -2483,6 +2497,11 @@ bool tz_on_off(std::string_view key, const Value& input,
             out_frame[5] = static_cast<std::uint8_t>(t >> 8);
             ctx.tz_cluster_override = 0x0008;
             if (have) level_mem_store(ctx, mem);
+            return true;
+        }
+        if (target == 0 && cur == 1) {      // plain OFF (or toggle off) of a light that is on
+            if (!write_header(out_frame, cmd, /*payload_len=*/0, out_size)) return false;
+            level_mem_forget(ctx);
             return true;
         }
     }
@@ -2530,6 +2549,7 @@ bool tz_brightness(std::string_view key, const Value& input,
     out_frame[3] = static_cast<std::uint8_t>(level);
     out_frame[4] = static_cast<std::uint8_t>(t & 0xFF);
     out_frame[5] = static_cast<std::uint8_t>(t >> 8);
+    if (level != 0) level_mem_forget(ctx);      // a new level: the fade memory is stale
     return true;
 }
 
