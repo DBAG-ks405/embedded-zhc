@@ -140,13 +140,13 @@ static void test_sensor_enum_decode() {
     assert(s->str && std::strcmp(s->str, "OU") == 0);
 }
 
-// Bonus: multi-DP frame (state+sensor) decodes both keys in one pass.
+// Bonus: multi-DP frame (system_mode+sensor) decodes both keys in one pass.
 // Mirrors the wire shape z2m sees when the device batches several DPs.
 static void test_multi_dp_frame_decodes_all_keys() {
     const std::uint8_t kBoolOff[] = { 0x00 };
     const std::uint8_t kEnum0[]   = { 0x00 };
     const TuyaDpRecord recs[] = {
-        { 1,  0x01, std::span<const std::uint8_t>(kBoolOff, 1) },  // state=false
+        { 1,  0x01, std::span<const std::uint8_t>(kBoolOff, 1) },  // system_mode=off
         { 43, 0x04, std::span<const std::uint8_t>(kEnum0,   1) },  // sensor=IN
     };
 
@@ -158,8 +158,9 @@ static void test_multi_dp_frame_decodes_all_keys() {
         devices::moes::kDef_BHT_002, raw, ctx);
     assert(result.any_matched);
 
-    const Value* st = result.merged.find("state");
-    assert(st && st->type == ValueType::Bool && st->b == false);
+    const Value* sm = result.merged.find("system_mode");
+    assert(sm && sm->type == ValueType::StringRef && std::strcmp(sm->str, "off") == 0);
+    assert(!result.merged.find("state"));
 
     const Value* s  = result.merged.find("sensor");
     assert(s && s->type == ValueType::StringRef);
@@ -377,6 +378,54 @@ static void test_running_state_inverted() {
     }
 }
 
+// DP1 `state`: z2m (legacy.ts:1902-1909) `system_mode: value ? "heat" : "off"`,
+// written by moes_thermostat_standby as sendDataPointBool(state, value === "heat").
+// The key is `system_mode` only; no `state` is decoded, written or exposed.
+static void test_dp1_true_decodes_system_mode_heat() {
+    for (const auto* def : kFamily) {
+        assert(is_str(decode_dp(*def, 1, 0x01, {0x01}, "system_mode"), "heat"));
+        assert(!decode_dp(*def, 1, 0x01, {0x01}, "state").found);
+    }
+}
+
+static void test_dp1_false_decodes_system_mode_off() {
+    for (const auto* def : kFamily) {
+        assert(is_str(decode_dp(*def, 1, 0x01, {0x00}, "system_mode"), "off"));
+        assert(!decode_dp(*def, 1, 0x01, {0x00}, "state").found);
+    }
+}
+
+static void test_system_mode_heat_encodes_dp1_true() {
+    for (const auto* def : kFamily)
+        assert(encode(*def, "system_mode", str_v("heat")) == dp_frame(1, 0x01, {0x01}));
+}
+
+static void test_system_mode_off_encodes_dp1_false() {
+    for (const auto* def : kFamily)
+        assert(encode(*def, "system_mode", str_v("off")) == dp_frame(1, 0x01, {0x00}));
+}
+
+// Only `off` and `heat` exist on this thermostat; z2m's expose lists no other.
+static void test_system_mode_cool_refused() {
+    for (const auto* def : kFamily) {
+        assert(encode(*def, "system_mode", str_v("cool")).empty());
+        assert(encode(*def, "system_mode", str_v("auto")).empty());
+    }
+}
+
+static void test_bht002_defs_expose_system_mode_not_state() {
+    for (const auto* def : kFamily) {
+        const Expose* x = find_expose(*def, "system_mode");
+        assert(x && x->type == ExposeType::Enum && x->access == Access::StateSet);
+        assert(x->enum_count == 2 && std::strcmp(x->enum_values[0], "off") == 0 &&
+               std::strcmp(x->enum_values[1], "heat") == 0);
+        assert(!find_expose(*def, "state"));
+        assert(encode(*def, "state", str_v("ON")).empty());
+        Value on{}; on.type = ValueType::Bool; on.b = true;
+        assert(encode(*def, "state", on).empty());
+    }
+}
+
 // DP2 moesHold: truthy = program. DP3 moesScheduleEnable: inverted. The
 // write sends both as enums (z2m moes_thermostat_mode), here in one frame.
 static void test_preset() {
@@ -530,6 +579,12 @@ int main() {
     test_program_round_trip();
     test_program_encode_rejects_malformed();
     test_running_state_inverted();
+    test_dp1_true_decodes_system_mode_heat();
+    test_dp1_false_decodes_system_mode_off();
+    test_system_mode_heat_encodes_dp1_true();
+    test_system_mode_off_encodes_dp1_false();
+    test_system_mode_cool_refused();
+    test_bht002_defs_expose_system_mode_not_state();
     test_preset();
     test_calibration();
     test_exposes();

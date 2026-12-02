@@ -6,7 +6,8 @@
 // legacy.tz.moes_thermostat_*, tuyaBase({forceTimeUpdates, timeStart: "1970"}).
 //
 //   DP   key                            z2m
-//    1   state                          system_mode heat/off (kept as the on/off bool)
+//    1   system_mode                    off/heat (z2m: value ? "heat" : "off"; write
+//                                       value === "heat"); no `state` key
 //    2   preset                         moesHold: truthy = program, else hold
 //    3   preset                         moesScheduleEnable: truthy = hold (inverted)
 //   16   current_heating_setpoint       ┐
@@ -50,6 +51,7 @@ constexpr TuyaEnumEntry kSensor[]  = { {0, "IN"}, {1, "AL"}, {2, "OU"} };
 constexpr TuyaEnumEntry kHold[]    = { {0, "hold"}, {1, "program"} };   // DP2
 constexpr TuyaEnumEntry kSchedEn[] = { {0, "program"}, {1, "hold"} };   // DP3
 constexpr TuyaEnumEntry kValve[]   = { {0, "heat"}, {1, "idle"} };      // DP36
+constexpr TuyaEnumEntry kSysMode[] = { {0, "off"}, {1, "heat"} };       // DP1
 
 bool local_temp(const TuyaDpMapEntry& e, const Value& raw, bool wrap, Payload& out) {
     if (raw.type != ValueType::Int) return false;
@@ -83,7 +85,7 @@ constexpr std::array<TuyaDpMapEntry, 14> entries(std::int32_t div, std::int32_t 
     using ::zhc::TuyaDpType;
     using ::zhc::tuya::kTuyaDpFlagBoolEnum;
     return {{
-        { 1,   "state",                         TuyaDpType::Bool,    1,        nullptr,  0 },
+        { 1,   "system_mode",                   TuyaDpType::Bool,    1,        kSysMode, 2, kTuyaDpFlagBoolEnum },
         { 2,   "preset",                        TuyaDpType::Bool,    1,        kHold,    2, kTuyaDpFlagBoolEnum },
         { 3,   "preset",                        TuyaDpType::Bool,    1,        kSchedEn, 2, kTuyaDpFlagBoolEnum },
         { 16,  "current_heating_setpoint",      TuyaDpType::Numeric, div,      nullptr,  0 },
@@ -181,6 +183,7 @@ const TzConverter* const kTz_raw_temp[]    = { &kTzPreset, &kTzCalibration, &kTz
 
 constexpr const char* kPresetValues[]  = { "hold", "program" };
 constexpr const char* kRunningValues[] = { "idle", "heat" };
+constexpr const char* kSysModeValues[] = { "off", "heat" };
 constexpr const char* kSensorValues[]  = { "IN", "AL", "OU" };
 
 // z2m ranges: setpoint 5-90, deadzone 0-5 step 1, max limit 0-80, min limit 1-10
@@ -205,7 +208,7 @@ constexpr std::array<Expose, 12> exposes(std::int32_t setpoint_step) {
         { "preset",                        ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kPresetValues, 2 },
         { "sensor",                        ExposeType::Enum,    Access::StateSet, nullptr, "Select temperature sensor to use",
           kSensorValues, 3, ExposeCategory::Config },
-        { "state",                         ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
+        { "system_mode",                   ExposeType::Enum,    Access::StateSet, nullptr, nullptr, kSysModeValues, 2 },
         { "running_state",                 ExposeType::Enum,    Access::State,    nullptr, nullptr, kRunningValues, 2 },
         { "program",                       ExposeType::String,  Access::StateSet, nullptr, nullptr, nullptr, 0 },
     }};

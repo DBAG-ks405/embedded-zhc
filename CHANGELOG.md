@@ -10,6 +10,8 @@ across the ZHAC platform.
 
 ### Changed
 
+- BHT-002: on/off is now `system_mode` (`off` / `heat`), as in z2m. Rules and automations that used `state` on these thermostats must switch to `system_mode`.
+
 - **z2m fingerprint manufacturers restored as exact pairs (170 defs): some devices now resolve to another definition.** The old generator kept only the modelID of a z2m `fingerprint: [{modelID, manufacturerName}]` entry, so the modelID matched for any manufacturer. Those defs now carry the exact `(modelID, manufacturerName)` pair (`fingerprints`, matcher Pass 0) and lose the plain modelID; a fingerprint-only def has `zigbee_models = nullptr`. Swept with `zhac-tools/parity/gate_fingerprints.py` (`--check` exits 0). What changes for devices:
   - A modelID that z2m lists only together with a manufacturer no longer resolves for any other manufacturer (about 380 pairs, e.g. AduroSmart, Candeo, Hilux, Heatit, Paulmann). A device with such a modelID and an unlisted manufacturer is unknown now, as in z2m; before, the first definition listing the modelID took it.
   - The six DOMRAEM DOM-Z-105P controllers (`RGB`, `RGBW`, `RGBWC`, `CCT`, `WW/CW`, `DIMMER`) carry their `DOMRAEM` pair: a unit reporting `RGB` / `RGBW` / `DIMMER` with that manufacturer no longer resolves to the Paulmann / CTM defs that claimed the bare modelID. Their vendor name, exposes and converters follow in later changes.
