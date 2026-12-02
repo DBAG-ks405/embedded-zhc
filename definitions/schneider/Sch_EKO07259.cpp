@@ -17,10 +17,11 @@
 // manuSpecific / custom clusters with no generic converter in tree.
 // regulator_level (z2m v26.125.0): heating output % in regulator mode (P9),
 // cycle-time cluster 0xFF16 attr 0x0000 (mfg 0x105E), as on CCTFR6000.
-// temperature_ambient (EP 2) / temperature_floor (EP 3) (z2m v26.133.0,
-// m.temperature({endpointNames: ["ambient", "floor"], reporting: false})):
-// generic msTemperatureMeasurement decode, suffixed by the endpoint map. No
-// bind / report, as upstream: values arrive when the device sends them.
+// temperature_ambient (EP 2) / temperature_floor (EP 3) (z2m v26.133.0
+// m.temperature({endpointNames: ["ambient", "floor"]})): generic
+// msTemperatureMeasurement decode, suffixed by the endpoint map. z2m v26.138.0
+// configures them (reporting 10 s .. 1 h, change 10; v26.133.0 had
+// reporting: false), so both endpoints are bound and reported here too.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::schneider {
@@ -67,6 +68,13 @@ constexpr Expose kAutoExposes[] = {
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0702},
     {1, 0x0201},
+    {2, 0x0402},
+    {3, 0x0402},
+};
+
+constexpr ReportingSpec kReports[] = {
+    {2, 0x0402, 0x0000, 0x29, 10, 3600, 10, 0},
+    {3, 0x0402, 0x0000, 0x29, 10, 3600, 10, 0},
 };
 
 extern const PreparedDefinition kDef_EKO07259{
@@ -80,6 +88,7 @@ extern const PreparedDefinition kDef_EKO07259{
     .to_zigbee=kTz_EKO07259, .to_zigbee_count=sizeof(kTz_EKO07259)/sizeof(kTz_EKO07259[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
     .endpoint_map       = kEndpoints_EKO07259,
     .endpoint_map_count = sizeof(kEndpoints_EKO07259)/sizeof(kEndpoints_EKO07259[0]),
 };

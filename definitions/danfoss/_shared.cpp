@@ -64,9 +64,8 @@ constexpr DanfossAttrEntry kHvacThermostatAttrs[] = {
     { 0x4031, "heat_required",                DType::Bool },  // BOOLEAN ro
     { 0x4032, "load_balancing_enable",        DType::Bool },  // BOOLEAN
     { 0x4040, "load_room_mean",               DType::Int  },  // INT16
-    { 0x404c, "load_estimate",                DType::Int  },  // INT16 ro
-    { 0x404d, "adaption_run_status",          DType::Uint },  // BITMAP8 ro
-    { 0x404e, "adaption_run_settings",        DType::Uint },  // BITMAP8
+    { 0x404a, "load_estimate",                DType::Int  },  // INT16 ro
+    // 0x404b..0x404e (offset, adaptation run) decode through kAdaptationMap below.
     { 0x404f, "preheat_status",               DType::Bool },  // BOOLEAN ro
     { 0x4051, "window_open_feature",          DType::Bool },  // BOOLEAN
     // Icon-side helper attrs (also under hvacThermostat):
@@ -75,12 +74,34 @@ constexpr DanfossAttrEntry kHvacThermostatAttrs[] = {
     { 0x4120, "room_floor_sensor_mode",       DType::Uint },  // ENUM8 ro
 };
 
+// Regulation setpoint offset (0x404b INT8, scale 10) and the adaptation run
+// (0x404c control ENUM8, 0x404d status BITMAP8, 0x404e settings BITMAP8).
+// These ids were one off (0x404c..0x404e) before z2m v26.139.0 parity, so the
+// writes hit the neighbouring attribute. Status values per z2m v26.139.0
+// (lost 4, lost_in_progress 5).
+constexpr ::zhc::generic::ZclWriteLookup kLkRunControl[] = {
+    {"idle", 0}, {"initiate_adaptation", 1}, {"cancel_adaptation", 2},
+};
+constexpr ::zhc::generic::ZclWriteLookup kLkRunStatus[] = {
+    {"none", 0}, {"in_progress", 1}, {"found", 2}, {"lost", 4}, {"lost_in_progress", 5},
+};
+constexpr ::zhc::generic::ZclAttrRow kAdaptationRows[] = {
+    { 0x404b, "regulation_setpoint_offset", 10 },
+    { 0x404c, "adaptation_run_control",  1, kLkRunControl, sizeof(kLkRunControl) / sizeof(kLkRunControl[0]) },
+    { 0x404d, "adaptation_run_status",   1, kLkRunStatus,  sizeof(kLkRunStatus) / sizeof(kLkRunStatus[0]) },
+    { 0x404e, "adaptation_run_settings", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool },
+};
+constexpr ::zhc::generic::ZclAttrMap kAdaptationMap{
+    kAdaptationRows, sizeof(kAdaptationRows) / sizeof(kAdaptationRows[0]),
+};
+constexpr FzConverter kFzAdaptation = ::zhc::generic::zcl_attr_fz("hvacThermostat", &kAdaptationMap);
+
 bool fz_danfoss_thermostat(const DecodedMessage& msg,
                            const FzConverter&,
-                           const PreparedDefinition&,
-                           RuntimeContext&,
+                           const PreparedDefinition& def,
+                           RuntimeContext& ctx,
                            FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    bool emitted = false;
+    bool emitted = ::zhc::generic::fz_zcl_attr_map(msg, kFzAdaptation, def, ctx, out);
 
     // Standard attr 0x0008 — PIHeatingDemand (u8). The generic
     // `kFzThermostat` only decodes 0x0000 / 0x0012 / 0x001C, so the
@@ -207,11 +228,16 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecLoadBalancingEnable{
 constexpr ::zhc::generic::ZclWriteSpec kSpecLoadRoomMean{
     "load_room_mean", 0x4040, 0x29, kDanfossMfg, nullptr, 0,
 };
+// -2.5..2.5 °C, sent x10 (z2m scale 10).
 constexpr ::zhc::generic::ZclWriteSpec kSpecRegulationSetpointOffset{
-    "regulation_setpoint_offset", 0x404c, 0x28, kDanfossMfg, nullptr, 0,
+    "regulation_setpoint_offset", 0x404b, 0x28, kDanfossMfg, nullptr, 0, 0, 10, -25, 25,
 };
-constexpr ::zhc::generic::ZclWriteSpec kSpecAdaptionRunControl{
-    "adaption_run_control", 0x404e, 0x18, kDanfossMfg, nullptr, 0,
+constexpr ::zhc::generic::ZclWriteSpec kSpecAdaptationRunControl{
+    "adaptation_run_control", 0x404c, 0x30, kDanfossMfg,
+    kLkRunControl, sizeof(kLkRunControl) / sizeof(kLkRunControl[0]),
+};
+constexpr ::zhc::generic::ZclWriteSpec kSpecAdaptationRunSettings{
+    "adaptation_run_settings", 0x404e, 0x18, kDanfossMfg, nullptr, 0,
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecWindowOpenFeatureEnable{
     "window_open_feature", 0x4051, 0x10, kDanfossMfg, nullptr, 0,
@@ -297,9 +323,12 @@ ZHC_DANFOSS_TZ(kTzDanfossLoadRoomMean,
 ZHC_DANFOSS_TZ(kTzDanfossRegulationSetpointOffset,
                kSpecRegulationSetpointOffset,
                "hvacThermostat", 0x0201, "regulation_setpoint_offset")
-ZHC_DANFOSS_TZ(kTzDanfossAdaptionRunControl,
-               kSpecAdaptionRunControl,
-               "hvacThermostat", 0x0201, "adaption_run_control")
+ZHC_DANFOSS_TZ(kTzDanfossAdaptationRunControl,
+               kSpecAdaptationRunControl,
+               "hvacThermostat", 0x0201, "adaptation_run_control")
+ZHC_DANFOSS_TZ(kTzDanfossAdaptationRunSettings,
+               kSpecAdaptationRunSettings,
+               "hvacThermostat", 0x0201, "adaptation_run_settings")
 ZHC_DANFOSS_TZ(kTzDanfossWindowOpenFeatureEnable,
                kSpecWindowOpenFeatureEnable,
                "hvacThermostat", 0x0201, "window_open_feature")

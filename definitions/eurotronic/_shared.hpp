@@ -41,7 +41,12 @@ bool fz_eurotronic_thermostat(const DecodedMessage& msg,
                                RuntimeContext& ctx,
                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
 
+// pi_heating_demand: kFzEurotronicThermostat maps the 0..255 report to
+// round(raw x 100 / 255) % (z2m fz.thermostat, SPZB0001 / CoZB_dha);
+// kFzEurotronicThermostatRawDemand passes it through (COZB0001,
+// meta.thermostat dontMapPIHeatingDemand). running_state stays on raw >= 10.
 extern const FzConverter kFzEurotronicThermostat;
+extern const FzConverter kFzEurotronicThermostatRawDemand;
 
 // ── manu-specific writeAttributes converters ──────────────────────
 //

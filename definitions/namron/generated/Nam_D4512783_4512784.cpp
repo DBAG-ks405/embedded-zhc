@@ -240,6 +240,9 @@ constexpr ReportingSpec kReports[] = {
     {1, 0x0201, 0x0012, 0x29, 10, 300, 50,  0},   // occupiedHeatingSetpoint
     {1, 0x0201, 0x0011, 0x29, 10, 300, 50,  0},   // occupiedCoolingSetpoint
     {1, 0x0405, 0x0000, 0x21, 10, 300, 100, 0},   // humidity
+    // z2m v26.139.0: currentSummDelivered, inside a try/catch upstream (the
+    // Edge thermostats may refuse it), so optional here.
+    {1, 0x0702, 0x0000, 0x25, 10, 300, 1, 0, kReportFlagOptional},
 };
 
 // Initial read of everything that is not reported, eight attributes a frame.

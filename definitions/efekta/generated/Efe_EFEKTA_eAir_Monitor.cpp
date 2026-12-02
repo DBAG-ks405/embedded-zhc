@@ -1,15 +1,17 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta EFEKTA_eAir_Monitor — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_eAir_Monitor): m.co2 decode through the
+// generic converters (co2 was exposed but never decoded).
 // Smart digital carbon dioxide detector with e-ink display.
 // z2m-source: efekta.ts #EFEKTA_eAir_Monitor.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::efekta {
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: co2
 const FzConverter* const kFz_EFEKTA_eAir_Monitor[] = {
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzCO2,
 };
 
 constexpr const char* kModels_EFEKTA_eAir_Monitor[] = { "EFEKTA_eAir_Monitor" };

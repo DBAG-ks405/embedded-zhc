@@ -1,17 +1,19 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta MODKAM_Flower — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #MODKAM_Flower): m.soilMoisture decode through the
+// generic converters (soil_moisture was exposed but never decoded).
 // Soil moisture sensor MODKAM_Flower, mod DIYRuZ Flower
 // z2m-source: efekta.ts #MODKAM_Flower.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::efekta {
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: soilMoisture
 const FzConverter* const kFz_MODKAM_Flower[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzSoilMoisture,
 };
 
 constexpr const char* kModels_MODKAM_Flower[] = { "MODKAM_Flower" };

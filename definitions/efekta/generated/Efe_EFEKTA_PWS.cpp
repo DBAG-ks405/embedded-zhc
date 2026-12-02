@@ -1,16 +1,18 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta EFEKTA_PWS — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_PWS): m.soilMoisture decode through the
+// generic converters (soil_moisture was exposed but never decoded).
 // [Plant Wattering Sensor, CR2450, CR2477 batteries, temperature ]
 // z2m-source: efekta.ts #EFEKTA_PWS.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::efekta {
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: soilMoisture
 const FzConverter* const kFz_EFEKTA_PWS[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzSoilMoisture,
 };
 
 constexpr const char* kModels_EFEKTA_PWS[] = { "EFEKTA_PWS" };

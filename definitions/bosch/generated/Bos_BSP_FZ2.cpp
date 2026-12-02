@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Bosch BSP-FZ2 — Smart plug compact (type F plug).
 // Wires the bosch/_shared smart-plug bundle (genOnOff fz/tz +
-// seMetering fz, with state/energy/power exposes).
+// seMetering fz, with state/energy/power exposes, and since z2m v26.139.0
+// parity auto_off_enabled / auto_off_time on boschEnergyDevice 0xFCA0,
+// mfgcode 0x1209).
 //
-// Gaps vs z2m: auto_off (boschGeneralEnergyDevice 0xFCA0 attrs 0x0006/
-// 0x0007 mfgcode 0x1209) and reset_energy_meters (seMetering cmd 0x80
-// mfgcode 0x1209) are not yet wired — see docs/BOSCH_PARITY.md.
+// Gaps vs z2m: reset_energy_meters (seMetering cmd 0x80 mfgcode 0x1209) is
+// not yet wired — see docs/BOSCH_PARITY.md.
 //
 // White-labels: BSP-EZ2 (RBSH-SP-ZB-FR), BSP-GZ2 (RBSH-SP-ZB-GB).
 // z2m-source: bosch.ts #BSP-FZ2.

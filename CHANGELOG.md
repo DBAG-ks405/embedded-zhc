@@ -24,6 +24,12 @@ across the ZHAC platform.
   - LeapMMW MTD085-ZB (`TS0225__TZ321C_fkzihax8` / `_4slreunp`) `scene_preset`: `Default` (reported) and `Factory default` (option) → `factory_default`.
   - Sber SBDV-00202: the over-temperature threshold is `temperature_threshold` (was `upper_temp_threshold`).
 
+- **z2m v26.139.0 parity, wave 2: renamed keys, models and scales.** Automations that use the old names or numbers need the new ones:
+  - Danfoss Ally 014G2461 (Hive TRV001 / TRV003, Popp eT093WRO / eT093WRG): `adaption_run_status` / `adaption_run_settings` / `adaption_run_control` → `adaptation_run_status` (`none` / `in_progress` / `found` / `lost` / `lost_in_progress`), `adaptation_run_settings` (on / off) and `adaptation_run_control` (`idle` / `initiate_adaptation` / `cancel_adaptation`); they were plain numbers. `regulation_setpoint_offset` is in °C (−2.5 to 2.5).
+  - HEIMAN S1-TL is listed as model `S1-E`, as z2m renamed it; zigbee model `S1-TL` still matches.
+  - NodOn TRV-4-1-00 `valve_position` is 0–100 % on the valve's 0–250 scale (it was sent and read raw).
+  - Eurotronic SPZB0001 / CoZB_dha `pi_heating_demand` is 0–100 % (the raw 0–255 mapped as z2m does); COZB0001 keeps its 0–100.
+
 ### Added
 
 - **z2m v26.125.0 parity (zigbee2mqtt 2.14.3).** The user-visible device
@@ -96,6 +102,17 @@ across the ZHAC platform.
   level write minLevel 0x0010 / maxLevel 0x0011 (were off by one). HHST001
   `_TZE284_6l44ypoc` / `_TZE284_qvmmpbye` scale the deadzone x10, and five TS0201
   manufacturers (TH09Z and others) get humidity x10, as z2m does.
+- **z2m v26.139.0 parity, wave 2 (ZCL).** New controls: Bosch BSP-FZ2 / BSP-FD /
+  BMCT-RZ `auto_off_enabled` / `auto_off_time`, Third Reality 3RSP02064Z
+  `overload_protection`, SONOFF TRVZB `screen_orientation`, Plugwise Emma 170-01
+  weather icon, preset, outdoor-temperature override and the ten preset setpoints,
+  Namron 4512788 `dimming_speed` / `dimmer_mode`, NodOn TRV-4-1-00
+  `pi_heating_demand` / `error_status` / `child_lock` / `mirror_display` (read-only),
+  EFEKTA zFlora S / S Max `vpd`. Fingerprints and white labels: HEIMAN S1-E and
+  S2-E Edge, Sunricher HK-LN-SOCKET-EU, SONOFF SNZT-02B (SNZB-02B), Atlantic Agilia+
+  horizontal 100050312600–100050313100 (Nirvana+ 100052992400) and vertical
+  100051841900 / 100051842100 / 100051842200 (100052994200). Ledger:
+  `zhac-tools/parity/catchup_26133_26139/PROGRESS.md`.
 
 ### Fixed
 
@@ -114,6 +131,15 @@ across the ZHAC platform.
   - Tuya TS110E `_TZ3210_zxbtub8r` / `_TZ3210_cyuyd5az` (TS110E_1gang_1) neither bind nor configure reporting, which failed on the device.
   - MiBoxer E3-ZR `_TZB210_wy1pyu1q` dims with moveToLevel, so it no longer turns on at a low level after off.
   - Devices that matched nothing: AVATTO ZDMS16-2 `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9` / `_TZE28C1000000_fjms2pi9` (white label Nova Digital MS-DM-ZB-2), Tuya `_TZE284_q9xty0ad`, Nous E6 `_TZE2841000000_s4ihi63r`, Ourtop ATMS10013Z3 `_TZE284_73llxjvf`, Tuya TS0301_dual_rail `_TZE210_yqwse3h5` and Yooksmart YKV24SAED, Novato ZPV-01 `_TZE284_sdvbnmj5`, HYSYIOT HS-IR01 / HS106Z / HS101ZD / HS101Z_D_1 / HS205ZL.
+- **z2m v26.139.0 parity, wave 2 (ZCL).** Same branch and ledger.
+  - Danfoss Ally 014G2461 / Hive TRV001 / TRV003 / Popp eT093WRO / eT093WRG writes hit the right attributes: `regulation_setpoint_offset` goes to 0x404B as INT8 ×10 (it was written to 0x404C, the adaptation-run control), `adaptation_run_control` to 0x404C (was 0x404E, the settings bitmap), and `load_estimate` is read from 0x404A (was 0x404C).
+  - NodOn TRV-4-1-00 uses manufacturer code 0x1037 (NXP), as z2m does, for its `trv_mode` / `valve_position` writes and the hostFlags report (it sent NodOn's 0x128B); it also configures z2m's reporting.
+  - Bosch 0xFCA0 (mfg 0x1209) and Third Reality 0xFF03 (mfg 0x1407) frames are named, so their attribute 0 no longer turns up as `state` or `energy` on BSP-FZ2 / BSP-FD / BMCT-RZ and 3RSP02064Z / 3RDP01072Z.
+  - Namron 4512788 decodes and reports power / voltage / current / energy with z2m's divisors; 4512735 drives all five relays (`state_l1` … `state_l5`) and is mains-powered; 4512765 decodes temperature and humidity; the Edge thermostats (4512783 / 4512784 / 4566702 / 4566703) also report energy where the device accepts it.
+  - Plugwise Emma 170-01 outdoor temperature below 0 °C (the OpenTherm value wraps: 251.0 °C now reads −5.0 °C).
+  - SONOFF MINI-ZB2GS-L external-switch actions (`action_l1` / `action_l2`) with binds and reporting on both channels; ZBCurtain is battery-powered; SNZB-02B decodes and reports temperature and humidity.
+  - Ecolink 4655BC0-R battery % and voltage from batteryVoltage (2.1–3.0 V) with reporting; Hive SLT2 temperature, bound and reported on endpoint 9; Schneider EKO07259 ambient / floor temperature bound and reported (10 s – 1 h); Wirenboard WB-MSW-ZIGBEE v.4 `temperature_offset` is described as added, not subtracted.
+  - EFEKTA: 32 definitions decode the soil moisture (16), CO2 (15) and PM2.5 (3) they already exposed. iAQ / iAQ3 / iAQ_S_II publish CO2 as `co2_1`, like their other readings.
 
 ### Changed
 

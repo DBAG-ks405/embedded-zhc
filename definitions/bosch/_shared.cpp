@@ -155,22 +155,28 @@ static_assert(kExposesBoschSmokeCount == std::size(kExposesBoschSmoke));
 const ::zhc::FzConverter* const kFzBoschPlug[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
+    &kFzBoschAutoOff,
 };
 static_assert(kFzBoschPlugCount == std::size(kFzBoschPlug));
 const ::zhc::TzConverter* const kTzBoschPlug[] = {
     &::zhc::generic::kTzOnOff,
+    &kTzBoschAutoOffEnabled,
+    &kTzBoschAutoOffTime,
 };
 static_assert(kTzBoschPlugCount == std::size(kTzBoschPlug));
 const ::zhc::Expose kExposesBoschPlug[] = {
     { "state",   ::zhc::ExposeType::Binary,  ::zhc::Access::StateSet, nullptr,  nullptr, nullptr, 0 },
     { "energy",  ::zhc::ExposeType::Numeric, ::zhc::Access::State,    "kWh",    nullptr, nullptr, 0 },
     { "power",   ::zhc::ExposeType::Numeric, ::zhc::Access::State,    "W",      nullptr, nullptr, 0 },
+    kExposeBoschAutoOffEnabled,
+    kExposeBoschAutoOffTime,
 };
 static_assert(kExposesBoschPlugCount == std::size(kExposesBoschPlug));
 const ::zhc::BindingSpec kBindingsBoschPlug[] = {
     { 1, 0x0006 },  // genOnOff
     { 1, 0x0702 },  // seMetering
     { 1, 0x0B04 },  // haElectricalMeasurement
+    { 1, 0xFCA0 },  // boschEnergyDevice (auto-off)
 };
 static_assert(kBindingsBoschPlugCount == std::size(kBindingsBoschPlug));
 
@@ -492,5 +498,29 @@ const ::zhc::BindingSpec kBindingsBoschRm230z[] = {
     { 1, 0x0405 },  // msRelativeHumidity
 };
 static_assert(kBindingsBoschRm230zCount == std::size(kBindingsBoschRm230z));
+
+// ── boschEnergyDevice auto-off ──────────────────────────────────────
+// Decoded as a bool (the house binary shape, as 3RDP01072Z
+// metering_only_mode); writes take ON / OFF or a bool. The time is minutes
+// on the expose, seconds on the wire. cluster_names.hpp labels 0xFCA0 +
+// 0x1209, so the cluster's attr 0 (deviceMode) no longer reaches kFzOnOff.
+// Not ported: the configure-time reads, BMCT-RZ's hide-while-pulsed.
+namespace {
+constexpr ::zhc::generic::ZclWriteLookup kAutoOffWords[] = { {"OFF", 0}, {"ON", 1} };
+constexpr ::zhc::generic::ZclAttrRow kAutoOffRows[] = {
+    { 0x0006, "auto_off_enabled", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool },
+    { 0x0007, "auto_off_time", 60 },
+};
+constexpr ::zhc::generic::ZclAttrMap kAutoOffMap{ kAutoOffRows, std::size(kAutoOffRows), 0x1209 };
+constexpr ::zhc::generic::ZclWriteSpec kSpecAutoOffEnabled{
+    "auto_off_enabled", 0x0006, 0x10, 0x1209, kAutoOffWords, std::size(kAutoOffWords) };
+constexpr ::zhc::generic::ZclWriteSpec kSpecAutoOffTime{
+    "auto_off_time", 0x0007, 0x21, 0x1209, nullptr, 0, 0, 60, 0, 43200 };
+}  // namespace
+extern const ::zhc::FzConverter kFzBoschAutoOff = ::zhc::generic::zcl_attr_fz("boschEnergyDevice", &kAutoOffMap);
+extern const ::zhc::TzConverter kTzBoschAutoOffEnabled =
+    ::zhc::generic::zcl_write_tz("boschEnergyDevice", 0xFCA0, &kSpecAutoOffEnabled);
+extern const ::zhc::TzConverter kTzBoschAutoOffTime =
+    ::zhc::generic::zcl_write_tz("boschEnergyDevice", 0xFCA0, &kSpecAutoOffTime);
 
 }  // namespace zhc::devices::bosch

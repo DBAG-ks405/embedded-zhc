@@ -5,9 +5,11 @@
 // nothing the device sends. Re-targeted to the bosch/_shared smart-plug
 // bundle: genOnOff fz/tz + seMetering fz, exposing state/energy/power —
 // same bundle as BSP-FZ2. z2m adds onOff + electricityMeter.
-// Gaps vs z2m: auto_off / led_brightness / energy_saving_mode
-// (boschGeneralEnergyDevice 0xFCA0) + reset_energy_meters (seMetering
-// cmd 0x80 mfgcode 0x1209) are manuSpec — see BOSCH_PARITY.md.
+// auto_off_enabled / auto_off_time (boschEnergyDevice 0xFCA0) come with the
+// bundle since z2m v26.139.0 parity.
+// Gaps vs z2m: led_brightness / energy_saving_mode (boschGeneralEnergyDevice
+// 0xFCA0) + reset_energy_meters (seMetering cmd 0x80 mfgcode 0x1209) are
+// manuSpec — see BOSCH_PARITY.md.
 // z2m-source: bosch.ts #BSP-FD.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/bosch/_shared.hpp"

@@ -3152,6 +3152,25 @@ bool tz_zcl_write_attr(std::string_view key,
     return true;
 }
 
+// ── fz_battery_voltage_pct — batteryVoltage → voltage + linear % ────
+bool fz_battery_voltage_pct(const DecodedMessage& msg,
+                            const FzConverter& self,
+                            const PreparedDefinition&,
+                            RuntimeContext&,
+                            FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const auto* r = static_cast<const BatteryVoltageRange*>(self.user_config);
+    const Value* v = msg.payload.find("32");   // batteryVoltage
+    if (!r || r->max_mv <= r->min_mv || !v || v->type != ValueType::Uint || v->u >= 255) return false;
+    const std::uint32_t mv = static_cast<std::uint32_t>(v->u) * 100;
+    const std::uint32_t c = mv < r->min_mv ? r->min_mv : mv > r->max_mv ? r->max_mv : mv;
+    const std::uint32_t span = r->max_mv - r->min_mv;
+    Value volt{}; volt.type = ValueType::Uint; volt.u = mv;
+    Value pct{};  pct.type  = ValueType::Uint; pct.u  = ((c - r->min_mv) * 200 + span) / (2 * span);   // round half up
+    out.put("voltage", volt);
+    out.put("battery", pct);
+    return true;
+}
+
 // ── fz_zcl_attr_map — data-driven attribute decoder ─────────────────
 
 bool fz_zcl_attr_map(const DecodedMessage& msg,

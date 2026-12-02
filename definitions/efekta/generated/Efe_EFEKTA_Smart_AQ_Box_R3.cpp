@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta EFEKTA_Smart_AQ_Box_R3 — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_Smart_AQ_Box_R3): m.co2 / m.pm25 decode through the
+// generic converters (co2 / pm25 was exposed but never decoded).
 // EFEKTA Smart Air Quality Box, can control the relay, binding on some other devices
 // z2m-source: efekta.ts #EFEKTA_Smart_AQ_Box_R3.
 #include "definitions/_generic/_shared.hpp"
@@ -79,13 +81,14 @@ constexpr const char* kModels_EFEKTA_Smart_AQ_Box_R3[] = { "EFEKTA_Smart_AQ_Box_
 
 
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: co2,pm25
 const FzConverter* const kFz_min_EFEKTA_Smart_AQ_Box_R3[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzPressure,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzCO2,
+    &::zhc::generic::kFzPm25,
 };
 constexpr Expose kExp_min_EFEKTA_Smart_AQ_Box_R3[] = {
     { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },

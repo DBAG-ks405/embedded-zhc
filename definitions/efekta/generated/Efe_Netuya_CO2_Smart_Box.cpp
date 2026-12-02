@@ -1,16 +1,18 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta Netuya_CO2_Smart_Box — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #Netuya_CO2_Smart_Box): m.co2 decode through the
+// generic converters (co2 was exposed but never decoded).
 // CO2 Smart Monitor, rgb indicator, alarm, can control the relay
 // z2m-source: efekta.ts #Netuya_CO2_Smart_Box.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::efekta {
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: co2
 const FzConverter* const kFz_Netuya_CO2_Smart_Box[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzCO2,
 };
 const TzConverter* const kTz_Netuya_CO2_Smart_Box[] = {
     &::zhc::generic::kTzOnOff,

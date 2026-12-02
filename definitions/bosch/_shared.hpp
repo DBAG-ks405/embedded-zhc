@@ -53,15 +53,32 @@ inline constexpr std::uint8_t          kFzBoschSmokeCount = 2;
 extern const ::zhc::Expose             kExposesBoschSmoke[];
 inline constexpr std::uint8_t          kExposesBoschSmokeCount = 5;
 
+// ── boschEnergyDevice auto-off (0xFCA0, mfg 0x1209) ─────────────────
+// z2m boschGeneralEnergyDeviceExtend.autoOff(): autoOffEnabled 0x0006
+// (BOOLEAN) → `auto_off_enabled`, autoOffTime 0x0007 (UINT16 s) →
+// `auto_off_time` in minutes (÷ 60, written × 60, 0..720 min).
+extern const ::zhc::FzConverter kFzBoschAutoOff;
+extern const ::zhc::TzConverter kTzBoschAutoOffEnabled;
+extern const ::zhc::TzConverter kTzBoschAutoOffTime;
+inline constexpr ::zhc::Expose  kExposeBoschAutoOffEnabled{
+    "auto_off_enabled", ::zhc::ExposeType::Binary, ::zhc::Access::StateSet, nullptr,
+    "Enable/disable the automatic turn-off feature", nullptr, 0, ::zhc::ExposeCategory::Config };
+// 0..720 min step 0.5 upstream: the int32 step stays unset.
+inline constexpr ::zhc::Expose  kExposeBoschAutoOffTime{
+    "auto_off_time", ::zhc::ExposeType::Numeric, ::zhc::Access::StateSet, "min",
+    "Turn off the output after the specified amount of time. Only in action when the automatic turn-off is enabled.",
+    nullptr, 0, ::zhc::ExposeCategory::Config, 0, 720 };
+
 // ── Smart-plug bundle (BSP-FZ2 / BSP-FD): on/off + electrical meter ─
+// + auto-off.
 extern const ::zhc::FzConverter* const kFzBoschPlug[];
-inline constexpr std::uint8_t          kFzBoschPlugCount = 2;
+inline constexpr std::uint8_t          kFzBoschPlugCount = 3;
 extern const ::zhc::TzConverter* const kTzBoschPlug[];
-inline constexpr std::uint8_t          kTzBoschPlugCount = 1;
+inline constexpr std::uint8_t          kTzBoschPlugCount = 3;
 extern const ::zhc::Expose             kExposesBoschPlug[];
-inline constexpr std::uint8_t          kExposesBoschPlugCount = 3;
+inline constexpr std::uint8_t          kExposesBoschPlugCount = 5;
 extern const ::zhc::BindingSpec        kBindingsBoschPlug[];
-inline constexpr std::uint8_t          kBindingsBoschPlugCount = 3;
+inline constexpr std::uint8_t          kBindingsBoschPlugCount = 4;
 
 // ── Bosch radiator-thermostat (BTH-RA) bundle ───────────────────────
 // Generic hvacThermostat + battery report path, plus a minimal expose

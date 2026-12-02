@@ -1,6 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Sonoff SNZB-02B — auto-generated.
+// Hand-fixed (z2m v26.139.0, sonoff.ts #SNZB-02B): zigbeeModel SNZT-02B (white
+// label SONOFF SNZT-02B), and the m.temperature / m.humidity the generated copy
+// dropped (decode, exposes, binds, reporting 5 s .. 1 h, change 20 / 100).
+// Not ported: the 0xFC11 temperature / humidity calibration, the calculated
+// values, the genPollCtrl input-cluster bind.
 // Temperature and humidity sensor
 // z2m-source: sonoff.ts #SNZB-02B.
 #include "definitions/_generic/_shared.hpp"
@@ -9,9 +14,12 @@ namespace zhc::devices::sonoff {
 namespace {
 const FzConverter* const kFz_SNZB_02B[] = {
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzHumidity,
 };
 
-constexpr const char* kModels_SNZB_02B[] = { "SNZB-02B" };
+constexpr const char* kModels_SNZB_02B[] = { "SNZB-02B", "SNZT-02B" };
+constexpr WhiteLabel kWhiteLabels_SNZB_02B[] = { {"SONOFF", "SNZT-02B"} };
 
 }  // namespace
 
@@ -20,12 +28,22 @@ constexpr const char* kModels_SNZB_02B[] = { "SNZB-02B" };
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
+    {1, 0x0402},
+    {1, 0x0405},
 };
 // --- end auto-generated block ---
+
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0402, 0x0000, 0x29, 5, 3600, 20, 0},
+    {1, 0x0405, 0x0000, 0x21, 5, 3600, 100, 0},
+    {1, 0x0001, 0x0021, 0x20, 3600, 65000, 10, 0},
+};
 
 extern const PreparedDefinition kDef_SNZB_02B{
     .zigbee_models=kModels_SNZB_02B, .zigbee_models_count=sizeof(kModels_SNZB_02B)/sizeof(kModels_SNZB_02B[0]),
@@ -33,11 +51,12 @@ extern const PreparedDefinition kDef_SNZB_02B{
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="SNZB-02B", .vendor="Sonoff",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
-    .white_labels=nullptr, .white_labels_count=0,
+    .white_labels=kWhiteLabels_SNZB_02B, .white_labels_count=sizeof(kWhiteLabels_SNZB_02B)/sizeof(kWhiteLabels_SNZB_02B[0]),
     .from_zigbee=kFz_SNZB_02B, .from_zigbee_count=sizeof(kFz_SNZB_02B)/sizeof(kFz_SNZB_02B[0]),
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 
 }  // namespace zhc::devices::sonoff

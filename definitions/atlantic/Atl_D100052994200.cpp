@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Atlantic Group Nirvana+ vertical radiator 1500 W (z2m v26.115.1 window),
-// white label 100052994300 (2000 W). z2m nirvanaExtend({horizontal: false}):
+// white label 100052994300 (2000 W), and since z2m v26.139.0 the Agilia+
+// vertical 100051841900 (1000 W) / ..42100 (1500 W) / ..42200 (1800 W).
+// z2m nirvanaExtend({horizontal: false}):
 // thermostat 7..30, occupancy and seMetering energy in Wh (no power: the
 // device has no instantaneousDemand).
 // z2m-source: atlantic.ts #100052994200.
@@ -29,8 +31,11 @@ constexpr Expose kExp[] = {
     {"occupancy", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr const char* kM[] = { "100052994200", "100052994300" };
-constexpr WhiteLabel kWL[] = { {"Atlantic", "100052994300"} };
+constexpr const char* kM[] = { "100052994200", "100052994300", "100051841900", "100051842100", "100051842200" };
+constexpr WhiteLabel kWL[] = {
+    {"Atlantic", "100052994300"}, {"Atlantic", "100051841900"}, {"Atlantic", "100051842100"},
+    {"Atlantic", "100051842200"},
+};
 constexpr BindingSpec kBind[] = {
     {1, 0x0201},
     {1, 0x0406},

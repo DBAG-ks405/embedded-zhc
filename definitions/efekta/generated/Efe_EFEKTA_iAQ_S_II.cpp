@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta EFEKTA_iAQ_S_II — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_iAQ_S_II): m.co2 decode through the
+// generic converters (co2 was exposed but never decoded).
 // CO2 and atmospheric pressure мonitor with TFT Display, outdoor temperature and humidity
 // z2m-source: efekta.ts #EFEKTA_iAQ_S_II.
 #include "definitions/_generic/_shared.hpp"
@@ -67,7 +69,6 @@ constexpr ::zhc::EndpointLabel kEndpoints_EFEKTA_iAQ_S_II[] = { {"1", 1}, {"2", 
 
 
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: co2
 const FzConverter* const kFz_min_EFEKTA_iAQ_S_II[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzOnOff,
@@ -75,6 +76,7 @@ const FzConverter* const kFz_min_EFEKTA_iAQ_S_II[] = {
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzPressure,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzCO2,
 };
 constexpr Expose kExp_min_EFEKTA_iAQ_S_II[] = {
     { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },

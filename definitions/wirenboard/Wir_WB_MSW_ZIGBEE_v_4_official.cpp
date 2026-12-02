@@ -97,7 +97,7 @@ constexpr Expose kExposes_WB_MSW_ZIGBEE_v_4_official[] = {
       ExposeCategory::Diagnostic },
 
     // Temperature offset (msTemperatureMeasurement manu attr) — shadow-only.
-    { "temperature_offset", ExposeType::Numeric, Access::State, "\xC2\xB0""C", "Offset subtracted from the raw temperature reading", nullptr, 0,
+    { "temperature_offset", ExposeType::Numeric, Access::State, "\xC2\xB0""C", "Offset added to the raw temperature reading", nullptr, 0,
       ExposeCategory::Config },
 
     // Occupancy tuning (msOccupancySensing manu attrs) — shadow-only.

@@ -1,16 +1,18 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta Open_PM_Monitor — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #Open_PM_Monitor): m.pm25 decode through the
+// generic converters (pm25 was exposed but never decoded).
 // PM1, PM2.5, PM10 Monitor with retro-style analog indicator and RGB backlight
 // z2m-source: efekta.ts #Open_PM_Monitor.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::efekta {
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: pm25
 const FzConverter* const kFz_Open_PM_Monitor[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
+    &::zhc::generic::kFzPm25,
 };
 const TzConverter* const kTz_Open_PM_Monitor[] = {
     &::zhc::generic::kTzOnOff,

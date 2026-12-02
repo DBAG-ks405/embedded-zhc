@@ -140,7 +140,8 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
 // manufacturer-specific frames we label ONLY the clusters we can resolve
 // unambiguously:
 //   • collision ids that carry a distinct manufacturerCode (0xFC01, 0xFC03,
-//     0x0000) — keyed on (id, mfg code); a non-matching code stays fail-open;
+//     0x0000, 0xFF16, 0xFCA0, 0xFF03) — keyed on (id, mfg code); a
+//     non-matching code stays fail-open;
 //   • custom clusters whose id is unique across every vendor — keyed by id.
 // Everything else — the existing-table collisions 0xFC00/0xFC11/0xFF01, and
 // orvibo 0x0017 / sdevices 0x0B05 which carry no usable discriminator — is left
@@ -170,6 +171,13 @@ inline const char* cluster_name(std::uint16_t cluster_id,
             case 0xFF17:  // Schneider light-switch configuration (NH3516A, CCT5010)
             case 0xFF23:  // Schneider heating/cooling output (S520619)
                 if (manufacturer_code == 0x105E) return cluster_id_to_name(cluster_id);
+                break;
+            case 0xFCA0:  // Bosch boschEnergyDevice (BMCT-RZ, BSP-FZ2, BSP-FD)
+                if (manufacturer_code == 0x1209) return "boschEnergyDevice";
+                break;
+            case 0xFF03:  // Third Reality 3rDualPlugSpecialcluster / 3rPlugGen3Specialcluster:
+                          // one label for both (same id + code); other vendors' 0xFF03 stay unlabelled
+                if (manufacturer_code == 0x1407) return "3rDualPlugSpecialcluster";
                 break;
             // Unique-id custom clusters (no cross-vendor collision):
             case 0xFC0A: return "manuSpecificYokisPilotWire";

@@ -39,8 +39,9 @@ extern const ::zhc::TzConverter kTzDanfossRadiatorCovered;           // 0x4016 B
 extern const ::zhc::TzConverter kTzDanfossAlgorithmScaleFactor;      // 0x4020 UINT8
 extern const ::zhc::TzConverter kTzDanfossLoadBalancingEnable;       // 0x4032 BOOLEAN
 extern const ::zhc::TzConverter kTzDanfossLoadRoomMean;              // 0x4040 INT16
-extern const ::zhc::TzConverter kTzDanfossRegulationSetpointOffset;  // 0x404c INT8
-extern const ::zhc::TzConverter kTzDanfossAdaptionRunControl;        // 0x404e ENUM8
+extern const ::zhc::TzConverter kTzDanfossRegulationSetpointOffset;  // 0x404b INT8 x10
+extern const ::zhc::TzConverter kTzDanfossAdaptationRunControl;      // 0x404c ENUM8
+extern const ::zhc::TzConverter kTzDanfossAdaptationRunSettings;     // 0x404e BITMAP8
 extern const ::zhc::TzConverter kTzDanfossWindowOpenFeatureEnable;   // 0x4051 BOOLEAN
 
 // hvacUserInterfaceCfg manu-specific write:

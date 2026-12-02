@@ -67,9 +67,11 @@ extern const TzConverter kTzNodonValvePosition;
 extern const FzConverter kFzNodonDryContact;
 
 // kFzNodonTrvExtras reads hvacThermostat attrs 0x4000 (trv_mode, enum8 →
-// auto/valve_position_mode/manual) and 0x4001 (valve_position, u8 0..100)
-// — the read counterpart to kTzNodonTrvMode / kTzNodonValvePosition,
-// which the generic kFzThermostat does not decode. TRV-4-1-00.
+// auto/valve_position_mode/manual), 0x4001 (valve_position, u8 0..250 →
+// 0..100 %), 0x0008 (pi_heating_demand, raw %), 0x4002 (error_status) and
+// 0x4008 (hostFlags → child_lock / mirror_display) — the read counterpart
+// to kTzNodonTrvMode / kTzNodonValvePosition, which the generic
+// kFzThermostat does not decode. TRV-4-1-00.
 extern const FzConverter kFzNodonTrvExtras;
 
 // kFzNodonCoverPositionTilt reads closuresWindowCovering attrs 0x0008
