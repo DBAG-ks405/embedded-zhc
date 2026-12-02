@@ -33,7 +33,7 @@ across the ZHAC platform.
   - Namron 4512735: `state` → `state_l1` … `state_l5` (one per outlet).
 
 - **z2m v26.139.0 parity, wave 4: keys without an endpoint suffix.** Automations that use the old names need the new ones:
-  - EFEKTA iAQ / iAQ3 / iAQ_S_II: `illuminance_1` → `illuminance`; iAQ_S_II `pressure_1` (hPa) → `pressure` (kPa, as z2m).
+  - EFEKTA iAQ / iAQ3 / iAQ_S_II: `co2_1` → `co2`, `illuminance_1` → `illuminance`; iAQ_S_II `pressure_1` (hPa) → `pressure` (kPa, as z2m). Temperature and humidity keep their `_1` / `_2` suffixes, as z2m publishes them per endpoint.
 
 - **z2m v26.139.0 parity, wave 5: renamed keys and moved fingerprints.** Automations that use the old names need the new ones:
   - Sber SBDV-00196 / SBDV-00199 / SBDV-00202: the LED indication type is `led_indication_type`, `continuous` / `flashes` (it was exposed as `led_indication`, which no converter filled, and published 0 / 1).
