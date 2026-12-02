@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta EFEKTA_CO2_Smart_Monitor_Gen2 — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_CO2_Smart_Monitor_Gen2): m.co2 decode through the
+// generic converters (co2 was exposed but never decoded).
 // CO2, illuminance Smart Monitor, rgb indicator, binding, control the relays
 // z2m-source: efekta.ts #EFEKTA_CO2_Smart_Monitor_Gen2.
 #include "definitions/_generic/_shared.hpp"
@@ -61,13 +63,13 @@ constexpr TzConverter kTzWrite_EFEKTA_CO2_Smart_Monitor_Gen2_low_co2_gas{
     .cluster_id=0x040D, .command_id=0x02,
     .fn=::zhc::generic::tz_zcl_write_attr,
     .user_config=&kWriteSpec_EFEKTA_CO2_Smart_Monitor_Gen2_low_co2_gas };
-// TODO(parity-efekta): no shared FzConverter for: co2
 const FzConverter* const kFz_EFEKTA_CO2_Smart_Monitor_Gen2[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzCO2,
 };
 const TzConverter* const kTz_EFEKTA_CO2_Smart_Monitor_Gen2[] = {
     &::zhc::generic::kTzOnOff,

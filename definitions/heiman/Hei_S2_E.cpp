@@ -30,7 +30,7 @@ const TzConverter* const kTz_S2_E[] = {
     &::zhc::generic::kTzWarning,
 };
 
-constexpr const char* kModels_S2_E[] = { "S2-E" };
+constexpr const char* kModels_S2_E[] = { "S2-E", "S2-E Edge" };   // "S2-E Edge": z2m v26.139.0
 
 constexpr Expose kExposes_S2_E[] = {
     {"smoke",       ExposeType::Binary,  Access::State, nullptr, nullptr, nullptr, 0},

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta EFEKTA_Air_Monitor — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_Air_Monitor): m.co2 decode through the
+// generic converters (co2 was exposed but never decoded).
 // CO2 smart monitor, AA battery
 // z2m-source: efekta.ts #EFEKTA_Air_Monitor.
 #include "definitions/_generic/_shared.hpp"
@@ -19,9 +21,9 @@ constexpr TzConverter kTzWrite_EFEKTA_Air_Monitor_manual_forced_recalibration{
     .cluster_id=0x040D, .command_id=0x02,
     .fn=::zhc::generic::tz_zcl_write_attr,
     .user_config=&kWriteSpec_EFEKTA_Air_Monitor_manual_forced_recalibration };
-// TODO(parity-efekta): no shared FzConverter for: co2
 const FzConverter* const kFz_EFEKTA_Air_Monitor[] = {
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzCO2,
 };
 const TzConverter* const kTz_EFEKTA_Air_Monitor[] = {
     &kTzWrite_EFEKTA_Air_Monitor_report_delay,

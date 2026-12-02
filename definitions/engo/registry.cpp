@@ -16,6 +16,7 @@ extern const PreparedDefinition kDefEng__TZE204_cmyc8g5i;
 extern const PreparedDefinition kDefEng__TZE204_djurk6p5;
 extern const PreparedDefinition kDefEng__TZE204_glk6viwg;
 extern const PreparedDefinition kDefEng__TZE204_lnxdk2ch;
+extern const PreparedDefinition kDef_EREL_16ZB;   // hand-written (z2m v26.139.0)
 
 // The seven kDef_E25_230 / kDef_E25_BATB / kDef_E40 / kDef_ECB62_ZB /
 // kDef_EONE / kDef_EONE_230W / kDef_EONE_BATB defs were stale battery+on/off
@@ -38,6 +39,7 @@ const PreparedDefinition* const kEngoRegistry[] = {
     &kDefEng__TZE204_djurk6p5,
     &kDefEng__TZE204_glk6viwg,
     &kDefEng__TZE204_lnxdk2ch,
+    &kDef_EREL_16ZB,
 };
 const std::size_t kEngoRegistryCount = sizeof(kEngoRegistry) / sizeof(kEngoRegistry[0]);
 

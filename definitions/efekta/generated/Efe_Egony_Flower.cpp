@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta Egony_Flower — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #Egony_Flower): m.soilMoisture decode through the
+// generic converters (soil_moisture was exposed but never decoded).
 // Soil moisture sensor Egony_Flower, mod DIYRuZ Flower
 // z2m-source: efekta.ts #Egony_Flower.
 #include "definitions/_generic/_shared.hpp"
@@ -19,11 +21,11 @@ constexpr TzConverter kTzWrite_Egony_Flower_temperature_offset{
     .cluster_id=0x0402, .command_id=0x02,
     .fn=::zhc::generic::tz_zcl_write_attr,
     .user_config=&kWriteSpec_Egony_Flower_temperature_offset };
-// TODO(parity-efekta): no shared FzConverter for: soilMoisture
 const FzConverter* const kFz_Egony_Flower[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzSoilMoisture,
 };
 const TzConverter* const kTz_Egony_Flower[] = {
     &kTzWrite_Egony_Flower_reading_interval,

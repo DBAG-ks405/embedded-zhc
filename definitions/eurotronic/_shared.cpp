@@ -214,8 +214,12 @@ constexpr char kKeyChildLock[]    = "child_lock";
 // Decodes a hvacThermostat attribute report and emits both the
 // generic thermostat keys (handled by the parent kFzThermostat at
 // dispatch time) and the Eurotronic-specific extras.
+// user_config of the COZB0001 instance: z2m meta.thermostat
+// dontMapPIHeatingDemand — its pIHeatingDemand is already 0..100 %.
+constexpr bool kDontMapPIHeatingDemand = true;
+
 bool fz_eurotronic_thermostat(const DecodedMessage& msg,
-                               const FzConverter&,
+                               const FzConverter& self,
                                const PreparedDefinition&,
                                RuntimeContext&,
                                FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
@@ -236,7 +240,10 @@ bool fz_eurotronic_thermostat(const DecodedMessage& msg,
     }
     if (const Value* v = msg.payload.find("8")) {        // PI Heating Demand
         if (v->type == ValueType::Uint) {
-            Value o{}; o.type = ValueType::Uint; o.u = v->u;
+            // z2m fz.thermostat: the Spirit (SPZB0001) and CoZB_dha report
+            // 0..255, mapped to round(raw x 100 / 255) %; no tie is possible.
+            Value o{}; o.type = ValueType::Uint;
+            o.u = self.user_config ? v->u : (v->u * 200 + 255) / 510;
             out.put("pi_heating_demand", o); emitted = true;
             // Mirror z2m: pIHeatingDemand >= 10 → "heat" else "idle".
             Value rs{}; rs.type = ValueType::StringRef;
@@ -306,6 +313,21 @@ extern const FzConverter kFzEurotronicThermostat{
     .direction         = Direction::ServerToClient,
     .fn                = { .zcl_fn = fz_eurotronic_thermostat },
     .user_config       = nullptr,
+};
+
+extern const FzConverter kFzEurotronicThermostatRawDemand{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "hvacThermostat",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_eurotronic_thermostat },
+    .user_config       = &kDontMapPIHeatingDemand,
 };
 
 // ── TzConverter descriptors ────────────────────────────────────────

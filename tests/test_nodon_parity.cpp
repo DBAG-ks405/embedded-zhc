@@ -90,7 +90,8 @@ std::vector<std::uint8_t> attr_report(std::uint16_t attr_id, std::uint8_t type,
 }
 
 // ── TRV-4-1-00: trv_mode (0x4000 enum→string) + valve_position
-//    (0x4001 u8, 0..100) decode + regression of the generic surface. ──
+//    (0x4001 u8, 0..250 = 0..100 %, z2m scale 2.5 since v26.139.0)
+//    decode + regression of the generic surface. ──
 void check_trv() {
     const auto& def = devices::nodon::kDef_TRV_4_1_00;
 
@@ -128,13 +129,13 @@ void check_trv() {
                            attr_report(0x4000, 0x30, m_bad));
     assert(rb.merged.find("trv_mode") == nullptr);
 
-    // attr 0x4001 valve_position, u8 (type 0x20): 75 → 75 %.
+    // attr 0x4001 valve_position, u8 (type 0x20): 75 → 30 % (75 / 2.5).
     const std::uint8_t vp[] = {0x4B};
     auto rp = dispatch_zcl(def, 0x0201, "hvacThermostat",
                            attr_report(0x4001, 0x20, vp));
     assert(rp.any_matched);
     const Value* pv = rp.merged.find("valve_position");
-    assert(pv && pv->type == ValueType::Uint && pv->u == 75);
+    assert(pv && pv->type == ValueType::Uint && pv->u == 30);
 
     // 0 → 0 % (must still emit, not swallowed as falsy).
     const std::uint8_t vz[] = {0x00};
@@ -143,7 +144,7 @@ void check_trv() {
     const Value* pz = rz.merged.find("valve_position");
     assert(pz && pz->type == ValueType::Uint && pz->u == 0);
 
-    // > 100 (e.g. 0xFF) is skipped.
+    // > 250 (e.g. 0xFF, ZCL invalid) is skipped.
     const std::uint8_t vbad[] = {0xFF};
     auto rvb = dispatch_zcl(def, 0x0201, "hvacThermostat",
                             attr_report(0x4001, 0x20, vbad));

@@ -1,6 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Hive SLT2 — auto-generated.
+// Hand-fixed (z2m v26.139.0, hive.ts #SLT2): m.temperature() (decode, expose,
+// bind, reporting 10 s .. 1 h, change 100). Endpoint 9 for all of it, as the
+// upstream configure binds genPowerCfg and reports batteryVoltage on EP 9
+// (the generated copy bound EP 1). Still not ported: battery % from voltage
+// on the non-linear "3V_2100" curve (kFzBattery reads 0x0021 only).
 // Heating thermostat remote control
 // z2m-source: hive.ts #SLT2.
 #include "definitions/_generic/_shared.hpp"
@@ -9,6 +14,7 @@ namespace zhc::devices::hive {
 namespace {
 const FzConverter* const kFz_SLT2[] = {
     &::zhc::generic::kFzBattery,
+    &::zhc::generic::kFzTemperature,
 };
 
 constexpr const char* kModels_SLT2[] = { "SLT2" };
@@ -20,12 +26,19 @@ constexpr const char* kModels_SLT2[] = { "SLT2" };
 constexpr Expose kAutoExposes[] = {
     {"battery", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"voltage", ExposeType::Numeric, Access::State, "mV", nullptr, nullptr, 0},
+    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
-    {1, 0x0001},
+    {9, 0x0001},
+    {9, 0x0402},
 };
 // --- end auto-generated block ---
+
+constexpr ReportingSpec kReports[] = {
+    {9, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},   // m.temperature()
+    {9, 0x0001, 0x0020, 0x20, 3600, 65000, 0, 0},   // reporting.batteryVoltage
+};
 
 extern const PreparedDefinition kDef_SLT2{
     .zigbee_models=kModels_SLT2, .zigbee_models_count=sizeof(kModels_SLT2)/sizeof(kModels_SLT2[0]),
@@ -38,6 +51,7 @@ extern const PreparedDefinition kDef_SLT2{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 
 }  // namespace zhc::devices::hive

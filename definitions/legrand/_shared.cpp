@@ -278,4 +278,51 @@ extern const FzConverter kFzCoverMovingState{
     .user_config       = nullptr,
 };
 
+// ── fz battery % from voltage (3V_2100) ─────────────────────────────
+
+namespace {
+
+// z2m "3V_2100": piecewise linear, Math.round.
+std::uint32_t pct_3v_2100(std::uint32_t mv) {
+    double p = 100.0;
+    if (mv < 2100)      p = 0.0;
+    else if (mv < 2440) p = 6.0 - ((2440.0 - mv) * 6.0) / 340.0;
+    else if (mv < 2740) p = 18.0 - ((2740.0 - mv) * 12.0) / 300.0;
+    else if (mv < 2900) p = 42.0 - ((2900.0 - mv) * 24.0) / 160.0;
+    else if (mv < 3000) p = 100.0 - ((3000.0 - mv) * 58.0) / 100.0;
+    return static_cast<std::uint32_t>(p + 0.5);
+}
+
+bool fz_battery_3v_2100(const DecodedMessage& msg,
+                        const FzConverter&,
+                        const PreparedDefinition&,
+                        RuntimeContext&,
+                        FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = msg.payload.find("32");  // batteryVoltage
+    if (!v || v->type != ValueType::Uint || v->u >= 255) return false;
+    const std::uint32_t mv = static_cast<std::uint32_t>(v->u) * 100;
+    Value volt{}; volt.type = ValueType::Uint; volt.u = mv;
+    Value pct{};  pct.type  = ValueType::Uint; pct.u  = pct_3v_2100(mv);
+    out.put("voltage", volt);
+    out.put("battery", pct);
+    return true;
+}
+
+}  // namespace
+
+extern const FzConverter kFzBattery3V2100{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "genPowerCfg",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                          type_bit(MessageType::ReadResponse),
+    .command_id        = ::zhc::WILDCARD_CMD_ID,
+    .attr_id           = ::zhc::WILDCARD_ATTR_ID,
+    .endpoint          = ::zhc::WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = &fz_battery_3v_2100 },
+    .user_config       = nullptr,
+};
+
 }  // namespace zhc::legrand

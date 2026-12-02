@@ -8,14 +8,21 @@
 // z2m-polarity `contact` = !zoneStatus bit0, plus tamper/battery_low) and added
 // kFzTemperature (msTemperatureMeasurement 0x0402), the temperature + contact
 // exposes and the 0x0402 binding.
+// z2m v26.139.0: m.battery({voltageToPercentage: {min: 2100, max: 3000},
+// voltage: true, voltageReporting: true}) — batteryVoltage → voltage + battery %
+// through the generic helper, genPowerCfg bind + batteryVoltage reporting, and
+// the configure's reporting.temperature.
 // z2m-source: ecolink.ts #4655BC0-R.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::ecolink {
 namespace {
+constexpr ::zhc::generic::BatteryVoltageRange kBatteryRange{2100, 3000};
+constexpr FzConverter kFzBatteryVoltage = ::zhc::generic::battery_voltage_pct_fz(&kBatteryRange);
 const FzConverter* const kFz_D4655BC0_R[] = {
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzIasContactAlarm,
+    &kFzBatteryVoltage,
 };
 
 constexpr const char* kModels_D4655BC0_R[] = { "4655BC0-R" };
@@ -29,13 +36,23 @@ constexpr Expose kAutoExposes[] = {
     {"contact", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"tamper", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
     {"battery_low", ExposeType::Binary, Access::State, nullptr, nullptr, nullptr, 0},
+    {"battery", ExposeType::Numeric, Access::State, "%", "Remaining battery in %", nullptr, 0,
+     ExposeCategory::Diagnostic},
+    {"voltage", ExposeType::Numeric, Access::State, "mV", "Voltage of the battery in millivolts", nullptr, 0,
+     ExposeCategory::Diagnostic},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0402},
     {1, 0x0500},
+    {1, 0x0001},
 };
 // --- end auto-generated block ---
+
+constexpr ReportingSpec kReports[] = {
+    {1, 0x0402, 0x0000, 0x29, 10, 3600, 100, 0},     // reporting.temperature
+    {1, 0x0001, 0x0020, 0x20, 3600, 65000, 10, 0},   // batteryVoltage (voltageReporting)
+};
 
 extern const PreparedDefinition kDef_D4655BC0_R{
     .zigbee_models=kModels_D4655BC0_R, .zigbee_models_count=sizeof(kModels_D4655BC0_R)/sizeof(kModels_D4655BC0_R[0]),
@@ -48,6 +65,7 @@ extern const PreparedDefinition kDef_D4655BC0_R{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
 };
 
 }  // namespace zhc::devices::ecolink

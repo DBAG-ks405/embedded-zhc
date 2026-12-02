@@ -1,17 +1,19 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta zFlora_X_Max — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #zFlora_X_Max): m.soilMoisture decode through the
+// generic converters (soil_moisture was exposed but never decoded).
 // Plant watering sensor zFlora X Max with signal amplifier
 // z2m-source: efekta.ts #zFlora_X_Max.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::efekta {
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: soilMoisture
 const FzConverter* const kFz_zFlora_X_Max[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzSoilMoisture,
 };
 
 constexpr const char* kModels_zFlora_X_Max[] = { "zFlora_X_Max" };

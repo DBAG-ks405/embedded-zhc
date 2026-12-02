@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Sunricher SR-ZG9023A-EU — auto-generated.
+// Hand-fixed (z2m v26.139.0, sunricher.ts #SR-ZG9023A-EU): zigbeeModel HK-LN-SOCKET-EU.
 // 4 ports switch with 2 usb ports (no metering)
 // z2m-source: sunricher.ts #SR-ZG9023A-EU.
 #include "definitions/_generic/_shared.hpp"
@@ -13,7 +14,7 @@ const FzConverter* const kFz_SR_ZG9023A_EU[] = {
 const TzConverter* const kTz_SR_ZG9023A_EU[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_SR_ZG9023A_EU[] = { "SR-ZG9023A-EU" };
+constexpr const char* kModels_SR_ZG9023A_EU[] = { "SR-ZG9023A-EU", "HK-LN-SOCKET-EU" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9023A_EU[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5} };
 

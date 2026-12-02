@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta zFlora_S_Max — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #zFlora_S_Max): m.soilMoisture decode through the
+// generic converters (soil_moisture was exposed but never decoded), and vpd (msSoilMoisture 0x0340
+// INT16 ÷ 100, kPa; new in z2m v26.139.0).
 // Plant watering sensor zFlora_S Max
 // z2m-source: efekta.ts #zFlora_S_Max.
 #include "definitions/_generic/_shared.hpp"
@@ -31,12 +34,17 @@ constexpr TzConverter kTzWrite_zFlora_S_Max_temperature_offset{
     .cluster_id=0x0402, .command_id=0x02,
     .fn=::zhc::generic::tz_zcl_write_attr,
     .user_config=&kWriteSpec_zFlora_S_Max_temperature_offset };
-// TODO(parity-efekta): no shared FzConverter for: soilMoisture
+// z2m m.numeric vpd: msSoilMoisture 0x0340 (int16, scale 100) in kPa.
+constexpr ::zhc::generic::ZclAttrRow kSoilExtraRows[] = { { 0x0340, "vpd", 100 } };
+constexpr ::zhc::generic::ZclAttrMap kSoilExtraMap{ kSoilExtraRows, 1 };
+constexpr FzConverter kFzSoilExtra = ::zhc::generic::zcl_attr_fz("msSoilMoisture", &kSoilExtraMap);
 const FzConverter* const kFz_zFlora_S_Max[] = {
+    &kFzSoilExtra,
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzSoilMoisture,
 };
 const TzConverter* const kTz_zFlora_S_Max[] = {
     &kTzWrite_zFlora_S_Max_reading_interval,
@@ -56,6 +64,7 @@ constexpr Expose kAutoExposes[] = {
     {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
     {"soil_moisture", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    {"vpd", ExposeType::Numeric, Access::State, "kPa", "Vapor Pressure Deficit (VPD) from built-in sensor", nullptr, 0},
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
 };
 

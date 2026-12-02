@@ -114,4 +114,11 @@ extern const TzConverter kTzDeviceMode;
 //             fzLegrand.cover_moving_state.
 extern const FzConverter kFzCoverMovingState;
 
+// genPowerCfg batteryVoltage (0x0020, u8 in 100 mV) -> `voltage` (mV) and `battery` (%) on
+// z2m's "3V_2100" curve (utils.batteryVoltageToPercentage), for the Netatmo-made sensors
+// (069062, CB0450: m.battery voltageToPercentage "3V_2100", no batteryPercentageRemaining).
+//
+// z2m-source: zigbee-herdsman-converters/src/lib/utils.ts batteryVoltageToPercentage.
+extern const FzConverter kFzBattery3V2100;
+
 }  // namespace zhc::legrand

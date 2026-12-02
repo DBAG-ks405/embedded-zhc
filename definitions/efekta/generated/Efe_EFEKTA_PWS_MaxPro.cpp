@@ -1,18 +1,20 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta EFEKTA_PWS_MaxPro — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_PWS_MaxPro): m.soilMoisture decode through the
+// generic converters (soil_moisture was exposed but never decoded).
 // Plant watering sensor EFEKTA PWS Max Pro,  long battery life
 // z2m-source: efekta.ts #EFEKTA_PWS_MaxPro.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::efekta {
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: soilMoisture
 const FzConverter* const kFz_EFEKTA_PWS_MaxPro[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzSoilMoisture,
 };
 
 constexpr const char* kModels_EFEKTA_PWS_MaxPro[] = { "EFEKTA_PWS_MaxPro" };

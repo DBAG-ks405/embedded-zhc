@@ -145,10 +145,11 @@ static void test_all_manus_resolve_to_full_dp_def() {
     }
 }
 
-// Registry hygiene: exactly the ten DP defs remain, and not one of them is a
-// battery+on/off stub. Pins that the stale seven are gone and none crept back.
+// Registry hygiene: exactly the ten DP defs remain (plus the TS0002 EREL-16ZB
+// relay, z2m v26.139.0), and not one of them is a battery+on/off stub. Pins
+// that the stale seven are gone and none crept back.
 static void test_registry_has_no_stub_defs() {
-    assert(devices::engo::kEngoRegistryCount == 10);
+    assert(devices::engo::kEngoRegistryCount == 11);
     for (const auto* d : engo_registry()) {
         assert(d != nullptr);
         assert(!is_battery_onoff_stub(*d));

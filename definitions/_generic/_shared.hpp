@@ -858,6 +858,36 @@ constexpr FzConverter zcl_attr_fz(const char* cluster, const ZclAttrMap* map) {
     };
 }
 
+// genPowerCfg batteryVoltage (attr 0x0020, u8 in 100 mV) → `voltage` (mV) and
+// `battery` (%) on a linear range: z2m `m.battery({voltageToPercentage:
+// {min, max}})` = toPercentage(mV, min, max), clamped and rounded. 0xFF
+// (invalid) is dropped. Users: Ecolink 4655BC0-R (2100..3000), Lumi
+// MCCGQ13LM / WSDCGQ12LM (2850..3000).
+struct BatteryVoltageRange { std::uint16_t min_mv; std::uint16_t max_mv; };
+
+bool fz_battery_voltage_pct(const DecodedMessage& msg,
+                            const FzConverter& self,
+                            const PreparedDefinition& def,
+                            RuntimeContext& ctx,
+                            FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out);
+
+constexpr FzConverter battery_voltage_pct_fz(const BatteryVoltageRange* range) {
+    return FzConverter{
+        .family            = FrameFamily::Zcl,
+        .cluster           = "genPowerCfg",
+        .type_mask         = type_bit(MessageType::AttributeReport) |
+                             type_bit(MessageType::ReadResponse),
+        .command_id        = WILDCARD_CMD_ID,
+        .attr_id           = WILDCARD_ATTR_ID,
+        .endpoint          = WILDCARD_ENDPOINT,
+        .frame_flags_mask  = 0,
+        .frame_flags_value = 0,
+        .direction         = Direction::ServerToClient,
+        .fn                = { .zcl_fn = fz_battery_voltage_pct },
+        .user_config       = range,
+    };
+}
+
 
 bool tz_zcl_write_attr(std::string_view key,
                         const Value& input,

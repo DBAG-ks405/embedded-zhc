@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE204_tagezcph).
+// Hand-fixed (z2m v26.139.0, tuya.ts #PRO-900Z): factory_reset is DP28
+// `lookup({factory_reset: true})` with the option "factory_reset" (#13848);
+// the DP28 row was missing, so the expose wrote nothing.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -22,6 +25,10 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_tagezcph_sensor_dp43[] = {
     { 1, "AL" },
 };
 
+constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_tagezcph_factory_reset_dp28[] = {
+    { 1, "factory_reset" },
+};
+
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_tagezcph[] = {
     { 2, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_tagezcph_preset_dp2, sizeof(kEnum__TZE204_tagezcph_preset_dp2)/sizeof(kEnum__TZE204_tagezcph_preset_dp2[0]) },
     { 16, "current_heating_setpoint", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -29,6 +36,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_tagezcph[] = {
     { 24, "local_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 26, "min_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 27, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 28, "factory_reset", ::zhc::TuyaDpType::Bool, 1, kEnum__TZE204_tagezcph_factory_reset_dp28, sizeof(kEnum__TZE204_tagezcph_factory_reset_dp28)/sizeof(kEnum__TZE204_tagezcph_factory_reset_dp28[0]), ::zhc::tuya::kTuyaDpFlagBoolEnum },
     { 36, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_tagezcph_running_state_dp36, sizeof(kEnum__TZE204_tagezcph_running_state_dp36)/sizeof(kEnum__TZE204_tagezcph_running_state_dp36[0]) },
     { 43, "sensor", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE204_tagezcph_sensor_dp43, sizeof(kEnum__TZE204_tagezcph_sensor_dp43)/sizeof(kEnum__TZE204_tagezcph_sensor_dp43[0]) },
     { 102, "external_temperature_input", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
@@ -46,7 +54,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE204_tagezcph[] = {
     { 113, "brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 114, "display_brightness", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_tagezcph{ kEntries__TZE204_tagezcph, 22 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE204_tagezcph{ kEntries__TZE204_tagezcph, sizeof(kEntries__TZE204_tagezcph) / sizeof(kEntries__TZE204_tagezcph[0]) };
 constexpr FzConverter kFzDp__TZE204_tagezcph{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",
@@ -80,7 +88,7 @@ constexpr const char* kAutoOpts__TZE204_tagezcph_3[] = {"off", "heat"};
 constexpr const char* kAutoOpts__TZE204_tagezcph_4[] = {"manual", "auto"};
 constexpr const char* kAutoOpts__TZE204_tagezcph_8[] = {"idle", "heat"};
 constexpr const char* kAutoOpts__TZE204_tagezcph_14[] = {"IN", "OU", "AL"};
-constexpr const char* kAutoOpts__TZE204_tagezcph_25[] = {"factory reset"};
+constexpr const char* kAutoOpts__TZE204_tagezcph_25[] = {"factory_reset"};
 constexpr Expose kAutoExposes__TZE204_tagezcph[] = {
     {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"eco_mode", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},

@@ -702,6 +702,16 @@ const VendorEntry kTierERegistries[] = {
       ::zhc::devices::librasoft::kLibrasoftRegistryCount },
     { ::zhc::devices::sensy_one::kSensyOneRegistry,
       ::zhc::devices::sensy_one::kSensyOneRegistryCount },
+    { ::zhc::devices::asteroid::kAsteroidRegistry,
+      ::zhc::devices::asteroid::kAsteroidRegistryCount },
+    { ::zhc::devices::homycloud::kHomycloudRegistry,
+      ::zhc::devices::homycloud::kHomycloudRegistryCount },
+    { ::zhc::devices::knockautx::kKnockautxRegistry,
+      ::zhc::devices::knockautx::kKnockautxRegistryCount },
+    { ::zhc::devices::movesmart::kMovesmartRegistry,
+      ::zhc::devices::movesmart::kMovesmartRegistryCount },
+    { ::zhc::devices::sygonix::kSygonixRegistry,
+      ::zhc::devices::sygonix::kSygonixRegistryCount },
 };
 const std::size_t kTierERegistriesCount = sizeof(kTierERegistries) / sizeof(kTierERegistries[0]);
 

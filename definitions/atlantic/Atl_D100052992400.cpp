@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 3: Atlantic Group Nirvana+ horizontal radiator 750 W (z2m v26.115.1 window),
-// white labels 100052992500 (1000 W) / 100052992700 (1500 W); the firmware may
-// append a NUL to the model id, which ends the C string here anyway.
+// white labels 100052992500 (1000 W) / 100052992700 (1500 W), and since
+// z2m v26.139.0 the Agilia+ horizontal 100050312600 (500 W) / ..12700 (750 W) /
+// ..12800 (1000 W) / ..12900 (1250 W) / ..13000 (1500 W) / ..13100 (2000 W); the
+// firmware may append a NUL to the model id, which ends the C string here anyway.
 // z2m nirvanaExtend({horizontal: true}): thermostat 7..30 on endpoint 1,
 // occupancy, power (haElectricalMeasurement, W) and energy (Wh), and the
 // user-interface cluster (keypad lockout, display unit) on endpoint 230.
@@ -45,8 +47,15 @@ constexpr Expose kExp[] = {
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
 };
-constexpr const char* kM[] = { "100052992400", "100052992500", "100052992700" };
-constexpr WhiteLabel kWL[] = { {"Atlantic", "100052992500"}, {"Atlantic", "100052992700"} };
+constexpr const char* kM[] = {
+    "100052992400", "100052992500", "100052992700", "100050312600", "100050312700",
+    "100050312800", "100050312900", "100050313000", "100050313100",
+};
+constexpr WhiteLabel kWL[] = {
+    {"Atlantic", "100052992500"}, {"Atlantic", "100052992700"}, {"Atlantic", "100050312600"},
+    {"Atlantic", "100050312700"}, {"Atlantic", "100050312800"}, {"Atlantic", "100050312900"},
+    {"Atlantic", "100050313000"}, {"Atlantic", "100050313100"},
+};
 constexpr BindingSpec kBind[] = {
     {1, 0x0201},
     {1, 0x0406},

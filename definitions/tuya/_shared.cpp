@@ -190,6 +190,7 @@ constexpr const char* kTimeStart1970[] = {
     "_TZE200_qrztc3ev", "_TZE200_snloy4rw", "_TZE200_ydrdfkim", "_TZE284_locansqn",
     // nous E6
     "_TZE200_nnrfa68v", "_TZE200_wtikaxzs", "_TZE200_zppcgbdj", "_TZE284_wtikaxzs",
+    "_TZE2841000000_s4ihi63r",
     // saswell SEA801-Zigbee/SEA802-Zigbee
     "_TYST11_KGbxAXL2", "_TYST11_c88teujp", "_TYST11_caj4jz0i", "_TYST11_yw7cahqs",
     "_TYST11_zuhszj9s", "_TZE200_0dvm9mva", "_TZE200_3yp57tby", "_TZE200_7p8ugv8d",
@@ -263,7 +264,7 @@ constexpr const char* kTimeStart1970[] = {
     "_TZE204_xnbkhhdr", "_TZE204_zjhoqbrd", "_TZE284_gops3slb", "_TZE284_xnbkhhdr",
     "_TZE284_zjhoqbrd",
     // tuya TGM50-ZB
-    "_TZE204_cvub6xbb", "_TZE204_mwomyz5n", "_TZE284_cvub6xbb",
+    "_TZE204_cvub6xbb", "_TZE204_mwomyz5n", "_TZE284_cvub6xbb", "_TZE28C1000000_cvub6xbb",
     // tuya M8Pro
     "_TZE284_atuj3i0w",
     // tuya JM-TRH-ZGB-V1
@@ -450,6 +451,7 @@ bool emit_from_entry(const TuyaDpMapEntry& e,
                 return false;  // unmapped number, as upstream
             }
             if ((e.flags & kTuyaDpFlagSigned8) && v_int >= 128) v_int -= 256;
+            if (e.flags & kTuyaDpFlagSigned16) v_int = static_cast<std::int16_t>(v_int & 0xFFFF);
             if (e.flags & kTuyaDpFlagInvertPosition) {
                 // F30 (FINDINGS.md): clamp to [0,100] — a malformed cover
                 // position must not surface as a negative/garbage percent.

@@ -1,19 +1,36 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: ThirdReality 3RSP02064Z — auto-generated.
+// Hand-fixed (z2m v26.139.0, third_reality.ts #3RSP02064Z): overload_protection
+// on 3rPlugGen3Specialcluster (0xFF03, mfg 0x1407) attr 0x0060 UINT8. Decoded
+// as a bool like the 3RDP01072Z metering_only_mode sibling; writes take ON / OFF
+// or a bool. cluster_names.hpp labels 0xFF03 + 0x1407, so its attr 0
+// (resetTotalEnergy) no longer reaches kFzOnOff / kFzMetering.
 // Smart Plug Gen3
 // z2m-source: third_reality.ts #3RSP02064Z.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::third_reality {
 namespace {
+constexpr std::uint16_t kThirdManu = 0x1407;
+constexpr ::zhc::generic::ZclWriteLookup kOnOffWords[] = { {"ON", 1}, {"OFF", 0} };
+constexpr ::zhc::generic::ZclAttrRow kPlugRows[] = {
+    { 0x0060, "overload_protection", 1, nullptr, 0, ::zhc::generic::kZclAttrFlagBool },
+};
+constexpr ::zhc::generic::ZclAttrMap kPlugMap{ kPlugRows, sizeof(kPlugRows) / sizeof(kPlugRows[0]), kThirdManu };
+constexpr FzConverter kFzPlug = ::zhc::generic::zcl_attr_fz("3rDualPlugSpecialcluster", &kPlugMap);
+constexpr ::zhc::generic::ZclWriteSpec kOverloadSpec{
+    "overload_protection", 0x0060, 0x20, kThirdManu, kOnOffWords, sizeof(kOnOffWords) / sizeof(kOnOffWords[0]) };
+constexpr TzConverter kTzOverload = ::zhc::generic::zcl_write_tz("3rDualPlugSpecialcluster", 0xFF03, &kOverloadSpec);
 const FzConverter* const kFz_D3RSP02064Z[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzMetering,
     &::zhc::generic::kFzElectricalMeasurement,
+    &kFzPlug,
 };
 const TzConverter* const kTz_D3RSP02064Z[] = {
     &::zhc::generic::kTzOnOff,
+    &kTzOverload,
 };
 constexpr const char* kModels_D3RSP02064Z[] = { "3RSP02064Z", "3RSPU01080Z", "3RSPE02065Z", "3RSP0186Z", "3RSPJ0187Z" };
 
@@ -29,6 +46,9 @@ constexpr Expose kAutoExposes[] = {
     {"current", ExposeType::Numeric, Access::State, "A", nullptr, nullptr, 0},
     {"power_factor", ExposeType::Numeric, Access::State, nullptr, nullptr, nullptr, 0},
     {"ac_frequency", ExposeType::Numeric, Access::State, "Hz", nullptr, nullptr, 0},
+    {"overload_protection", ExposeType::Binary, Access::StateSet, nullptr,
+     "When enabled, the device will automatically turn off the relay if the power consumption exceeds the threshold.",
+     nullptr, 0},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

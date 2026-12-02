@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Sonoff ZBCurtain — auto-generated.
+// Hand-fixed (z2m v26.139.0, sonoff.ts #ZBCurtain): m.forcePowerSource Battery.
 // Zigbee smart curtain motor
 // z2m-source: sonoff.ts #ZBCurtain.
 #include "definitions/_generic/_shared.hpp"
@@ -43,6 +44,7 @@ extern const PreparedDefinition kDef_ZBCurtain{
     .to_zigbee=kTz_ZBCurtain, .to_zigbee_count=sizeof(kTz_ZBCurtain)/sizeof(kTz_ZBCurtain[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .power_source_override = 0x03,   // Battery
 };
 
 }  // namespace zhc::devices::sonoff

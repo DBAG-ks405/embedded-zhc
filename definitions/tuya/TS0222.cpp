@@ -13,7 +13,7 @@ struct i_opts { static constexpr const char* name="illuminance",*unit="lux",
     static constexpr std::uint32_t divisor=1; };
 using Lux = ::zhc::m::Numeric<i_opts>;
 const FzConverter* const kFz[] = { &Lux::converter };
-constexpr const char* kModels[] = { "TS0222", "ZG-106Z" };
+constexpr const char* kModels[] = { "TS0222", "ZG-106Z", "HS106Z" };   // HS106Z: z2m v26.139.0 (#13953)
 }
 
 // z2m TS0222 configure: m.illuminance() binds msIlluminanceMeasurement (0x0400).
@@ -23,6 +23,7 @@ constexpr BindingSpec kAutoBindings[] = {
 
 constexpr WhiteLabel kWhiteLabels_TS0222[] = {
     {"HOBEIAN", "ZG-106Z"},
+    {"HYSYIOT", "HS106Z"},
 };
 
 extern const PreparedDefinition kDefTS0222{

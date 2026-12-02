@@ -1,6 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 1: Efekta EFEKTA_iAQ — auto-generated.
+// Tier 2: Efekta EFEKTA_iAQ — generated, hand-ported (z2m v26.139.0, efekta.ts #EFEKTA_iAQ).
+// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_iAQ): m.co2 decode through the
+// generic converters (co2 was exposed but never decoded).
+// Hand-fixed (z2m v26.139.0, wave 4): z2m declares temperature / humidity per endpoint
+// (endpointNames ["1"] / ["2"]) and co2 / illuminance without endpointNames, so the
+// endpoint skip list keeps those bare and the exposes list temperature_1/_2, humidity_1/_2.
 // CO2 Monitor with IPS TFT Display, outdoor temperature and humidity, date and time
 // z2m-source: efekta.ts #EFEKTA_iAQ.
 #include "definitions/_generic/_shared.hpp"
@@ -76,27 +81,31 @@ const TzConverter* const kTz_EFEKTA_iAQ[] = {
 constexpr const char* kModels_EFEKTA_iAQ[] = { "EFEKTA_iAQ" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_EFEKTA_iAQ[] = { {"1", 1}, {"2", 2} };
+// z2m keys without endpointNames: bare from either endpoint.
+constexpr const char* kSkip_EFEKTA_iAQ[] = { "co2", "illuminance" };
 
 }  // namespace
 
 
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: co2
 const FzConverter* const kFz_min_EFEKTA_iAQ[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzCO2,
 };
 constexpr Expose kExp_min_EFEKTA_iAQ[] = {
     { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },
     { "battery", ExposeType::Numeric, ::zhc::Access::State,    "%",  nullptr, nullptr, 0 },
     { "voltage", ExposeType::Numeric, ::zhc::Access::State,    "mV", nullptr, nullptr, 0 },
     {"co2", ExposeType::Numeric, Access::State, "ppm", nullptr, nullptr, 0},
-    {"humidity", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    {"humidity_1", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
+    {"humidity_2", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"temperature_1", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"temperature_2", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
 };
 constexpr BindingSpec kBind_min_EFEKTA_iAQ[] = {
     { 1, 0x0001 },
@@ -121,6 +130,8 @@ extern const PreparedDefinition kDef_EFEKTA_iAQ{
     .bindings_count           = sizeof(kBind_min_EFEKTA_iAQ)/sizeof(kBind_min_EFEKTA_iAQ[0]),
     .endpoint_map       = kEndpoints_EFEKTA_iAQ,
     .endpoint_map_count = sizeof(kEndpoints_EFEKTA_iAQ)/sizeof(kEndpoints_EFEKTA_iAQ[0]),
+    .endpoint_skip_keys       = kSkip_EFEKTA_iAQ,
+    .endpoint_skip_keys_count = sizeof(kSkip_EFEKTA_iAQ)/sizeof(kSkip_EFEKTA_iAQ[0]),
 };
 
 }  // namespace zhc::devices::efekta

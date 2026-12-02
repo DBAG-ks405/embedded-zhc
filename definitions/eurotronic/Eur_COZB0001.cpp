@@ -21,7 +21,7 @@ namespace {
 
 const FzConverter* const kFz_COZB0001[] = {
     &::zhc::generic::kFzBattery,
-    &::zhc::eurotronic::kFzEurotronicThermostat,
+    &::zhc::eurotronic::kFzEurotronicThermostatRawDemand,   // dontMapPIHeatingDemand
 };
 
 const TzConverter* const kTz_COZB0001[] = {

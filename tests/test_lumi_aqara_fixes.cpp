@@ -660,9 +660,12 @@ void item5_bindings() {
         }
     }
     // z2m binds genBasic on no Aqara/Xiaomi device (its configure() checked 2026-10-23).
+    // 0xFCC0 stays unbound except on the W100 (TH-S04D): z2m 26.139 binds manuSpecificLumi there
+    // because "0x0174 and 0x00F7 are only reported when bound" (R11 L6 ruling).
     each_lumi([](const PreparedDefinition& def) {
+        const bool w100 = def.model && std::strcmp(def.model, "TH-S04D") == 0;
         for (std::uint8_t i = 0; i < def.bindings_count; ++i)
-            assert(def.bindings[i].cluster_id != 0xFCC0 && def.bindings[i].cluster_id != 0x0000);
+            assert((w100 || def.bindings[i].cluster_id != 0xFCC0) && def.bindings[i].cluster_id != 0x0000);
     });
 }
 

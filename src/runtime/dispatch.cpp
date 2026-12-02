@@ -112,6 +112,9 @@ bool is_always_global_key(const char* key, const PreparedDefinition& def) {
             return true;
         }
     }
+    for (std::uint8_t i = 0; i < def.endpoint_skip_keys_count; ++i) {
+        if (std::strcmp(def.endpoint_skip_keys[i], key) == 0) return true;
+    }
     return false;
 }
 

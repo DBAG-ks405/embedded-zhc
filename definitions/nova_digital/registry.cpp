@@ -9,6 +9,7 @@ extern const PreparedDefinition kDef_ZCMR_1;
 extern const PreparedDefinition kDef_ZTS_8B;
 extern const PreparedDefinition kDef_SA_WK_4X4;
 extern const PreparedDefinition kDef_TS0601_ND_4Gang;
+extern const PreparedDefinition kDef_MS_TRI_ZB;
 
 const PreparedDefinition* const kNovaDigitalRegistry[] = {
     &kDef_NFZB_2,
@@ -16,6 +17,7 @@ const PreparedDefinition* const kNovaDigitalRegistry[] = {
     &kDef_ZTS_8B,
     &kDef_SA_WK_4X4,
     &kDef_TS0601_ND_4Gang,
+    &kDef_MS_TRI_ZB,
 };
 
 const std::size_t kNovaDigitalRegistryCount = sizeof(kNovaDigitalRegistry) / sizeof(kNovaDigitalRegistry[0]);

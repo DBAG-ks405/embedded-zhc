@@ -1928,33 +1928,11 @@ static_assert(kReportsLumiOnOffEnergyCount == std::size(kReportsLumiOnOffEnergy)
 
 
 // genPowerCfg batteryVoltage (100 mV units) -> voltage (mV) + battery %, z2m
-// toPercentage on 2850-3000 mV (rounded). P1 contact (MCCGQ13LM), WSDCGQ12LM.
+// toPercentage on 2850-3000 mV (rounded), through the generic helper.
+// P1 contact (MCCGQ13LM), WSDCGQ12LM.
 namespace {
-bool fz_lumi_battery_voltage(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
-                             RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
-    const Value* v = msg.payload.find("32");   // batteryVoltage
-    if (!v || v->type != ValueType::Uint || v->u >= 255) return false;
-    const std::uint32_t mv = static_cast<std::uint32_t>(v->u) * 100;
-    const std::uint32_t clamped = mv < 2850 ? 2850 : mv > 3000 ? 3000 : mv;
-    Value volt{}; volt.type = ValueType::Uint; volt.u = mv;
-    Value pct{};  pct.type  = ValueType::Uint; pct.u  = ((clamped - 2850) * 100 + 75) / 150;
-    out.put("voltage", volt);
-    out.put("battery", pct);
-    return true;
-}
+constexpr ::zhc::generic::BatteryVoltageRange kLumiBatteryRange{2850, 3000};
 }  // namespace
-extern const FzConverter kFzLumiBatteryVoltage{
-    .family            = FrameFamily::Zcl,
-    .cluster           = "genPowerCfg",
-    .type_mask         = type_bit(MessageType::AttributeReport) | type_bit(MessageType::ReadResponse),
-    .command_id        = WILDCARD_CMD_ID,
-    .attr_id           = WILDCARD_ATTR_ID,
-    .endpoint          = WILDCARD_ENDPOINT,
-    .frame_flags_mask  = 0,
-    .frame_flags_value = 0,
-    .direction         = Direction::ServerToClient,
-    .fn                = { .zcl_fn = &fz_lumi_battery_voltage },
-    .user_config       = nullptr,
-};
+extern const FzConverter kFzLumiBatteryVoltage = ::zhc::generic::battery_voltage_pct_fz(&kLumiBatteryRange);
 
 }  // namespace zhc::lumi

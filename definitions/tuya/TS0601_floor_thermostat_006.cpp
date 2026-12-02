@@ -143,3 +143,60 @@ extern const PreparedDefinition kDef_TS0601_floor_thermostat_006{
     .tuya_time_start=1 };
 
 }  // namespace zhc::devices::tuya
+
+// TS0601_floor_thermostat_jrtvxwvy, floor heating thermostat, TS0601
+// _TZE204_jrtvxwvy (z2m v26.139.0): DP1 system_mode (Bool heat/off), DP2
+// preset {manual 0, program 1}, DP3 running_state {idle 0, heat 1}, DP16
+// setpoint /10, DP24 local_temperature /10, DP27 calibration raw, DP40
+// child_lock, DP43 sensor {internal 0, external 1, both 2}.
+// tuyaBase({dp, timeStart 2000}); configure = magic packet. Flat exposes.
+// z2m-source: tuya.ts #TS0601_floor_thermostat_jrtvxwvy.
+namespace zhc::devices::tuya {
+namespace {
+constexpr ::zhc::tuya::TuyaEnumEntry kJPreset[]  = { {0, "manual"}, {1, "program"} };
+constexpr ::zhc::tuya::TuyaEnumEntry kJRunning[] = { {0, "idle"}, {1, "heat"} };
+constexpr ::zhc::tuya::TuyaEnumEntry kJSensor[]  = { {0, "internal"}, {1, "external"}, {2, "both"} };
+struct cfg_j {
+    static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
+        { 1, "system_mode", ::zhc::TuyaDpType::Bool, 1, kSystemMode, 2, ::zhc::tuya::kTuyaDpFlagBoolEnum },
+        ::zhc::tuya::dp::enum_lookup(2, "preset", kJPreset, 2),
+        ::zhc::tuya::dp::enum_lookup(3, "running_state", kJRunning, 2),
+        ::zhc::tuya::dp::numeric(16, "current_heating_setpoint", 10),
+        ::zhc::tuya::dp::numeric(24, "local_temperature", 10),
+        ::zhc::tuya::dp::numeric(27, "local_temperature_calibration", 1),
+        ::zhc::tuya::dp::binary(40, "child_lock"),
+        ::zhc::tuya::dp::enum_lookup(43, "sensor", kJSensor, 3),
+    };
+    static constexpr ::zhc::tuya::TuyaDatapointMap dp_map{ e, sizeof(e)/sizeof(e[0]) };
+};
+using FXJ = ::zhc::tuya::factory::TuyaRw<cfg_j>;
+constexpr const char* kJPresetOpts[] = { "manual", "program" };
+constexpr const char* kJSensorOpts[] = { "internal", "external", "both" };
+constexpr Expose kExpJ[] = {
+    {"system_mode", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kSystemModeOpts, 2},
+    {"preset", ExposeType::Enum, Access::StateSet, nullptr, nullptr, kJPresetOpts, 2},
+    {"running_state", ExposeType::Enum, Access::State, nullptr, nullptr, kRunningOpts, 2},
+    // 5 to 45 °C in 0.5 steps; the integer step field cannot carry 0.5.
+    {"current_heating_setpoint", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::State, 5, 45, 0},
+    {"local_temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
+    {"local_temperature_calibration", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0, ExposeCategory::Config, -9, 9, 1},
+    {"child_lock", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0, ExposeCategory::Config},
+    {"sensor", ExposeType::Enum, Access::StateSet, nullptr, "Temperature sensor used for control", kJSensorOpts, 3},
+};
+constexpr const char* kNJ[] = { "_TZE204_jrtvxwvy" };
+}  // namespace
+
+extern const PreparedDefinition kDef_TS0601_floor_thermostat_jrtvxwvy{
+    .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
+    .manufacturer_names=kNJ,.manufacturer_names_count=sizeof(kNJ)/sizeof(kNJ[0]),
+    .model="TS0601_floor_thermostat_jrtvxwvy",.vendor="Tuya",.meta=nullptr,
+    .exposes=kExpJ,.exposes_count=sizeof(kExpJ)/sizeof(kExpJ[0]),
+    .white_labels=nullptr,.white_labels_count=0,
+    .from_zigbee=FXJ::fz_list,.from_zigbee_count=FXJ::fz_count,
+    .to_zigbee=FXJ::tz_list,.to_zigbee_count=FXJ::tz_count,
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .tuya_time_start=2 };
+
+}  // namespace zhc::devices::tuya

@@ -29,7 +29,12 @@ struct SberAttrEntry {
     std::uint16_t attr_id;
     const char*   out_key;
     ValueType     out_type;   // Bool or Uint (signed values reinterpreted)
+    const char* const* labels = nullptr;   // Uint: publish labels[value] (z2m enumLookup)
+    std::uint8_t  label_count = 0;
 };
+
+// z2m sdevicesExtend.ledIndicationType: enumLookup {continuous: 0, flashes: 1}.
+constexpr const char* kLedIndicationLabels[] = { "continuous", "flashes" };
 
 // Single static map driving `kFzSberManuSpecific`. Keep sorted by
 // attr-id for readability — lookup is O(N), N small.
@@ -38,11 +43,11 @@ constexpr SberAttrEntry kSberAttrMap[] = {
     {0x1003, "child_lock",              ValueType::Bool},
     {0x2001, "led_on_enable",           ValueType::Bool},
     {0x2005, "led_off_enable",          ValueType::Bool},
-    {0x2009, "led_indication_type",     ValueType::Uint},
+    {0x2009, "led_indication_type",     ValueType::Uint, kLedIndicationLabels, 2},
     {0x3011, "upper_voltage_threshold", ValueType::Uint},
     {0x3012, "lower_voltage_threshold", ValueType::Uint},
     {0x3013, "upper_current_threshold", ValueType::Uint},
-    {0x3014, "upper_temp_threshold",    ValueType::Uint},
+    {0x3014, "temperature_threshold",   ValueType::Uint},
     {0x4001, "voltage",                 ValueType::Uint},
     {0x4002, "current",                 ValueType::Uint},
     {0x4003, "power",                   ValueType::Uint},
@@ -76,6 +81,11 @@ bool fz_sber_manu_specific(const DecodedMessage& msg,
             else if (v->type == ValueType::Int)  o.u = static_cast<std::uint64_t>(v->i);
             else if (v->type == ValueType::Bool) o.u = v->b ? 1u : 0u;
             else continue;
+            if (e.labels) {
+                if (o.u >= e.label_count) continue;   // no label: nothing to publish
+                const char* label = e.labels[o.u];
+                o = Value{}; o.type = ValueType::StringRef; o.str = label;
+            }
         }
         out.put(e.out_key, o);
         emitted = true;
@@ -113,8 +123,9 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecLedOnEnable{
 constexpr ::zhc::generic::ZclWriteSpec kSpecLedOffEnable{
     "led_off_enable",          0x2005, kZclBool,   kSberMfgCode, nullptr, 0,
 };
+constexpr ::zhc::generic::ZclWriteLookup kLedIndicationLut[] = { {"continuous", 0}, {"flashes", 1} };
 constexpr ::zhc::generic::ZclWriteSpec kSpecLedIndicationType{
-    "led_indication_type",     0x2009, kZclEnum8,  kSberMfgCode, nullptr, 0,
+    "led_indication_type",     0x2009, kZclEnum8,  kSberMfgCode, kLedIndicationLut, 2,
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecUpperVoltageThreshold{
     "upper_voltage_threshold", 0x3011, kZclUint32, kSberMfgCode, nullptr, 0,
@@ -126,7 +137,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecUpperCurrentThreshold{
     "upper_current_threshold", 0x3013, kZclUint32, kSberMfgCode, nullptr, 0,
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecUpperTempThreshold{
-    "upper_temp_threshold",    0x3014, kZclInt16,  kSberMfgCode, nullptr, 0,
+    "temperature_threshold",   0x3014, kZclInt16,  kSberMfgCode, nullptr, 0,
 };
 }  // namespace
 
@@ -147,7 +158,7 @@ ZHC_SBER_TZ(kTzSberLedIndicationType,      kSpecLedIndicationType,      "led_ind
 ZHC_SBER_TZ(kTzSberUpperVoltageThreshold,  kSpecUpperVoltageThreshold,  "upper_voltage_threshold")
 ZHC_SBER_TZ(kTzSberLowerVoltageThreshold,  kSpecLowerVoltageThreshold,  "lower_voltage_threshold")
 ZHC_SBER_TZ(kTzSberUpperCurrentThreshold,  kSpecUpperCurrentThreshold,  "upper_current_threshold")
-ZHC_SBER_TZ(kTzSberUpperTempThreshold,     kSpecUpperTempThreshold,     "upper_temp_threshold")
+ZHC_SBER_TZ(kTzSberUpperTempThreshold,     kSpecUpperTempThreshold,     "temperature_threshold")
 #undef ZHC_SBER_TZ
 
 }  // namespace zhc::devices::sber

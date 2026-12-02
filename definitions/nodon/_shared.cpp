@@ -7,6 +7,8 @@
 //             `nodonModernExtend`.
 #include "definitions/nodon/_shared.hpp"
 
+#include <cmath>
+
 namespace zhc::devices::nodon {
 
 using ::zhc::DecodedMessage;
@@ -27,6 +29,9 @@ using ::zhc::generic::ZclWriteSpec;
 
 // NodOn manufacturer code (Zcl.ManufacturerCode.NODON = 0x128B).
 inline constexpr std::uint16_t kNodonManu = 0x128B;
+// The TRV's eurotronic-style hvacThermostat attributes go out under
+// Zcl.ManufacturerCode.NXP_SEMICONDUCTORS (z2m `nodonTrvOptions`).
+inline constexpr std::uint16_t kNxpManu = 0x1037;
 
 // ── Lookup tables ───────────────────────────────────────────────────
 constexpr ZclWriteLookup kLkSwitchTypeOnOff[] = {
@@ -93,13 +98,32 @@ extern const ZclWriteSpec kSpecSwitchTypeWindowCovering{
 
 extern const ZclWriteSpec kSpecTrvMode{
     "trv_mode",
-    /*attr_id*/ 0x4000, 0x30, kNodonManu,
+    /*attr_id*/ 0x4000, 0x30, kNxpManu,
     kLkTrvMode, sizeof(kLkTrvMode)/sizeof(kLkTrvMode[0]),
 };
+// The wire value is 0..250 (z2m m.numeric scale 2.5); tz_valve_position
+// scales the % before handing the raw value to this spec.
 extern const ZclWriteSpec kSpecValvePosition{
     "valve_position",
-    /*attr_id*/ 0x4001, 0x20, kNodonManu, nullptr, 0,
+    /*attr_id*/ 0x4001, 0x20, kNxpManu, nullptr, 0,
 };
+
+namespace {
+// valve_position 0..100 % → round(% x 2.5) on the wire (z2m scale 2.5,
+// precision 0). Out-of-range input is refused.
+bool tz_valve_position(std::string_view key, const Value& input, const TzConverter& self,
+                       const PreparedDefinition& def, RuntimeContext& ctx,
+                       std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    double pct = 0;
+    if (input.type == ValueType::Float)     pct = static_cast<double>(input.f);
+    else if (input.type == ValueType::Uint) pct = static_cast<double>(input.u);
+    else if (input.type == ValueType::Int)  pct = static_cast<double>(input.i);
+    else return false;
+    if (!(pct >= 0.0 && pct <= 100.0)) return false;
+    Value raw{}; raw.type = ValueType::Uint; raw.u = static_cast<std::uint64_t>(std::lround(pct * 2.5));
+    return ::zhc::generic::tz_zcl_write_attr(key, raw, self, def, ctx, out_frame, out_size);
+}
+}  // namespace
 
 // ── Tz macros ───────────────────────────────────────────────────────
 //
@@ -137,8 +161,14 @@ ZHC_NODON_TZ(kTzNodonSwitchTypeWindowCovering, kSpecSwitchTypeWindowCovering,
              "closuresWindowCovering", 0x0102)
 ZHC_NODON_TZ(kTzNodonTrvMode,                  kSpecTrvMode,
              "trv_mode",      "hvacThermostat", 0x0201)
-ZHC_NODON_TZ(kTzNodonValvePosition,            kSpecValvePosition,
-             "valve_position","hvacThermostat", 0x0201)
+extern const TzConverter kTzNodonValvePosition{
+    .key         = "valve_position",
+    .cluster     = "hvacThermostat",
+    .cluster_id  = 0x0201,
+    .command_id  = 0x02,        /* Write Attributes */
+    .fn          = &tz_valve_position,
+    .user_config = &kSpecValvePosition,
+};
 
 #undef ZHC_NODON_TZ
 
@@ -228,19 +258,52 @@ bool fz_trv_extras(const DecodedMessage& msg,
         }
     }
 
-    // attr 0x4001 — valve_position (u8, 0..100 %).
+    // attr 0x4001 — valve_position (u8, 0..250 = 0..100 %, z2m scale 2.5,
+    // precision 0 → round(raw / 2.5)). Above 250 (0xFF = invalid) is dropped.
     if (const Value* v = msg.payload.find("16385")) {
-        std::uint64_t pct = 0;
+        std::uint64_t raw = 0;
         bool ok = false;
-        if (v->type == ValueType::Uint)      { pct = v->u; ok = true; }
+        if (v->type == ValueType::Uint)      { raw = v->u; ok = true; }
         else if (v->type == ValueType::Int && v->i >= 0) {
-            pct = static_cast<std::uint64_t>(v->i); ok = true;
+            raw = static_cast<std::uint64_t>(v->i); ok = true;
         }
-        if (ok && pct <= 100) {
+        if (ok && raw <= 250) {
             Value o{};
             o.type = ValueType::Uint;
-            o.u    = pct;
+            o.u    = (raw * 4 + 5) / 10;   // raw / 2.5, no tie: raw*4 is never ≡ 5 (mod 10)
             if (out.put("valve_position", o)) emitted = true;
+        }
+    }
+
+    // attr 0x0008 — pIHeatingDemand, raw 0..100 % (meta.thermostat
+    // dontMapPIHeatingDemand). The generic kFzThermostat skips it.
+    if (const Value* v = msg.payload.find("8")) {
+        if (v->type == ValueType::Uint) {
+            Value o{}; o.type = ValueType::Uint; o.u = v->u;
+            if (out.put("pi_heating_demand", o)) emitted = true;
+        }
+    }
+
+    // attr 0x4002 — errorStatus (u8 bitmap): the most severe set bit wins.
+    if (const Value* v = msg.payload.find("16386")) {
+        if (v->type == ValueType::Uint) {
+            const char* status = (v->u & 0x20) ? "valve_blocked"
+                               : (v->u & 0x10) ? "valve_too_slow"
+                               : (v->u & 0x08) ? "adaptation_failed"
+                               : (v->u & 0x01) ? "battery_low"
+                               : "ok";
+            Value o{}; o.type = ValueType::StringRef; o.str = status;
+            if (out.put("error_status", o)) emitted = true;
+        }
+    }
+
+    // attr 0x4008 — hostFlags (u24): 0x80 child lock, 0x02 mirrored display.
+    if (const Value* v = msg.payload.find("16392")) {
+        if (v->type == ValueType::Uint) {
+            Value lock{}; lock.type = ValueType::StringRef; lock.str = (v->u & 0x80) ? "LOCK" : "UNLOCK";
+            Value mirror{}; mirror.type = ValueType::StringRef; mirror.str = (v->u & 0x02) ? "ON" : "OFF";
+            if (out.put("child_lock", lock)) emitted = true;
+            if (out.put("mirror_display", mirror)) emitted = true;
         }
     }
 

@@ -81,6 +81,15 @@ extern const PreparedDefinition kDef_EFEKTA_iAQ2_R2;
 extern const PreparedDefinition kDef_EFEKTA_Air_Quality_Station_2;
 extern const PreparedDefinition kDef_EFEKTA_Air_Quality_Station_2c;
 extern const PreparedDefinition kDef_EFEKTA_Air_Quality_Station_2o;
+extern const PreparedDefinition kDef_EFEKTA_TH_Max;
+extern const PreparedDefinition kDef_EFEKTA_TH_Max_LR;
+extern const PreparedDefinition kDef_EFEKTA_T2_v3;
+extern const PreparedDefinition kDef_EFEKTA_T2_v3_LR;
+extern const PreparedDefinition kDef_EFEKTA_TH_Combo;
+extern const PreparedDefinition kDef_EFEKTA_TH_Combo_lr;
+extern const PreparedDefinition kDef_EFEKTA_TH_DUO_Max;
+extern const PreparedDefinition kDef_EFEKTA_TH_DUO_Max_LR;
+extern const PreparedDefinition kDef_EFEKTA_MS_V1_A;
 
 const PreparedDefinition* const kEfektaRegistry[] = {
     &kDef_EFEKTA_AQ_Smart_Monitor_Gen2,
@@ -158,6 +167,15 @@ const PreparedDefinition* const kEfektaRegistry[] = {
     &kDef_EFEKTA_Air_Quality_Station_2,
     &kDef_EFEKTA_Air_Quality_Station_2c,
     &kDef_EFEKTA_Air_Quality_Station_2o,
+    &kDef_EFEKTA_TH_Max,
+    &kDef_EFEKTA_TH_Max_LR,
+    &kDef_EFEKTA_T2_v3,
+    &kDef_EFEKTA_T2_v3_LR,
+    &kDef_EFEKTA_TH_Combo,
+    &kDef_EFEKTA_TH_Combo_lr,
+    &kDef_EFEKTA_TH_DUO_Max,
+    &kDef_EFEKTA_TH_DUO_Max_LR,
+    &kDef_EFEKTA_MS_V1_A,
 };
 const std::size_t kEfektaRegistryCount = sizeof(kEfektaRegistry) / sizeof(kEfektaRegistry[0]);
 

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_a14rjslz).
+// Hand-fixed (z2m v26.139.0, tuya.ts #ATMS10013Z3): adds `_TZE284_73llxjvf`.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -42,7 +43,7 @@ constexpr TzConverter kTzDp__TZE284_a14rjslz{
 };
 const TzConverter* const kTz__TZE284_a14rjslz[] = { &kTzDp__TZE284_a14rjslz };
 constexpr const char* kM__TZE284_a14rjslz[] = { "TS0601" };
-constexpr const char* kN__TZE284_a14rjslz[] = { "_TZE284_a14rjslz" };
+constexpr const char* kN__TZE284_a14rjslz[] = { "_TZE284_a14rjslz", "_TZE284_73llxjvf" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr Expose kAutoExposes__TZE284_a14rjslz[] = {
     {"energy", ExposeType::Numeric, Access::State, "kWh", nullptr, nullptr, 0},
@@ -70,7 +71,7 @@ constexpr WhiteLabel kWhiteLabels_Gen_TZE284_a14rjslz[] = {
 extern const PreparedDefinition kDefGen__TZE284_a14rjslz{
     .zigbee_models=kM__TZE284_a14rjslz,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE284_a14rjslz,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE284_a14rjslz,.manufacturer_names_count=sizeof(kN__TZE284_a14rjslz)/sizeof(kN__TZE284_a14rjslz[0]),
     .model="TS0601__TZE284_a14rjslz",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE284_a14rjslz,.exposes_count=sizeof(kAutoExposes__TZE284_a14rjslz)/sizeof(kAutoExposes__TZE284_a14rjslz[0]),
     .white_labels=kWhiteLabels_Gen_TZE284_a14rjslz, .white_labels_count=sizeof(kWhiteLabels_Gen_TZE284_a14rjslz)/sizeof(kWhiteLabels_Gen_TZE284_a14rjslz[0]),

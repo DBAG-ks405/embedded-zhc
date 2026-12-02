@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Tier 1: Efekta EFEKTA_Air_Quality_Station — auto-generated.
+// Hand-fixed (z2m v26.139.0, efekta.ts #EFEKTA_Air_Quality_Station): m.co2 / m.pm25 decode through the
+// generic converters (co2 / pm25 was exposed but never decoded).
 // Air quality station
 // z2m-source: efekta.ts #EFEKTA_Air_Quality_Station.
 #include "definitions/_generic/_shared.hpp"
@@ -58,13 +60,14 @@ constexpr const char* kModels_EFEKTA_Air_Quality_Station[] = { "EFEKTA_Air_Quali
 
 
 namespace {
-// TODO(parity-efekta): no shared FzConverter for: co2,pm25
 const FzConverter* const kFz_min_EFEKTA_Air_Quality_Station[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzCO2,
+    &::zhc::generic::kFzPm25,
 };
 constexpr Expose kExp_min_EFEKTA_Air_Quality_Station[] = {
     { "state",   ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, nullptr, nullptr, 0 },

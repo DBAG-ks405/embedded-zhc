@@ -83,6 +83,7 @@ enum class PType : std::uint8_t {
     Int,             // Pass-through signed
     Celsius,         // raw / 100 -> °C Float (z2m precisionRound/100, scale 100)
     CelsiusValid,    // Celsius, below -273.15 dropped (fz.thermostat outdoorTemp)
+    OutdoorOpenTherm,// CelsiusValid after raw > 12700 → raw − 25600 (170-01 outdoorTemp)
     DeciCelsius,     // raw / 10 -> °C Float (localTemperatureCalibration)
     ForceLookup,     // u32 -> string label via kForceLookup
     RadioLookup,     // u8/bool -> string label via kRadioStrengthLookup
@@ -102,7 +103,10 @@ constexpr PEntry kAttrs[] = {
     // (pi_heating_demand, occupied_cooling_setpoint, running_state,
     // local_temperature_calibration, outdoor_temperature) are dead.
     // Temperatures are °C, scaled as z2m's fz.thermostat / m.numeric do.
-    { 0x0001, "outdoor_temperature",           PType::CelsiusValid },  // OutdoorTemperature (s16)
+    // OutdoorTemperature (s16). The Emma firmware reads the OpenTherm f8.8 as
+    // unsigned, so below 0 °C it reports 256 °C too high: z2m v26.139.0
+    // scale `(raw > 12700 ? raw - 25600 : raw) / 100` (-1 °C: 25500 → -1.00).
+    { 0x0001, "outdoor_temperature",           PType::OutdoorOpenTherm },
     { 0x0008, "pi_heating_demand",             PType::Uint         },  // PIHeatingDemand (u8, 0..100 on Plugwise)
     { 0x0010, "local_temperature_calibration", PType::DeciCelsius  },  // LocalTemperatureCalibration (s8)
     { 0x0011, "occupied_cooling_setpoint",     PType::Celsius      },  // OccupiedCoolingSetpoint (s16)
@@ -167,6 +171,17 @@ bool fz_plugwise_thermostat(const DecodedMessage& msg,
                     o.i   = static_cast<std::int64_t>(v->u);
                 } else { continue; }
                 break;
+            }
+            case PType::OutdoorOpenTherm: {
+                Value fixed = *v;
+                if (v->type == ValueType::Int && v->i > 12700) {
+                    fixed.i = v->i - 25600;
+                } else if (v->type == ValueType::Uint && v->u > 12700) {
+                    fixed.type = ValueType::Int;
+                    fixed.i = static_cast<std::int64_t>(v->u) - 25600;
+                }
+                if (::zhc::generic::put_thermostat_celsius(out, e.key, &fixed, 100, true)) emitted = true;
+                continue;
             }
             case PType::Celsius:
             case PType::CelsiusValid:

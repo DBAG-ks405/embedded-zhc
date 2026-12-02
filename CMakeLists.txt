@@ -67,7 +67,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_plug_metering.cpp
     definitions/tuya/TZE200_switch_3gang.cpp
     definitions/tuya/TZE200_trv.cpp
-    definitions/tuya/TZE200_radar.cpp
     definitions/tuya/TS0001.cpp
     definitions/tuya/gq8b1uv.cpp
     definitions/tuya/U86KWF_ZPSJ.cpp
@@ -170,6 +169,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/ZP01.cpp
     definitions/tuya/TS0002_a8mhmsol.cpp
     definitions/tuya/TS011F_5.cpp
+    definitions/tuya/TS011F_GPO.cpp
     definitions/tuya/TZE200_motion_lux.cpp
     definitions/tuya/TS0601_cover_with_switch.cpp
     definitions/tuya/TZE200_light_sensor.cpp
@@ -216,7 +216,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0601_vibration.cpp
     definitions/tuya/TS0601_din.cpp
     definitions/tuya/TS0601_tshps_radar.cpp
-    definitions/tuya/TS0601_zg205z.cpp
+    definitions/tuya/ZG_205Z_A.cpp
     definitions/tuya/TS0601_switch_3g.cpp
     definitions/tuya/TS0601_thermostat.cpp
     definitions/tuya/TS0601_cover.cpp
@@ -239,7 +239,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_proj_screen.cpp
     definitions/tuya/TZE200_garage_opener.cpp
     definitions/tuya/TZE200_vent.cpp
-    definitions/tuya/TZE200_tubular_motor.cpp
     definitions/tuya/TZE200_doorbell.cpp
     definitions/tuya/TS004A.cpp
     definitions/tuya/TZE200_sprinkler.cpp
@@ -629,6 +628,7 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/FP310.cpp
     definitions/lumi/SSWQD22LM.cpp
     definitions/lumi/GDSD12LM.cpp
+    definitions/lumi/LB_L18D.cpp
     definitions/tuya/TS0601_1gang_switch.cpp
     definitions/tuya/TS0601_2gang_switch.cpp
     definitions/tuya/TS0601_3gang_switch.cpp
@@ -712,6 +712,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0601_wsek35um.cpp
     definitions/tuya/ZY_N1.cpp
     definitions/tuya/ZG_308Z.cpp
+    definitions/tuya/HOBEIAN_ZG_x07.cpp
     definitions/tuya/CK_TLSR8258_L5PI_01_7009.cpp
     definitions/tuya/TS0601_switch_4_gang_1_58of2pfn.cpp
     definitions/tuya/TS0601_switch_6_gang_znkkcauq.cpp
@@ -3382,6 +3383,8 @@ add_executable(zhc_parity_26125_tests tests/test_parity_26125.cpp)
 target_link_libraries(zhc_parity_26125_tests PRIVATE zhc_definitions)
 add_executable(zhc_parity_26133_tests tests/test_parity_26133.cpp)
 target_link_libraries(zhc_parity_26133_tests PRIVATE zhc_definitions)
+add_executable(zhc_parity_26139_tests tests/test_parity_26139.cpp)
+target_link_libraries(zhc_parity_26139_tests PRIVATE zhc_definitions)
 
 # BTicino (Legrand-family): F20T60A DIN power module was ported with the
 # wrong cluster (seMetering 0x0702 + phantom energy) when z2m's
@@ -3868,6 +3871,7 @@ add_test(NAME zhc_parity_26115_tests        COMMAND zhc_parity_26115_tests)
 add_test(NAME zhc_thermostat_units_tests    COMMAND zhc_thermostat_units_tests)
 add_test(NAME zhc_parity_26125_tests        COMMAND zhc_parity_26125_tests)
 add_test(NAME zhc_parity_26133_tests        COMMAND zhc_parity_26133_tests)
+add_test(NAME zhc_parity_26139_tests        COMMAND zhc_parity_26139_tests)
 
 # Literal `_count` guard. Three consecutive z2m parity windows shipped a
 # definition whose hardcoded count disagreed with its array — once reading past

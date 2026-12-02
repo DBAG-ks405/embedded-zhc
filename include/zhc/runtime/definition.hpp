@@ -301,6 +301,14 @@ struct PreparedDefinition {
     // here so each button surfaces as `action_<label>`.
     bool                 endpoint_action_suffix = false;
 
+    // Keys an `endpoint_map` def publishes bare from every endpoint, like
+    // kAlwaysGlobalKeys: z2m `meta.multiEndpointSkip`, and modern-extend
+    // keys declared without `endpointNames` next to per-endpoint ones
+    // (EFEKTA iAQ `co2` beside `temperature_1`). Default empty: every
+    // non-global key is suffixed, as before.
+    const char* const*   endpoint_skip_keys       = nullptr;
+    std::uint8_t         endpoint_skip_keys_count = 0;
+
     // Outbound Tz default endpoint. When non-zero AND the outbound key
     // doesn't match any `endpoint_map` suffix, the adapter routes the
     // frame to this endpoint instead of the caller-supplied `dst_ep`.

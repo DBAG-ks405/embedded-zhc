@@ -26,7 +26,7 @@ constexpr TzConverter kTzWrite_EFEKTA_eFlora_upper_level{
     .cluster_id=0x0408, .command_id=0x02,
     .fn=::zhc::generic::tz_zcl_write_attr,
     .user_config=&kWriteSpec_EFEKTA_eFlora_upper_level };
-// TODO(parity-efekta): no shared FzConverter for: soilMoisture
+// soil_moisture: generic kFzSoilMoisture (upstream m.soilMoisture; z2m v26.139.0 parity).
 // z2m m.numeric vpd: msSoilMoisture 0x0340 (int16, scale 100) in kPa.
 constexpr ::zhc::generic::ZclAttrRow kSoilExtraRows[] = { { 0x0340, "vpd", 100 } };
 constexpr ::zhc::generic::ZclAttrMap kSoilExtraMap{ kSoilExtraRows, 1 };
@@ -37,6 +37,7 @@ const FzConverter* const kFz_EFEKTA_eFlora[] = {
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzTemperature,
+    &::zhc::generic::kFzSoilMoisture,
 };
 const TzConverter* const kTz_EFEKTA_eFlora[] = {
     &kTzWrite_EFEKTA_eFlora_reading_interval,
