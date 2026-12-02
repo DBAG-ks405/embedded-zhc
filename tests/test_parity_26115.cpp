@@ -846,6 +846,60 @@ void test_vendor_fixes() {
 }
 
 // SONOFF sensors / relay and the HOBEIAN moves.
+void test_snzb_06p() {
+    using namespace devices::sonoff;
+    const auto* def = find_definition("SNZB-06P", "SONOFF", {kSonoffRegistry, kSonoffRegistryCount});
+    check(def != nullptr, "SNZB-06P resolves by model");
+    if (!def) return;
+    constexpr const char* keys[] = {"occupancy", "occupancy_timeout", "occupancy_sensitivity", "illumination"};
+    check(def->exposes_count == std::size(keys), "SNZB-06P has four exposes");
+    for (const char* key : keys) {
+        bool found = false;
+        for (std::size_t i = 0; i < def->exposes_count; ++i) {
+            if (std::strcmp(key, def->exposes[i].name) == 0) found = true;
+        }
+        check(found, key);
+    }
+
+    for (std::uint8_t raw : {0, 1}) {
+        Report motion;
+        motion.u8(0, 0x18, raw);
+        check(r_bool(dispatch(*def, 0x0406, 1, motion.span()), "occupancy", raw != 0), "occupancy report");
+        Report light(0x1286);
+        light.u8(0x2001, 0x20, raw);
+        check(r_str(dispatch(*def, 0xFC11, 1, light.span()), "illumination", raw ? "bright" : "dim"), "light report");
+    }
+
+    constexpr std::uint8_t read_ids[] = {0, 0, 0x20, 0, 0x22, 0};
+    check(def->config_steps_count == 1 && def->config_steps[0].op == ConfigStepOp::Read &&
+          def->config_steps[0].cluster_id == 0x0406 && def->config_steps[0].endpoint == 1 &&
+          def->config_steps[0].payload_len == sizeof(read_ids) &&
+          std::memcmp(def->config_steps[0].payload, read_ids, sizeof(read_ids)) == 0, "configure reads three attributes");
+    constexpr const char* levels[] = {"low", "medium", "high"};
+    for (std::uint8_t raw = 1; raw <= 3; ++raw) {
+        const std::uint8_t response[] = {0x18, 1, 0x01, 0, 0, 0, 0x18, 1,
+                                         0x20, 0, 0, 0x21, 0x34, 0x12, 0x22, 0, 0, 0x20, raw};
+        const auto result = dispatch(*def, 0x0406, 1, response);
+        check(r_bool(result, "occupancy", true) && r_float(result, "occupancy_timeout") == 0x1234 &&
+              r_str(result, "occupancy_sensitivity", levels[raw - 1]), "combined occupancy read response");
+        const auto encoded = encode(*def, "occupancy_sensitivity", str(levels[raw - 1]));
+        check(encoded.ok && encoded.cluster == 0x0406 &&
+              encoded.frame == std::vector<std::uint8_t>{0x10, 0, 2, 0x22, 0, 0x20, raw}, "sensitivity write");
+    }
+    for (unsigned timeout : {15u, 65535u}) {
+        const auto encoded = encode(*def, "occupancy_timeout", num(timeout));
+        check(encoded.ok && encoded.cluster == 0x0406 &&
+              encoded.frame == std::vector<std::uint8_t>{0x10, 0, 2, 0x20, 0, 0x21,
+                  std::uint8_t(timeout), std::uint8_t(timeout >> 8)}, "timeout write at boundary");
+    }
+    for (double invalid : {14., 65536., 30.5}) {
+        check(!encode(*def, "occupancy_timeout", num(invalid)).ok, "invalid timeout rejected");
+    }
+    check(!encode(*def, "occupancy_sensitivity", str("auto")).ok, "unknown sensitivity rejected");
+    check(!encode(*def, "illumination", str("bright")).ok && !encode(*def, "occupancy", boolean(true)).ok,
+          "sensor states cannot be set");
+}
+
 void test_sonoff_hobeian() {
     std::printf("SONOFF SNZB-02LD / 02WD / 02M / MINI-ZBD; HOBEIAN ZG-102ZA / 204Z / 223Z / 103Z\n");
     const auto& reg = registries();
@@ -932,6 +986,7 @@ int main() {
     test_twin_pins();
     test_vendor_fixes();
     test_sonoff_hobeian();
+    test_snzb_06p();
     test_tuya_namron();
     if (g_failures) { std::printf("FAILED: %d check(s)\n", g_failures); return 1; }
     std::printf("all parity-26115 checks passed\n");

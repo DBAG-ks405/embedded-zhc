@@ -21,3 +21,5 @@ date. Example:
 
     Jane Smith <jane@example.com> (@janesmith) — 2026-05
 -->
+
+fathom <tamas.mark.hajdu@deutsche-boerse.com> (@DBAG-ks405) — 2026-12
