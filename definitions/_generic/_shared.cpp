@@ -15,6 +15,7 @@
 
 #include "zhc/color_hex.hpp"
 #include "zhc/runtime/dispatch.hpp"   // RuntimeContext::alloc_str
+#include "zhc/runtime/expose_range.hpp"   // default_numeric_range
 
 namespace zhc::generic {
 
@@ -2936,6 +2937,353 @@ extern const TzConverter kTzColorEnhancedHue{
     .command_id   = 0x07,
     .fn           = tz_color,
     .user_config  = &kEnhancedHueFlag,
+};
+
+// ── Light move / step converters, color_temp_startup ─────────────────
+//
+// z2m toZigbee.ts (v26.139.0): light_brightness_step 940, light_brightness_move
+// 986, light_colortemp_step 1013, light_colortemp_move 1049,
+// light_hue_saturation_step 1187, light_hue_saturation_move 1217,
+// light_colortemp_startup 1429. Payload layouts: herdsman cluster.ts (genLevelCtrl
+// 728-825, lightingColorCtrl 3898-4199).
+//
+// Each move / step claims several keys (wildcard `key`, the encoder abstains on
+// the others) and sends optionsMask = optionsOverride = 0, as z2m's
+// `optionalParams`. A bad value (NaN, infinity, out of range, a wrong type, a
+// numeral text) makes the encoder return false. z2m's read-backs go through
+// ctx.read_back: the adapter sends them delay_ms after the command.
+namespace {
+
+constexpr std::uint16_t kClsOnOff = 0x0006, kClsLevel = 0x0008, kClsColor = 0x0300;
+constexpr std::uint16_t kAttrOnOffOnOff = 0x0000, kAttrCurrentLevel = 0x0000;
+constexpr std::uint16_t kAttrCurrentHue = 0x0000, kAttrCurrentSat = 0x0001;
+constexpr std::uint16_t kAttrColorTemp = 0x0007, kAttrColorMode = 0x0008;
+
+// A whole-number argument: Uint, Int, or a Float rounded to the nearest. NaN,
+// infinity, every other type and anything past 2^53 (far beyond every field
+// here) are refused, which keeps the casts defined.
+bool ms_whole(const Value& v, std::int64_t& out) {
+    constexpr std::int64_t kLim = std::int64_t{1} << 53;
+    switch (v.type) {
+        case ValueType::Uint:
+            if (v.u > static_cast<std::uint64_t>(kLim)) return false;
+            out = static_cast<std::int64_t>(v.u);
+            return true;
+        case ValueType::Int:
+            if (v.i > kLim || v.i < -kLim) return false;
+            out = v.i;
+            return true;
+        case ValueType::Float:
+            if (!(v.f > -9.0e15f && v.f < 9.0e15f)) return false;   // NaN fails both
+            out = std::llround(static_cast<double>(v.f));
+            return true;
+        default:
+            return false;
+    }
+}
+
+// The input is the text `word`; `nocase` = ASCII case-insensitive (z2m
+// lower-cases color_temp_move's words, but compares "stop" elsewhere as is).
+bool ms_word(const Value& v, const char* word, bool nocase) {
+    if (v.type != ValueType::StringRef || !v.str) return false;
+    const char* a = v.str;
+    for (; *a && *word; ++a, ++word) {
+        char c = *a;
+        if (nocase && c >= 'A' && c <= 'Z') c = static_cast<char>(c + ('a' - 'A'));
+        if (c != *word) return false;
+    }
+    return *a == '\0' && *word == '\0';
+}
+
+std::int64_t ms_abs(std::int64_t v) { return v < 0 ? -v : v; }
+
+// Ask for a read of `attr` on `cluster` (at most two per command).
+void ms_read(RuntimeContext& ctx, std::uint16_t cluster, std::uint16_t attr) {
+    TzReadBack& rb = ctx.read_back;
+    if (rb.count >= 2) return;
+    rb.cluster[rb.count] = cluster;
+    rb.attr[rb.count]    = attr;
+    ++rb.count;
+}
+void ms_read_after(RuntimeContext& ctx, std::uint32_t ms) {
+    ctx.read_back.delay_ms = static_cast<std::uint16_t>(ms > 0xFFFF ? 0xFFFF : ms);
+}
+void ms_put16(std::span<std::uint8_t> out, std::size_t at, std::uint32_t v) {
+    out[at]     = static_cast<std::uint8_t>(v & 0xFF);
+    out[at + 1] = static_cast<std::uint8_t>((v >> 8) & 0xFF);
+}
+
+// genLevelCtrl move 0x01 / moveWithOnOff 0x05: movemode u8 (0 up, 1 down), rate u8,
+// options 00 00 (toZigbee.ts:1004-1009). "stop" or 0: stop 0x03 (options only),
+// then z2m cannot know where the light ended and reads genOnOff onOff and
+// genLevelCtrl currentLevel after 500 ms (toZigbee.ts:992-999).
+bool tz_brightness_move(std::string_view key, const Value& input, const TzConverter&,
+                        const PreparedDefinition&, RuntimeContext& ctx,
+                        std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    const bool onoff = key == "brightness_move_onoff";
+    if (!onoff && key != "brightness_move") return false;
+    std::int64_t v = 0;
+    bool stop = ms_word(input, "stop", false);
+    if (!stop) {
+        if (!ms_whole(input, v) || ms_abs(v) > 255) return false;
+        stop = v == 0;
+    }
+    if (stop) {
+        if (!write_header(out_frame, 0x03, /*payload_len=*/2, out_size)) return false;
+        out_frame[3] = 0x00;
+        out_frame[4] = 0x00;
+        ms_read(ctx, kClsOnOff, kAttrOnOffOnOff);
+        ms_read(ctx, kClsLevel, kAttrCurrentLevel);
+        ms_read_after(ctx, 500);
+        return true;
+    }
+    if (!write_header(out_frame, onoff ? 0x05 : 0x01, /*payload_len=*/4, out_size)) return false;
+    out_frame[3] = v > 0 ? 0x00 : 0x01;
+    out_frame[4] = static_cast<std::uint8_t>(ms_abs(v));
+    out_frame[5] = 0x00;
+    out_frame[6] = 0x00;
+    return true;
+}
+
+// genLevelCtrl step 0x02 / stepWithOnOff 0x06: stepmode u8 (0 up, 1 down; a step
+// of 0 is "down", toZigbee.ts:952), stepsize u8, transtime u16 (the command's
+// `transition`), options 00 00. A step of 0 moves nothing: z2m reads currentLevel
+// back (toZigbee.ts:964-968), at once.
+bool tz_brightness_step(std::string_view key, const Value& input, const TzConverter&,
+                        const PreparedDefinition&, RuntimeContext& ctx,
+                        std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    const bool onoff = key == "brightness_step_onoff";
+    if (!onoff && key != "brightness_step") return false;
+    std::int64_t v = 0;
+    if (!ms_whole(input, v) || ms_abs(v) > 255) return false;
+    if (!write_header(out_frame, onoff ? 0x06 : 0x02, /*payload_len=*/6, out_size)) return false;
+    out_frame[3] = v > 0 ? 0x00 : 0x01;
+    out_frame[4] = static_cast<std::uint8_t>(ms_abs(v));
+    ms_put16(out_frame, 5, transition_time(ctx));
+    out_frame[7] = 0x00;
+    out_frame[8] = 0x00;
+    if (v == 0) ms_read(ctx, kClsLevel, kAttrCurrentLevel);
+    return true;
+}
+
+// lightingColorCtrl moveColorTemp 0x4B: movemode u8 (1 up, 3 down, 0 stop), rate u16,
+// minimum u16, maximum u16, options 00 00.
+//   A number: 0 stops (rate 1), else rate |v|, limits 0..600 (toZigbee.ts:1056-1057,
+//   1083-1094). The words stop / release / 0 (rate 1, mode 0), up / 1 and down
+//   (rate 55, modes 1 / 3; z2m takes the message's own `rate` when it has one, an
+//   encoder sees one key), all lower-cased first, with the legacy limits 153..370
+//   (toZigbee.ts:1066-1081). z2m's object form {rate, minimum, maximum} is not ported.
+//   A stop reads colorTemperature and colorMode after 100 ms (toZigbee.ts:1143-1150).
+bool tz_color_temp_move(std::string_view key, const Value& input, const TzConverter&,
+                        const PreparedDefinition&, RuntimeContext& ctx,
+                        std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "color_temp_move" && key != "colortemp_move") return false;
+    std::uint8_t mode = 0;
+    std::uint32_t rate = 1, mn = 0, mx = 600;
+    if (input.type == ValueType::StringRef) {
+        if (ms_word(input, "stop", true) || ms_word(input, "release", true) || ms_word(input, "0", true)) {
+            mode = 0; rate = 1;
+        } else if (ms_word(input, "up", true) || ms_word(input, "1", true)) {
+            mode = 1; rate = 55;
+        } else if (ms_word(input, "down", true)) {
+            mode = 3; rate = 55;
+        } else {
+            return false;
+        }
+        mn = 153; mx = 370;
+    } else {
+        std::int64_t v = 0;
+        if (!ms_whole(input, v) || ms_abs(v) > 0xFFFF) return false;
+        if (v != 0) { mode = v > 0 ? 1 : 3; rate = static_cast<std::uint32_t>(ms_abs(v)); }
+    }
+    if (!write_header(out_frame, 0x4B, /*payload_len=*/9, out_size)) return false;
+    out_frame[3] = mode;
+    ms_put16(out_frame, 4, rate);
+    ms_put16(out_frame, 6, mn);
+    ms_put16(out_frame, 8, mx);
+    out_frame[10] = 0x00;
+    out_frame[11] = 0x00;
+    if (mode == 0) {
+        ms_read(ctx, kClsColor, kAttrColorTemp);
+        ms_read(ctx, kClsColor, kAttrColorMode);
+        ms_read_after(ctx, 100);
+    }
+    return true;
+}
+
+// lightingColorCtrl stepColorTemp 0x4C: stepmode u8 (1 up, 3 down), stepsize u16,
+// transtime u16 (the command's `transition`), minimum u16 = 0, maximum u16 = 600,
+// options 00 00 (toZigbee.ts:1023-1036). z2m cannot know the result (limits, colour
+// mode) and reads colorTemperature after 100 ms + the transition (toZigbee.ts:1043-1046).
+bool tz_color_temp_step(std::string_view key, const Value& input, const TzConverter&,
+                        const PreparedDefinition&, RuntimeContext& ctx,
+                        std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "color_temp_step") return false;
+    std::int64_t v = 0;
+    if (!ms_whole(input, v) || ms_abs(v) > 0xFFFF) return false;
+    if (!write_header(out_frame, 0x4C, /*payload_len=*/11, out_size)) return false;
+    const std::uint16_t t = transition_time(ctx);
+    out_frame[3] = v > 0 ? 0x01 : 0x03;
+    ms_put16(out_frame, 4, static_cast<std::uint32_t>(ms_abs(v)));
+    ms_put16(out_frame, 6, t);
+    ms_put16(out_frame, 8, 0);
+    ms_put16(out_frame, 10, 600);
+    out_frame[12] = 0x00;
+    out_frame[13] = 0x00;
+    ms_read(ctx, kClsColor, kAttrColorTemp);
+    ms_read_after(ctx, 100u + 100u * t);
+    return true;
+}
+
+// moveHue 0x01 / moveSaturation 0x04: movemode u8 (1 up, 3 down, 0 stop), rate u8,
+// options 00 00. "stop" or 0: mode 0, rate 1 (toZigbee.ts:1229-1231); a stop reads the
+// attribute (currentHue / currentSaturation) and colorMode after 100 ms
+// (toZigbee.ts:1242-1246).
+bool tz_hue_sat_move(std::string_view key, const Value& input, const TzConverter&,
+                     const PreparedDefinition&, RuntimeContext& ctx,
+                     std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    const bool hue = key == "hue_move";
+    if (!hue && key != "saturation_move") return false;
+    std::int64_t v = 0;
+    bool stop = ms_word(input, "stop", false);
+    if (!stop) {
+        if (!ms_whole(input, v) || ms_abs(v) > 255) return false;
+        stop = v == 0;
+    }
+    if (!write_header(out_frame, hue ? 0x01 : 0x04, /*payload_len=*/4, out_size)) return false;
+    out_frame[3] = stop ? 0x00 : (v > 0 ? 0x01 : 0x03);
+    out_frame[4] = stop ? 0x01 : static_cast<std::uint8_t>(ms_abs(v));
+    out_frame[5] = 0x00;
+    out_frame[6] = 0x00;
+    if (stop) {
+        ms_read(ctx, kClsColor, hue ? kAttrCurrentHue : kAttrCurrentSat);
+        ms_read(ctx, kClsColor, kAttrColorMode);
+        ms_read_after(ctx, 100);
+    }
+    return true;
+}
+
+// stepHue 0x02 / stepSaturation 0x05: stepmode u8 (1 up, 3 down), stepsize u8,
+// transtime u8 (cluster.ts:3914-3921, 3963-3970: not u16 as in the level and
+// colour-temperature steps; the command's `transition` clamped to 255), options 00 00.
+// z2m reads the attribute and colorMode after 100 ms + the transition
+// (toZigbee.ts:1210-1213); the wait is for the transtime that was sent.
+bool tz_hue_sat_step(std::string_view key, const Value& input, const TzConverter&,
+                     const PreparedDefinition&, RuntimeContext& ctx,
+                     std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    const bool hue = key == "hue_step";
+    if (!hue && key != "saturation_step") return false;
+    std::int64_t v = 0;
+    if (!ms_whole(input, v) || ms_abs(v) > 255) return false;
+    if (!write_header(out_frame, hue ? 0x02 : 0x05, /*payload_len=*/5, out_size)) return false;
+    const std::uint16_t t = transition_time(ctx) > 0xFF ? std::uint16_t{0xFF} : transition_time(ctx);
+    out_frame[3] = v > 0 ? 0x01 : 0x03;
+    out_frame[4] = static_cast<std::uint8_t>(ms_abs(v));
+    out_frame[5] = static_cast<std::uint8_t>(t);
+    out_frame[6] = 0x00;
+    out_frame[7] = 0x00;
+    ms_read(ctx, kClsColor, hue ? kAttrCurrentHue : kAttrCurrentSat);
+    ms_read(ctx, kClsColor, kAttrColorMode);
+    ms_read_after(ctx, 100u + 100u * t);
+    return true;
+}
+
+// color_temp_startup: write startUpColorTemperature (lightingColorCtrl 0x4010, u16,
+// data type 0x21). The words warmest = the range's maximum, warm 454, neutral 370,
+// cool 250, coolest = its minimum, previous 65535 (toZigbee.ts:1433); a number or a
+// word is clamped to the range except 65535 = "previous" (toZigbee.ts:1444). The range
+// is the definition's color_temp expose; without one z2m's default for a color_temp
+// expose, 150..500 (exposes.ts:481 `range = [150, 500]`; z2m's own clamp reads the
+// device's colorTempPhysicalMin / Max, which this library has no copy of).
+bool tz_color_temp_startup(std::string_view key, const Value& input, const TzConverter&,
+                           const PreparedDefinition& def, RuntimeContext&,
+                           std::span<std::uint8_t> out_frame, std::size_t& out_size) {
+    out_size = 0;
+    if (key != "color_temp_startup") return false;
+    std::int32_t lo = 0, hi = 0, step = 0;
+    if (!color_temp_range(def, lo, hi) && !default_numeric_range("color_temp", lo, hi, step)) return false;
+    std::int64_t v = 0;
+    if (input.type == ValueType::StringRef) {
+        if (ms_word(input, "warmest", false))       v = hi;
+        else if (ms_word(input, "warm", false))     v = 454;
+        else if (ms_word(input, "neutral", false))  v = 370;
+        else if (ms_word(input, "cool", false))     v = 250;
+        else if (ms_word(input, "coolest", false))  v = lo;
+        else if (ms_word(input, "previous", false)) v = 65535;
+        else return false;
+    } else if (!ms_whole(input, v)) {
+        return false;
+    }
+    if (v != 65535) v = v < lo ? lo : (v > hi ? hi : v);
+    if (out_frame.size() < 8) return false;
+    // writeAttributes (0x02): frame control 0x10 (profile-wide), TSN left to the adapter.
+    out_frame[0] = 0x10; out_frame[1] = 0x00; out_frame[2] = 0x02;
+    out_frame[3] = 0x10; out_frame[4] = 0x40;       // attr 0x4010 LE
+    out_frame[5] = 0x21;                            // data type u16
+    ms_put16(out_frame, 6, static_cast<std::uint32_t>(v));
+    out_size = 8;
+    return true;
+}
+
+// z2m fz.color_colortemp, attribute startUpColorTemperature (fromZigbee.ts:705-707).
+bool fz_color_temp_startup(const DecodedMessage& msg, const FzConverter&, const PreparedDefinition&,
+                           RuntimeContext&, FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    const Value* v = msg.payload.find("16400");     // attr 0x4010 = 16400
+    if (!v || v->type != ValueType::Uint) return false;
+    Value o{}; o.type = ValueType::Uint; o.u = v->u;
+    out.put("color_temp_startup", o);
+    return true;
+}
+
+}  // namespace
+
+extern const TzConverter kTzColorTempStartup{
+    .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300, .command_id = 0x02,   // writeAttributes
+    .fn = tz_color_temp_startup, .user_config = nullptr,
+};
+extern const TzConverter kTzBrightnessMove{
+    .key = nullptr, .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x01,
+    .fn = tz_brightness_move, .user_config = nullptr,
+};
+extern const TzConverter kTzBrightnessStep{
+    .key = nullptr, .cluster = "genLevelCtrl", .cluster_id = 0x0008, .command_id = 0x02,
+    .fn = tz_brightness_step, .user_config = nullptr,
+};
+extern const TzConverter kTzColorTempMove{
+    .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300, .command_id = 0x4B,
+    .fn = tz_color_temp_move, .user_config = nullptr,
+};
+extern const TzConverter kTzColorTempStep{
+    .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300, .command_id = 0x4C,
+    .fn = tz_color_temp_step, .user_config = nullptr,
+};
+extern const TzConverter kTzHueSatMove{
+    .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300, .command_id = 0x01,
+    .fn = tz_hue_sat_move, .user_config = nullptr,
+};
+extern const TzConverter kTzHueSatStep{
+    .key = nullptr, .cluster = "lightingColorCtrl", .cluster_id = 0x0300, .command_id = 0x02,
+    .fn = tz_hue_sat_step, .user_config = nullptr,
+};
+extern const FzConverter kFzColorTempStartup{
+    .family            = FrameFamily::Zcl,
+    .cluster           = "lightingColorCtrl",
+    .type_mask         = type_bit(MessageType::AttributeReport) |
+                         type_bit(MessageType::ReadResponse),
+    .command_id        = WILDCARD_CMD_ID,
+    .attr_id           = WILDCARD_ATTR_ID,
+    .endpoint          = WILDCARD_ENDPOINT,
+    .frame_flags_mask  = 0,
+    .frame_flags_value = 0,
+    .direction         = Direction::ServerToClient,
+    .fn                = { .zcl_fn = fz_color_temp_startup },
+    .user_config       = nullptr,
 };
 
 ColorHexSupport color_hex_support(const PreparedDefinition& def) {

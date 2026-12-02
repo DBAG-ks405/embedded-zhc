@@ -1046,6 +1046,11 @@ target_link_libraries(zhc_color_tests PRIVATE zhc_definitions)
 add_executable(zhc_light_transition_tests tests/test_light_transition.cpp)
 target_link_libraries(zhc_light_transition_tests PRIVATE zhc_definitions)
 
+# z2m brightness / color_temp / hue / saturation move + step and
+# color_temp_startup (write + report).
+add_executable(zhc_light_move_step_tests tests/test_light_move_step.cpp)
+target_link_libraries(zhc_light_move_step_tests PRIVATE zhc_definitions)
+
 add_executable(zhc_tuya_tz_tests tests/test_tuya_tz.cpp)
 target_link_libraries(zhc_tuya_tz_tests PRIVATE zhc_definitions)
 
@@ -3585,6 +3590,7 @@ add_test(NAME zhc_tuya_devices_tests       COMMAND zhc_tuya_devices_tests)
 add_test(NAME zhc_tz_generic_tests          COMMAND zhc_tz_generic_tests)
 add_test(NAME zhc_color_tests               COMMAND zhc_color_tests)
 add_test(NAME zhc_light_transition_tests     COMMAND zhc_light_transition_tests)
+add_test(NAME zhc_light_move_step_tests      COMMAND zhc_light_move_step_tests)
 add_test(NAME zhc_tuya_tz_tests             COMMAND zhc_tuya_tz_tests)
 add_test(NAME zhc_tuya_dp_onoff_words_tests COMMAND zhc_tuya_dp_onoff_words_tests)
 add_test(NAME zhc_tuya_switch_reports_tests COMMAND zhc_tuya_switch_reports_tests)
