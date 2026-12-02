@@ -417,10 +417,16 @@ TzDispatchResult dispatch_to_zigbee(const PreparedDefinition& def,
         // decides which keys to honour. Used by meta-driven encoders
         // like the Tuya DP writer which claims any key in its DP map.
         if (cvt->key && key != cvt->key) continue;
+        // A converter that declined must not leak its override or read-back
+        // into the next one that claims the key.
+        ctx.tz_cluster_override = 0xFFFF;
+        ctx.read_back           = TzReadBack{};
         std::size_t n = 0;
         if (!cvt->fn(key, input, *cvt, def, ctx, out_frame, n)) continue;
         r.ok         = true;
-        r.cluster_id = cvt->cluster_id;
+        r.cluster_id = ctx.tz_cluster_override != 0xFFFF ? ctx.tz_cluster_override
+                                                         : cvt->cluster_id;
+        r.read_back  = ctx.read_back;
         r.command_id = cvt->command_id;
         r.frame_size = n;
         r.endpoint   = cvt->endpoint;

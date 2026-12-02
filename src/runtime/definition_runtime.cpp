@@ -128,6 +128,21 @@ bool has_manufacturer_match(const PreparedDefinition& def,
     return false;
 }
 
+// Pass 0: an exact (modelID, manufacturerName) fingerprint pair.
+bool has_fingerprint_pair(const PreparedDefinition& def, const char* model,
+                          const char* manu) {
+    if (!def.fingerprints || !manu) return false;
+    for (std::uint8_t i = 0; i < def.fingerprints_count; ++i) {
+        const FingerprintPair& fp = def.fingerprints[i];
+        if (fp.model && fp.manufacturer &&
+            std::strcmp(fp.model, model) == 0 &&
+            std::strcmp(fp.manufacturer, manu) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool is_tuya_styled(const PreparedDefinition& def) {
     return def.manufacturer_name_prefix ||
            (def.manufacturer_names && def.manufacturer_names_count > 0);
@@ -179,6 +194,13 @@ const PreparedDefinition* find_definition(
     const char* manufacturer_name,
     std::span<const PreparedDefinition* const> registry) {
     if (!model_id || !*model_id) return nullptr;
+
+    // Pass 0: exact (modelID, manufacturerName) pair, first def in registry
+    // order. Ahead of every model pass so a plain-model sibling listed
+    // earlier cannot take a device whose pair another def lists.
+    for (const auto* def : registry) {
+        if (def && has_fingerprint_pair(*def, model_id, manufacturer_name)) return def;
+    }
 
     // Pass 1: Tuya-style candidates (manu-discriminated). Walk first so
     // a matching TS0601 + _TZE200_xxx wins over a bare TS0601 fallback.

@@ -43,6 +43,11 @@ across the ZHAC platform.
 
 ### Added
 
+- **Runtime plumbing for fingerprint pairs and light parity** (no device changes yet):
+  - `PreparedDefinition::fingerprints` / `fingerprints_count` (`FingerprintPair {model, manufacturer}`): exact z2m `fingerprint` (modelID, manufacturerName) pairs. `find_definition` Pass 0 returns the first def in registry order with an exact pair, before every `zigbee_models` pass. A def may carry only pairs (`zigbee_models` null, count 0); every matcher pass copes.
+  - `RuntimeContext::transition_ds` (tenths of a second, `kTransitionUnset` = none; helpers `transition_specified` / `transition_time`), `tz_cluster_override` (a Tz converter sends its frame on another cluster; `TzDispatchResult::cluster_id` takes it) and `read_back` (up to two attribute reads after the command, copied to `TzDispatchResult::read_back`). `dispatch_to_zigbee` resets the override and the read-back before each converter call, so a converter that declined leaks nothing.
+  - `_shared.hpp` declares the light converters the next changes define: `kTzColorEnhancedHue`, `kTzColorTempStartup`, `kFzColorTempStartup`, `kTzBrightnessMove`, `kTzBrightnessStep`, `kTzColorTempMove`, `kTzColorTempStep`, `kTzHueSatMove`, `kTzHueSatStep`.
+
 - **z2m v26.125.0 parity (zigbee2mqtt 2.14.3).** The user-visible device
   changes of zigbee-herdsman-converters v26.115.1 → v26.125.0, branch
   `feat/z2m-parity-v26.125`: new definitions (Ariston Rem4 Heater, teelicht,

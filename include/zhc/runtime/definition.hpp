@@ -236,6 +236,15 @@ struct TzConverter {
 inline constexpr std::uint8_t kMeterPollElectrical = 0x01;
 inline constexpr std::uint8_t kMeterPollMetering   = 0x02;
 
+// One z2m `fingerprint: [{modelID, manufacturerName}]` entry. Matched
+// exactly (strcmp on both strings, case-sensitive) by find_definition Pass 0.
+// Strings are stored the way the hub keeps Basic text (control bytes as '?',
+// at most 33 bytes).
+struct FingerprintPair {
+    const char* model;
+    const char* manufacturer;
+};
+
 struct PreparedDefinition {
     // zigbeeModels as they appear in z2m (a device can carry multiple —
     // e.g. a model and its `.aq2` revision — and each must match). Use
@@ -353,6 +362,13 @@ struct PreparedDefinition {
     // chose another interval (0 = never). 0 here = no such option: the device
     // reports "no motion" itself, or keeps a device-side delay.
     std::uint16_t        occupancy_timeout = 0;
+
+    // Exact (modelID, manufacturerName) pairs from z2m `fingerprint:`
+    // entries that carry both. Matched by find_definition Pass 0, before any
+    // `zigbee_models` pass, in registry order. A def may list only pairs:
+    // `zigbee_models` is then nullptr with count 0 (every reader copes).
+    const FingerprintPair* fingerprints = nullptr;
+    std::uint8_t           fingerprints_count = 0;
 };
 
 }  // namespace zhc

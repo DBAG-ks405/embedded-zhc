@@ -984,6 +984,15 @@ target_link_libraries(zhc_lumi_aqara_fixes_tests PRIVATE zhc_definitions)
 add_executable(zhc_tuya_matcher_tests tests/test_tuya_matcher.cpp)
 target_link_libraries(zhc_tuya_matcher_tests PRIVATE zhc_runtime)
 
+# Matcher Pass 0: exact (modelID, manufacturerName) fingerprint pairs, plus
+# null-safe zigbee_models for fingerprint-only defs.
+add_executable(zhc_fingerprint_match_tests tests/test_fingerprint_match.cpp)
+target_link_libraries(zhc_fingerprint_match_tests PRIVATE zhc_runtime)
+
+# Tz dispatch: cluster override, read-back request, transition helpers.
+add_executable(zhc_dispatch_tz_override_tests tests/test_dispatch_tz_override.cpp)
+target_link_libraries(zhc_dispatch_tz_override_tests PRIVATE zhc_runtime)
+
 add_executable(zhc_tuya_dp_tests tests/test_tuya_dp.cpp)
 target_link_libraries(zhc_tuya_dp_tests PRIVATE zhc_parser)
 
@@ -3552,6 +3561,8 @@ add_test(NAME zhc_wave_d_tests        COMMAND zhc_wave_d_tests)
 add_test(NAME zhc_wave_e_tests        COMMAND zhc_wave_e_tests)
 add_test(NAME zhc_lumi_registry_tests COMMAND zhc_lumi_registry_tests)
 add_test(NAME zhc_tuya_matcher_tests  COMMAND zhc_tuya_matcher_tests)
+add_test(NAME zhc_fingerprint_match_tests COMMAND zhc_fingerprint_match_tests)
+add_test(NAME zhc_dispatch_tz_override_tests COMMAND zhc_dispatch_tz_override_tests)
 add_test(NAME zhc_tuya_dp_tests       COMMAND zhc_tuya_dp_tests)
 add_test(NAME zhc_tuya_calibration_tests COMMAND zhc_tuya_calibration_tests)
 add_test(NAME zhc_tuya_mcu_sync_time_tests COMMAND zhc_tuya_mcu_sync_time_tests)

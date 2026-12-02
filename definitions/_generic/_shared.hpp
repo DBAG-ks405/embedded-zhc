@@ -75,6 +75,10 @@ bool fz_color_temperature(const DecodedMessage& msg,
 
 extern const FzConverter kFzColorTemperature;
 
+// z2m `color_temp_startup` (lightingColorCtrl attr 0x4010
+// startUpColorTemperature) report decoder.
+extern const FzConverter kFzColorTempStartup;
+
 // lightingColorCtrl color report decoder. Handles every attribute
 // flavour z2m's `fz.color_colortemp` covers in one converter:
 //   attr 0x0000 currentHue            (u8 [0,254])  → "hue"
@@ -687,6 +691,25 @@ bool tz_color(std::string_view key,
                std::size_t& out_size);
 
 extern const TzConverter kTzColor;
+
+// z2m light setters beyond on/off + brightness + colour (light parity). Each
+// is declared here and defined in definitions/_generic/_shared.cpp:
+//   kTzColorEnhancedHue   kTzColor, hs writes as enhancedMoveToHueAndSaturation (0x43)
+//   kTzColorTempStartup   color_temp_startup: write startUpColorTemperature (0x4010)
+//   kTzBrightnessMove     genLevelCtrl move / moveWithOnOff
+//   kTzBrightnessStep     genLevelCtrl step / stepWithOnOff
+//   kTzColorTempMove      lightingColorCtrl moveColorTemp
+//   kTzColorTempStep      lightingColorCtrl stepColorTemp
+//   kTzHueSatMove         lightingColorCtrl moveHue / moveSaturation
+//   kTzHueSatStep         lightingColorCtrl stepHue / stepSaturation
+extern const TzConverter kTzColorEnhancedHue;
+extern const TzConverter kTzColorTempStartup;
+extern const TzConverter kTzBrightnessMove;
+extern const TzConverter kTzBrightnessStep;
+extern const TzConverter kTzColorTempMove;
+extern const TzConverter kTzColorTempStep;
+extern const TzConverter kTzHueSatMove;
+extern const TzConverter kTzHueSatStep;
 
 // What a definition does with `color_hex` ("#rrggbb"): `read` when it decodes
 // colour (kFzColor), `write` when it wires kTzColor; the two are independent
