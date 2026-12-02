@@ -14,6 +14,14 @@ const TzConverter* const kTz_HG06337[] = {
     &::zhc::generic::kTzOnOff,
 };
 constexpr const char* kModels_HG06337[] = { "TS011F" };
+// lidl.ts:227-235: four {TS011F, manufacturerName} pairs (CH, FR, BS, DK) plus the
+// manufacturerName-only entries (EU _TZ3000_kdi2o9m6, BS _TZ3000_00mk2xzy). z2m
+// reaches this def through the TS011F bucket only, so the names gate TS011F.
+// Every other TS011F plug is the generic Tuya TS011F def (tuya.ts:13514).
+constexpr const char* kManus_HG06337[] = {
+    "_TZ3000_kdi2o9m6", "_TZ3000_plyvnuf5", "_TZ3000_wamqdr3f",
+    "_TZ3000_00mk2xzy", "_TZ3000_upjrsxh1",
+};
 
 }  // namespace
 
@@ -31,7 +39,7 @@ constexpr BindingSpec kAutoBindings[] = {
 extern const PreparedDefinition kDef_HG06337{
     .zigbee_models=kModels_HG06337, .zigbee_models_count=sizeof(kModels_HG06337)/sizeof(kModels_HG06337[0]),
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=nullptr, .manufacturer_names_count=0,
+    .manufacturer_names=kManus_HG06337, .manufacturer_names_count=sizeof(kManus_HG06337)/sizeof(kManus_HG06337[0]),
     .model="HG06337", .vendor="Lidl",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,

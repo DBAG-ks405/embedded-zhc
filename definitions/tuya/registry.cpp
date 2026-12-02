@@ -1157,7 +1157,6 @@ extern const PreparedDefinition kDefTS0210;
 extern const PreparedDefinition kDefTS0211;
 extern const PreparedDefinition kDefTS0215A;
 extern const PreparedDefinition kDefTS0218;
-extern const PreparedDefinition kDefTS0219;
 extern const PreparedDefinition kDefTS0222;
 extern const PreparedDefinition kDefTS030F;
 extern const PreparedDefinition kDefTS0501A;
@@ -2691,7 +2690,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS0211,
     &kDefTS0215A,
     &kDefTS0218,
-    &kDefTS0219,
     &kDefTS0222,
     &kDefTS030F,
     &kDefTS0501A,

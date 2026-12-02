@@ -371,6 +371,43 @@ void test_resolution() {
     assert(same(resolve("DIMMER", "Acme"),                nullptr));
 }
 
+// R15: three ZHAC defs held a modelID plain although z2m gates it by manufacturerName, so a bare `TS011F` / `TS0222`
+// took the wrong def. Expected values from zhc v26.139.0 src/devices/:
+//   lidl.ts:227-235     HG06337: {TS011F x _TZ3000_plyvnuf5 / _wamqdr3f / _00mk2xzy / _upjrsxh1} plus the
+//                       manufacturerName-only entries _TZ3000_kdi2o9m6 and _TZ3000_00mk2xzy (z2m reaches the def
+//                       through the TS011F index bucket, so they apply to TS011F). The generic plug is
+//                       tuya.ts:13514 (`zigbeeModel: ["TS011F"]`), the only plain TS011F.
+//   konke.ts:109        KK-ES-J01W: {TS0222 x _TYZB01_fi5yftwv} and the ungated {modelID: 3AFE090103021000}
+//   tuya.ts:16264       TS0222 x six manufacturers -> Tuya TS0222
+//   hobeian.ts:971      `ZG-106Z` / `HS106Z` stay plain zigbeeModel of the (not ported) ZG-106Z, held by Tuya TS0222
+void test_tuya_styled_gates() {
+    for (const char* manu : {"_TZ3000_kdi2o9m6", "_TZ3000_plyvnuf5", "_TZ3000_wamqdr3f",
+                             "_TZ3000_00mk2xzy", "_TZ3000_upjrsxh1"})
+        assert(same(resolve("TS011F", manu), "HG06337"));
+    // Any other Tuya plug stays on the generic def (model "TS011F"), not the Lidl one.
+    assert(same(resolve("TS011F", "_TZ3000_zzzzzzzz"), "TS011F"));
+
+    assert(same(resolve("TS0222", "_TYZB01_fi5yftwv"), "KK-ES-J01W"));
+    // z2m's ungated entry: Konke's own modelID resolves for any manufacturer.
+    assert(same(resolve("3AFE090103021000", "Konke"), "KK-ES-J01W"));
+    for (const char* manu : {"_TYZB01_4mdqxxnn", "_TYZB01_m6ec2pgj", "_TZ3000_do6txrcw",
+                             "_TZ3000_7kscdesh", "_TZ3000_hy6ncvmw", "_TZ3000_7y90pany"})
+        assert(same(resolve("TS0222", manu), "TS0222"));
+    // The HOBEIAN ZG-106Z aliases ride on the same def and must not be gated away.
+    assert(same(resolve("ZG-106Z", "HOBEIAN"), "TS0222"));
+    assert(same(resolve("HS106Z", "HYSYIOT"), "TS0222"));
+    // An unlisted TS0222 manufacturer takes neither Konke nor the Tuya illuminance def (z2m: no match).
+    assert(same(resolve("TS0222", "Acme"), nullptr));
+
+    // TS0219: immax.ts:343 is the only plain zigbeeModel, so a TS0219 siren of any other brand resolves to it
+    // (R15a: ZHAC's own "panic button v2" def had no upstream twin and is gone); Cleverio and Woox gate by
+    // manufacturerName (cleverio.ts:13, woox.ts:70).
+    assert(same(resolve("TS0219", "_TZ3000_anything"), "07504L"));
+    assert(same(resolve("TS0219", "_TZ3000_vdfwjopk"), "SA100"));
+    for (const char* manu : {"_TYZB01_ynsiasng", "_TYZB01_bwsijaty", "_TYZB01_rs7ff6o7"})
+        assert(same(resolve("TS0219", manu), "R7051"));
+}
+
 }  // namespace
 
 int main() {
@@ -379,5 +416,6 @@ int main() {
     test_cct();
     test_shared_sibling_resolution();
     test_resolution();
+    test_tuya_styled_gates();
     return 0;
 }

@@ -318,7 +318,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0504A.cpp
     definitions/tuya/TS030F.cpp
     definitions/tuya/TS0218.cpp
-    definitions/tuya/TS0219.cpp
     definitions/tuya/TS0111.cpp
     definitions/tuya/TZE200_dust.cpp
     definitions/tuya/TZE200_purifier.cpp

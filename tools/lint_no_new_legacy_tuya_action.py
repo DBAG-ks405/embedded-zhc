@@ -71,7 +71,6 @@ BASELINE: dict[str, int] = {
     "tuya/TS0211.cpp": 1,
     "tuya/TS0215A.cpp": 1,
     "tuya/TS0218.cpp": 1,
-    "tuya/TS0219.cpp": 1,
     "tuya/generated/Gen_CK_BL702_AL_01_7008_Z102LG01_1_.cpp": 1,
     "tuya/generated/Gen_TS0006.cpp": 1,
     "tuya/generated/Gen_TS0026.cpp": 1,
