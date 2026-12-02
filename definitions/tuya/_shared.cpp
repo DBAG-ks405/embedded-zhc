@@ -400,9 +400,13 @@ namespace {
 // their own tuyaBase, tuya.ts alone has 32; giex.ts spreads one template
 // carrying it into its two). Hand-maintained like the rest of this file: no
 // generator feeds it.
-// Names are the definition's fingerprint manufacturerNames, zigbeeModels and
-// whiteLabel fingerprints. Re-collect at the next parity round with
-// (from z2m's src/devices; the output has one line per definition):
+// Names are the definition's fingerprint manufacturerNames and whiteLabel
+// fingerprints, all `_T...`. The bare zigbeeModel names the script below also
+// prints (neo `0yu2xgi`, `1blo2bj`, `lrfgpny`, `q76rtoa9`, tuya `kud7u2l`,
+// `TS0049`) are left out: a modelID key would also flag the unflagged
+// definitions that share the modelID (TS0049 has three), and those names never
+// match a manufacturerName. Re-collect at the next parity round with (from
+// z2m's src/devices; the output has one line per definition):
 //
 //   node -e '
 //   const fs = require("fs");
@@ -474,9 +478,9 @@ constexpr const char* kForceTimeUpdates[] = {
     // moes ZHT-S01
     "_TZE284_rlytpmij",
     // neo NAS-AB02B0
-    "0yu2xgi", "_TZE200_d0yu2xgi",
+    "_TZE200_d0yu2xgi",
     // neo NAS-AB02B2
-    "1blo2bj", "_TZE200_t1blo2bj", "_TZE204_q76rtoa9", "_TZE204_t1blo2bj", "lrfgpny", "q76rtoa9",
+    "_TZE200_t1blo2bj", "_TZE204_q76rtoa9", "_TZE204_t1blo2bj",
     // nous SZ-T04
     "_TZE200_c7emyjom", "_TZE200_eanjj2pa", "_TZE200_locansqn", "_TZE200_lve3dvpy",
     "_TZE200_qrztc3ev", "_TZE200_snloy4rw", "_TZE200_ydrdfkim", "_TZE284_locansqn",
@@ -509,7 +513,7 @@ constexpr const char* kForceTimeUpdates[] = {
     "_TZE200_8whxpsiw", "_TZE200_9sfg7gm0", "_TZE200_ckud7u2l", "_TZE200_cpmgn2cf",
     "_TZE200_cwnjrr72", "_TZE200_do5qy8zo", "_TZE200_lpwgshtl", "_TZE200_pvvbommb",
     "_TZE200_qjp4ynvi", "_TZE200_rk1wojce", "_TZE200_rndg81sf", "_TZE200_rufdtfyv",
-    "_TZE200_xby0s3ta", "_TZE200_ywdxldoj", "_TZE200_znlqjmih", "_TZE284_znlqjmih", "kud7u2l",
+    "_TZE200_xby0s3ta", "_TZE200_ywdxldoj", "_TZE200_znlqjmih", "_TZE284_znlqjmih",
     // tuya TV02-Zigbee
     "_TZE200_7yoranx2", "_TZE200_e9ba97vf", "_TZE200_fsow0qsk", "_TZE200_hue3yfsn",
     "_TZE200_husqqvux", "_TZE200_k1tumq4t", "_TZE200_kds0pmmv", "_TZE200_lhzapfg9",
@@ -541,8 +545,6 @@ constexpr const char* kForceTimeUpdates[] = {
     "_TZ3000_itnrsufe",
     // tuya TS0601_human_presence_sensor
     "_TZE200_0u3bj3rc", "_TZE200_mx6u6l4y", "_TZE200_v6ossqfy",
-    // tuya TS0049
-    "TS0049",
     // tuya TYBAC-006
     "_TZE204_mpbki2zm", "_TZE204_qujphad5",
     // tuya TS0601_GTZ10

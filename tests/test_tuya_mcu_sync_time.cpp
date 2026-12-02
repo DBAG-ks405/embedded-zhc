@@ -123,9 +123,18 @@ static void force_time_updates_bht002() {
     assert(tuya::force_time_updates(bht, "_TZE204_u9bfwha0", "TS0601"));
     // The flag is orthogonal to the epoch: BHT-002 is "1970" in z2m.
     assert(tuya::time_start(bht, "_TZE200_aoclfnxz", "TS0601") == 1);
-    // A zigbeeModel-only fingerprint matches on the modelID.
+    // The neo / thermostat defs list a bare zigbeeModel beside their `_T...`
+    // names; only the full manufacturerNames are keys.
     PreparedDefinition blank{};
-    assert(tuya::force_time_updates(blank, "_TZ3000_anything", "TS0049"));
+    assert(tuya::force_time_updates(blank, "_TZE200_d0yu2xgi", "TS0601"));
+    assert(tuya::force_time_updates(blank, "_TZE200_t1blo2bj", "TS0601"));
+    assert(tuya::force_time_updates(blank, "_TZE204_q76rtoa9", "TS0601"));
+    assert(tuya::force_time_updates(blank, "_TZE200_ckud7u2l", "TS0601"));
+    assert(!tuya::force_time_updates(blank, "_TZ3000_anything", "0yu2xgi"));
+    assert(!tuya::force_time_updates(blank, "_TZ3000_anything", "kud7u2l"));
+    // TS0049: z2m flags one def that lists no manufacturer, and three
+    // others are not flagged, so the bare modelID is no key.
+    assert(!tuya::force_time_updates(blank, "_TZ3000_anything", "TS0049"));
 }
 
 static void force_time_updates_unlisted_false() {

@@ -10,7 +10,7 @@ across the ZHAC platform.
 
 ### Changed
 
-- BHT-002: on/off is now `system_mode` (`off` / `heat`), as in z2m. Rules and automations that used `state` on these thermostats must switch to `system_mode`.
+- BHT-002: on/off is now `system_mode` (`off` / `heat`), as in z2m. Rules and automations that used `state` on these thermostats must switch to `system_mode`. A thermostat that reported `state` before the update keeps that old row (and a rule on it keeps reading the frozen value) until its cache is cleared: press **Re-interview** once on the thermostat's page after the update.
 
 - Tuya soil sensors `_TZE200_2se8efxh`, `_TZE200_9cqcpkgb`, `_TZE200_ga1maeof`, `_TZE200_myd45weu`, `_TZE204_myd45weu`, `_TZE284_myd45weu`, `_TZE284_2se8efxh` and `_TZE284_oitavov2` now resolve to the `TS0601_soil` def, z2m's one def for them (tuya.ts:6265-6278), instead of eight stand-alone generated defs. The model is `TS0601_soil` (was `TS0601__TZE200_myd45weu` etc.), and the pairing step sends the Tuya magic packet like z2m's `tuyaBase`. Datapoints and exposes are unchanged (`soil_moisture`, `temperature`, `temperature_unit`, `battery`, `battery_state`). The generated defs are deleted; `_TZE204_myd45weu` no longer lists the `QT-07S` white label, which z2m attaches to its `TS0222` def, not to the soil sensor. `tests/test_tze200_soil.cpp` pins the eight IDs.
 
@@ -68,14 +68,14 @@ across the ZHAC platform.
 - **The six DOMRAEM DOM-Z-105P controllers are at z2m `m.light` parity** (`RGB`, `RGBW`, `RGBWC`, `CCT`, `WW/CW`, `DIMMER`; domraem.ts, modernExtend.ts `light`). Their vendor is `DOMRAEM` (z2m's spelling; it was `Domraem`). What a unit now exposes and accepts:
   - All six: `effect` (`blink`, `breathe`, `okay`, `channel_change`, `finish_effect`, `stop_effect`), `power_on_behavior` (`off`, `on`, `toggle`, `previous`; reported too) and the `brightness_move`, `brightness_move_onoff`, `brightness_step`, `brightness_step_onoff` commands.
   - RGB, RGBW, RGBCCT: `effect` also takes `colorloop` and `stop_colorloop`; the `hue_move`, `hue_step`, `saturation_move`, `saturation_step` commands.
-  - RGBW, RGBCCT, CCT, WW/CW: `color_temp_startup` (readable and settable, 158-495 mired, WW/CW 158-500: the same range as `color_temp`; `warmest`, `warm`, `neutral`, `cool`, `coolest`, `previous` also work) and the `color_temp_move`, `color_temp_step` commands.
+  - RGBW, RGBCCT, CCT, WW/CW: `color_temp_startup` (settable; shown when the light reports it, 158-495 mired, WW/CW 158-500: the same range as `color_temp`; `warmest`, `warm`, `neutral`, `cool`, `coolest`, `previous` also work) and the `color_temp_move`, `color_temp_step` commands.
   - RGBW and RGBCCT write `color_hs` as `enhancedMoveToHueAndSaturation` (z2m `enhancedHue: true`); RGB (hs only, no xy) keeps `moveToHueAndSaturation`.
   - Bindings are unchanged (on/off, level, colour control).
   - `tests/test_domraem_parity.cpp` `test_m_light_parity` pins the six rows.
 
 ### Added
 
-- **`tuya::force_time_updates(def, manufacturer_name, model_id)`** (`definitions/tuya/_shared`, fp-gating-light-parity Task 15): true for the 65 z2m definitions (180 fingerprint names) whose `tuyaBase` sets `forceTimeUpdates: true`, from zigbee-herdsman-converters v26.139.0; the adapter pushes those devices an unsolicited `mcuSyncTime` at most hourly (the epoch still comes from `time_start()`). The table is hand-maintained; its comment holds the command that re-collects it.
+- **`tuya::force_time_updates(def, manufacturer_name, model_id)`** (`definitions/tuya/_shared`, fp-gating-light-parity Task 15): true for the 65 z2m definitions (174 `_T...` manufacturer names; a bare zigbeeModel such as `0yu2xgi`, `kud7u2l` or `TS0049` is not a key, since it would also flag the unflagged definitions that share it) whose `tuyaBase` sets `forceTimeUpdates: true`, from zigbee-herdsman-converters v26.139.0; the adapter pushes those devices an unsolicited `mcuSyncTime` at most hourly (the epoch still comes from `time_start()`). The table is hand-maintained; its comment holds the command that re-collects it.
 - **Runtime plumbing for fingerprint pairs and light parity** (no device changes yet):
   - `PreparedDefinition::fingerprints` / `fingerprints_count` (`FingerprintPair {model, manufacturer}`): exact z2m `fingerprint` (modelID, manufacturerName) pairs. `find_definition` Pass 0 returns the first def in registry order with an exact pair, before every `zigbee_models` pass. A def may carry only pairs (`zigbee_models` null, count 0); every matcher pass copes.
   - `RuntimeContext::transition_ds` (tenths of a second, `kTransitionUnset` = none; helpers `transition_specified` / `transition_time`), `tz_cluster_override` (a Tz converter sends its frame on another cluster; `TzDispatchResult::cluster_id` takes it) and `read_back` (up to two attribute reads after the command, copied to `TzDispatchResult::read_back`). `dispatch_to_zigbee` resets the override and the read-back before each converter call, so a converter that declined leaks nothing.
