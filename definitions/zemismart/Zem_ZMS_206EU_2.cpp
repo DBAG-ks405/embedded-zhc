@@ -14,9 +14,8 @@
 // (dp2xx). Both are free-form byte strings and the datapoint decoder has no
 // string type; z2m sends them as raw UTF-8 byte arrays.
 //
-// Colour labels follow upstream's CONVERTER table (warmwhite / warmyellow),
-// which is what z2m actually publishes; its expose declares warm_white /
-// warm_yellow, a mismatch on their side.
+// Colour labels are warm_white / warm_yellow: z2m v26.139.0 (#13847) fixed its
+// converter table, which published warmwhite / warmyellow.
 //
 // z2m-source: zemismart.ts #ZMS-206EU-2.
 #include "definitions/tuya/_shared.hpp"
@@ -31,7 +30,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kIndicator[] = {
     {0, "off"}, {1, "on_off_status"}, {2, "switch_position"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kColour[] = {
     {0, "red"}, {1, "blue"}, {2, "green"}, {3, "white"}, {4, "yellow"},
-    {5, "magenta"}, {6, "cyan"}, {7, "warmwhite"}, {8, "warmyellow"} };
+    {5, "magenta"}, {6, "cyan"}, {7, "warm_white"}, {8, "warm_yellow"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kRelay[] = {
     {0, "power_off"}, {1, "power_on"}, {2, "restart_memory"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kRadar[] = {
@@ -39,7 +38,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kRadar[] = {
 
 constexpr const char* kIndicatorOpts[] = { "off", "on_off_status", "switch_position" };
 constexpr const char* kColourOpts[] = { "red", "blue", "green", "white", "yellow",
-                                        "magenta", "cyan", "warmwhite", "warmyellow" };
+                                        "magenta", "cyan", "warm_white", "warm_yellow" };
 constexpr const char* kRelayOpts[] = { "power_off", "power_on", "restart_memory" };
 constexpr const char* kRadarOpts[] = { "none", "10s", "20s", "30s", "45s", "60s" };
 

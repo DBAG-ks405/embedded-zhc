@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0301 / _TZE210_inpjmc0h).
+// Hand-fixed (z2m v26.139.0, tuya.ts #TS0301_dual_rail): adds TS0301 `_TZE210_yqwse3h5`
+// and YKV24SAED / Yooksmart (one model list and one manu list, so the cross pairs
+// match too) with the Yooksmart YKV24SAED white label.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -54,8 +57,9 @@ constexpr TzConverter kTzDp__TZE210_inpjmc0h{
     .user_config = &kMap__TZE210_inpjmc0h,
 };
 const TzConverter* const kTz__TZE210_inpjmc0h[] = { &kTzDp__TZE210_inpjmc0h };
-constexpr const char* kM__TZE210_inpjmc0h[] = { "TS0301" };
-constexpr const char* kN__TZE210_inpjmc0h[] = { "_TZE210_inpjmc0h" };
+constexpr const char* kM__TZE210_inpjmc0h[] = { "TS0301", "YKV24SAED" };
+constexpr const char* kN__TZE210_inpjmc0h[] = { "_TZE210_inpjmc0h", "_TZE210_yqwse3h5", "Yooksmart" };
+constexpr WhiteLabel kWL__TZE210_inpjmc0h[] = { {"Yooksmart","YKV24SAED"} };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZE210_inpjmc0h_0[] = {"OPEN", "CLOSE", "STOP"};
 constexpr const char* kAutoOpts__TZE210_inpjmc0h_2[] = {"OPEN", "CLOSE", "STOP"};
@@ -69,12 +73,12 @@ constexpr Expose kAutoExposes__TZE210_inpjmc0h[] = {
 // --- end auto-generated exposes ---
 }  // namespace
 extern const PreparedDefinition kDefGen__TZE210_inpjmc0h{
-    .zigbee_models=kM__TZE210_inpjmc0h,.zigbee_models_count=1,
+    .zigbee_models=kM__TZE210_inpjmc0h,.zigbee_models_count=sizeof(kM__TZE210_inpjmc0h)/sizeof(kM__TZE210_inpjmc0h[0]),
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE210_inpjmc0h,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE210_inpjmc0h,.manufacturer_names_count=sizeof(kN__TZE210_inpjmc0h)/sizeof(kN__TZE210_inpjmc0h[0]),
     .model="TS0301__TZE210_inpjmc0h",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes__TZE210_inpjmc0h,.exposes_count=sizeof(kAutoExposes__TZE210_inpjmc0h)/sizeof(kAutoExposes__TZE210_inpjmc0h[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL__TZE210_inpjmc0h,.white_labels_count=sizeof(kWL__TZE210_inpjmc0h)/sizeof(kWL__TZE210_inpjmc0h[0]),
     .from_zigbee=kFz__TZE210_inpjmc0h,
     .from_zigbee_count=sizeof(kFz__TZE210_inpjmc0h)/sizeof(kFz__TZE210_inpjmc0h[0]),
     .to_zigbee=kTz__TZE210_inpjmc0h,

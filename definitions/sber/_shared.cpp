@@ -42,7 +42,7 @@ constexpr SberAttrEntry kSberAttrMap[] = {
     {0x3011, "upper_voltage_threshold", ValueType::Uint},
     {0x3012, "lower_voltage_threshold", ValueType::Uint},
     {0x3013, "upper_current_threshold", ValueType::Uint},
-    {0x3014, "upper_temp_threshold",    ValueType::Uint},
+    {0x3014, "temperature_threshold",   ValueType::Uint},
     {0x4001, "voltage",                 ValueType::Uint},
     {0x4002, "current",                 ValueType::Uint},
     {0x4003, "power",                   ValueType::Uint},
@@ -126,7 +126,7 @@ constexpr ::zhc::generic::ZclWriteSpec kSpecUpperCurrentThreshold{
     "upper_current_threshold", 0x3013, kZclUint32, kSberMfgCode, nullptr, 0,
 };
 constexpr ::zhc::generic::ZclWriteSpec kSpecUpperTempThreshold{
-    "upper_temp_threshold",    0x3014, kZclInt16,  kSberMfgCode, nullptr, 0,
+    "temperature_threshold",   0x3014, kZclInt16,  kSberMfgCode, nullptr, 0,
 };
 }  // namespace
 
@@ -147,7 +147,7 @@ ZHC_SBER_TZ(kTzSberLedIndicationType,      kSpecLedIndicationType,      "led_ind
 ZHC_SBER_TZ(kTzSberUpperVoltageThreshold,  kSpecUpperVoltageThreshold,  "upper_voltage_threshold")
 ZHC_SBER_TZ(kTzSberLowerVoltageThreshold,  kSpecLowerVoltageThreshold,  "lower_voltage_threshold")
 ZHC_SBER_TZ(kTzSberUpperCurrentThreshold,  kSpecUpperCurrentThreshold,  "upper_current_threshold")
-ZHC_SBER_TZ(kTzSberUpperTempThreshold,     kSpecUpperTempThreshold,     "upper_temp_threshold")
+ZHC_SBER_TZ(kTzSberUpperTempThreshold,     kSpecUpperTempThreshold,     "temperature_threshold")
 #undef ZHC_SBER_TZ
 
 }  // namespace zhc::devices::sber

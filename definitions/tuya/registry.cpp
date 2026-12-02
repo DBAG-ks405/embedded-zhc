@@ -46,6 +46,7 @@ extern const PreparedDefinition kDef_ZG_204Z;
 extern const PreparedDefinition kDefGen_ZG_204ZE;
 extern const PreparedDefinition kDef_ZG_204ZH;
 extern const PreparedDefinition kDef_ZG_204ZK;
+extern const PreparedDefinition kDef_ZG_204ZK_model;
 extern const PreparedDefinition kDef_ZSN_03P;
 // z2m v26.92.0 parity wave (Tuya-DP parent overrides)
 extern const PreparedDefinition kDef_PresenceSwitch1G;
@@ -1180,6 +1181,7 @@ extern const PreparedDefinition kDefTS0505A;
 extern const PreparedDefinition kDefTS0505B;
 extern const PreparedDefinition kDefTS0505B_moveToLevel;
 extern const PreparedDefinition kDefTS110E;
+extern const PreparedDefinition kDefTS110E_1gang_1;
 extern const PreparedDefinition kDefTS110F;
 extern const PreparedDefinition kDefTS130F;
 extern const PreparedDefinition kDefTZE200_0nmiizme;
@@ -1426,7 +1428,6 @@ extern const PreparedDefinition kDefTZE200_towel_warmer;
 extern const PreparedDefinition kDefTZE200_trv;
 extern const PreparedDefinition kDefTZE200_trv_bt;
 extern const PreparedDefinition kDefTZE200_trv_v2;
-extern const PreparedDefinition kDefTZE200_tubular_motor;
 extern const PreparedDefinition kDefTZE200_tz32mtia;
 extern const PreparedDefinition kDefTZE200_underfloor;
 extern const PreparedDefinition kDefTZE200_usb_sw;
@@ -1571,6 +1572,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_ZG_204ZE,
     &kDef_ZG_204ZH,
     &kDef_ZG_204ZK,
+    &kDef_ZG_204ZK_model,
     &kDef_ZSN_03P,
     &kDef_PresenceSwitch1G,
     &kDef_PresenceSwitch2G,
@@ -2702,6 +2704,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS0505B,
     &kDefTS0505B_moveToLevel,
     &kDefTS110E,
+    &kDefTS110E_1gang_1,
     &kDefTS110F,
     &kDefTS130F,
     &kDefTZE200_0nmiizme,
@@ -2946,7 +2949,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_trv,
     &kDefTZE200_trv_bt,
     &kDefTZE200_trv_v2,
-    &kDefTZE200_tubular_motor,
     &kDefTZE200_tz32mtia,
     &kDefTZE200_underfloor,
     &kDefTZE200_usb_sw,

@@ -9,6 +9,9 @@
 // 2026-04-28: wired sber/_shared (manuSpecificSDevices 0xFCCF mfg 0x121B).
 // child_lock + LED + V/I/temp thresholds now decode + write via shared module.
 // emergency_shutoff_state and live V/I/W reads still TODO (separate Fz).
+// z2m v26.139.0 (sber.ts:1236-1284, 2226-2229): the threshold exposes carry the
+// fz/tz keys (the v_/i_/t_threshold_* keys were never filled or written), mV/mA
+// units and upstream bounds; temperature_threshold is 10..100 °C.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/sber/_shared.hpp"
 
@@ -43,10 +46,10 @@ constexpr Expose kAutoExposes[] = {
     {"led_on_enable", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_off_enable", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"led_indication", ExposeType::Enum, Access::StateSet, nullptr, nullptr, nullptr, 0},
-    {"v_threshold_hi", ExposeType::Numeric, Access::StateSet, "V", nullptr, nullptr, 0},
-    {"v_threshold_lo", ExposeType::Numeric, Access::StateSet, "V", nullptr, nullptr, 0},
-    {"i_threshold_hi", ExposeType::Numeric, Access::StateSet, "mA", nullptr, nullptr, 0},
-    {"t_threshold_hi", ExposeType::Numeric, Access::StateSet, "°C", nullptr, nullptr, 0},
+    {"upper_voltage_threshold", ExposeType::Numeric, Access::StateSet, "mV", "Upper voltage threshold", nullptr, 0, ExposeCategory::State, 230000, 260000, 1000},
+    {"lower_voltage_threshold", ExposeType::Numeric, Access::StateSet, "mV", "Lower voltage threshold (use with caution)", nullptr, 0, ExposeCategory::State, 100000, 230000, 1000},
+    {"upper_current_threshold", ExposeType::Numeric, Access::StateSet, "mA", "Upper current threshold", nullptr, 0, ExposeCategory::State, 100, 16000, 100},
+    {"temperature_threshold", ExposeType::Numeric, Access::StateSet, "°C", "Overtemperature threshold (use with caution)", nullptr, 0, ExposeCategory::State, 10, 100, 1},
 };
 
 constexpr BindingSpec kAutoBindings[] = {

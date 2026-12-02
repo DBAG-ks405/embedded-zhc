@@ -55,6 +55,7 @@ const FzConverter* const kFz_E6[] = {
 constexpr const char* kModels_E6[] = { "TS0601" };
 constexpr const char* kManus_E6[] = {
     "_TZE284_wtikaxzs", "_TZE200_nnrfa68v", "_TZE200_zppcgbdj", "_TZE200_wtikaxzs",
+    "_TZE2841000000_s4ihi63r",   // z2m v26.139.0 (no _TZE284_ base for the twin lookup)
 };
 
 constexpr Expose kExp_E6[] = {

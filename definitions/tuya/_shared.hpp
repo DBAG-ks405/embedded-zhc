@@ -197,6 +197,10 @@ inline constexpr std::uint8_t kTuyaDpFlagSaswellSchedule = 0x80;
 // Decode: a value >= 128 is v - 256, then the usual divisor. Encode: the
 // scaled value + 256 when negative. ZS-300Z calibrations, ZG-103Z axes.
 inline constexpr std::uint16_t kTuyaDpFlagSigned8       = 0x100;
+// Signed 16-bit NUMERIC datapoint whose upper word is junk — z2m
+// `(v << 16) >> 16` (ZT08 temperatures: 0x0000FFF6 = -1.0 °C). Decode only:
+// the low 16 bits as int16_t, then the usual divisor. Read-only DPs.
+inline constexpr std::uint16_t kTuyaDpFlagSigned16      = 0x200;
 
 struct TuyaDatapointMap {
     const TuyaDpMapEntry* entries;

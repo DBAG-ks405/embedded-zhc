@@ -25,7 +25,7 @@ namespace zhc::devices::sber {
 //   0x3011 upperVoltageThreshold  (uint32)→ "upper_voltage_threshold"
 //   0x3012 lowerVoltageThreshold  (uint32)→ "lower_voltage_threshold"
 //   0x3013 upperCurrentThreshold  (uint32)→ "upper_current_threshold"
-//   0x3014 upperTempThreshold     (int16) → "upper_temp_threshold"
+//   0x3014 upperTempThreshold     (int16) → "temperature_threshold" (z2m name)
 //   0x4001 rmsVoltageMv           (uint32)→ "voltage" (mV)
 //   0x4002 rmsCurrentMa           (uint32)→ "current" (mA)
 //   0x4003 activePowerMw          (int32) → "power"   (mW)

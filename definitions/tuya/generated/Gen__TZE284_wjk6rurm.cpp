@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_wjk6rurm).
+// Hand-fixed (z2m v26.139.0, tuya.ts #SPM02V1-GT): update_frequency 5..3600 s (#13951).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -77,7 +78,7 @@ constexpr Expose kAutoExposes__TZE284_wjk6rurm[] = {
     {"power_factor_a", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"power_factor_b", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"power_factor_c", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
-    {"update_frequency", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 30, 3600, 0},
+    {"update_frequency", ExposeType::Numeric, Access::StateSet, "s", nullptr, nullptr, 0, ExposeCategory::State, 5, 3600, 0},
     {"device_locating", ExposeType::Binary, Access::Set, nullptr, nullptr, nullptr, 0},
 };
 // --- end auto-generated exposes ---

@@ -112,7 +112,8 @@ constexpr Expose kExp_ZG_IR01[] = {
     {"switch6_off", ExposeType::Enum, ::zhc::Access::StateSet, nullptr, nullptr, kOpts_ZG_IR01_switch6_off, 3},
 };
 
-constexpr const char* kM_ZG_IR01[] = { "ZG-IR01" };
+constexpr const char* kM_ZG_IR01[] = { "ZG-IR01", "HS-IR01" };   // HS-IR01: z2m v26.139.0 (#13953)
+constexpr WhiteLabel kWL_ZG_IR01[] = { {"HYSYIOT","HS-IR01"} };
 }  // namespace
 
 extern const PreparedDefinition kDef_ZG_IR01{
@@ -121,7 +122,7 @@ extern const PreparedDefinition kDef_ZG_IR01{
     .manufacturer_names=nullptr,.manufacturer_names_count=0,
     .model="ZG-IR01",.vendor="Tuya",.meta=nullptr,
     .exposes=kExp_ZG_IR01,.exposes_count=sizeof(kExp_ZG_IR01)/sizeof(kExp_ZG_IR01[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_ZG_IR01,.white_labels_count=sizeof(kWL_ZG_IR01)/sizeof(kWL_ZG_IR01[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };

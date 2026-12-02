@@ -1,14 +1,16 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/lincukoo.ts (fingerprint TS0601 / _TZE204_b8vxct9l).
+// Hand-fixed (z2m v26.139.0, lincukoo.ts #SZLR08T): DP106 relay_mode is manual 0 / auto 1
+// (z2m#33765; was inverted).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::lincukoo {
 namespace {
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_b8vxct9l_relay_mode_dp106[] = {
-    { 0, "auto" },
-    { 1, "manual" },
+    { 0, "manual" },
+    { 1, "auto" },
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE204_b8vxct9l_radar_mode_dp107[] = {

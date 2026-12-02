@@ -16,6 +16,14 @@ across the ZHAC platform.
 
 - **README and ONBOARDING point at the live repos** (docs only): the ZHAC link goes to zhac-docs, the platform overview describes the one-board hub (zhac-wired-core) and lists the archived two-chip and single-chip repos as such.
 
+- **z2m v26.139.0 parity, wave 1: published labels renamed as z2m names them.** Automations that compare the old strings need the new ones:
+  - Zemismart ZMS-206EU-2 / ZMS-206US-4 `switch_color_on`, `switch_color_off`, `delay_off_schedule`: `warmwhite` → `warm_white`, `warmyellow` → `warm_yellow`.
+  - Lincukoo SZLR08T `relay_mode`: the two labels were swapped. Datapoint value 0 now reads `manual` (was `auto`), 1 reads `auto` (was `manual`).
+  - Chayo TO-Q-SYS-JZT `lcd_rotation`: `RWD` → `REV`.
+  - ElectSmart PRO-900Z (`TS0601__TZE204_tagezcph`) `factory_reset`: `factory reset` → `factory_reset`.
+  - LeapMMW MTD085-ZB (`TS0225__TZ321C_fkzihax8` / `_4slreunp`) `scene_preset`: `Default` (reported) and `Factory default` (option) → `factory_default`.
+  - Sber SBDV-00202: the over-temperature threshold is `temperature_threshold` (was `upper_temp_threshold`).
+
 ### Added
 
 - **z2m v26.125.0 parity (zigbee2mqtt 2.14.3).** The user-visible device
@@ -88,6 +96,24 @@ across the ZHAC platform.
   level write minLevel 0x0010 / maxLevel 0x0011 (were off by one). HHST001
   `_TZE284_6l44ypoc` / `_TZE284_qvmmpbye` scale the deadzone x10, and five TS0201
   manufacturers (TH09Z and others) get humidity x10, as z2m does.
+
+### Fixed
+
+- **z2m v26.139.0 parity, wave 1 (Tuya, small ports).** zigbee-herdsman-converters
+  v26.133.0 → v26.139.0, branch `feat/z2m-parity-v26.139`. Ledger:
+  `zhac-tools/parity/catchup_26133_26139/PROGRESS.md`.
+  - Tuya presence sensor `_TZE200_ikvncluo` decodes as TS0601_smart_human_presence_sensor_1 (it was decoded as a tubular-motor cover; that definition is gone), white labels ZY-M100-L / ZSS-QY-HP; `_TZE284_xpq2rzhq` joins it.
+  - Tuya ZT08 temperature and external temperature below 0 °C: signed 16-bit (−1.0 °C read 6552.6 °C, −0.0 °C read −6553.6 °C).
+  - Sber SBDV-00202 threshold controls report and write: `upper_voltage_threshold` / `lower_voltage_threshold` (mV), `upper_current_threshold` (mA) and `temperature_threshold` (10–100 °C), with z2m's bounds; the exposed keys matched no converter before.
+  - HOBEIAN ZG-204ZK reaches its own definition (ZG-204ZK + HOBEIAN fell to ZG-204Z; AY-204ZX and the TS0601 fingerprint matched nothing); white label AOYAN AY-204ZX.
+  - Zemismart ZMP1 opens, closes and stops: DP1 `state` (OPEN / STOP / CLOSE) was missing.
+  - Tuya TGM50-ZB `_TZE204_cvub6xbb` / `_TZE284_cvub6xbb` `local_temperature_calibration` ÷10; `_TZE28C1000000_cvub6xbb` gets the 1970 clock.
+  - Tuya TS0601_TZE284_gnpflcoq `sensitivity` (DP9 low / middle / high) and `fading_time` (DP12, 10–180 s), both settable.
+  - Tuya SPM02V1-GT `update_frequency` down to 5 s.
+  - Zemismart ZM16B `click_control` (up / down).
+  - Tuya TS110E `_TZ3210_zxbtub8r` / `_TZ3210_cyuyd5az` (TS110E_1gang_1) neither bind nor configure reporting, which failed on the device.
+  - MiBoxer E3-ZR `_TZB210_wy1pyu1q` dims with moveToLevel, so it no longer turns on at a low level after off.
+  - Devices that matched nothing: AVATTO ZDMS16-2 `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9` / `_TZE28C1000000_fjms2pi9` (white label Nova Digital MS-DM-ZB-2), Tuya `_TZE284_q9xty0ad`, Nous E6 `_TZE2841000000_s4ihi63r`, Ourtop ATMS10013Z3 `_TZE284_73llxjvf`, Tuya TS0301_dual_rail `_TZE210_yqwse3h5` and Yooksmart YKV24SAED, Novato ZPV-01 `_TZE284_sdvbnmj5`, HYSYIOT HS-IR01 / HS106Z / HS101ZD / HS101Z_D_1 / HS205ZL.
 
 ### Changed
 

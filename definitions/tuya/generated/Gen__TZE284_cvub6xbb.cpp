@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_cvub6xbb).
+// Hand-fixed (z2m v26.139.0, tuya.ts #TGM50-ZB): DP19 local_temperature_calibration
+// is divideBy10, as on the _TZE204_mwomyz5n hand def.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -36,7 +38,7 @@ constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_cvub6xbb[] = {
     { 4, "preset", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_cvub6xbb_preset_dp4, sizeof(kEnum__TZE284_cvub6xbb_preset_dp4)/sizeof(kEnum__TZE284_cvub6xbb_preset_dp4[0]) },
     { 9, "child_lock", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 15, "max_temperature_limit", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
-    { 19, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
+    { 19, "local_temperature_calibration", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
     { 101, "running_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_cvub6xbb_running_state_dp101, sizeof(kEnum__TZE284_cvub6xbb_running_state_dp101)/sizeof(kEnum__TZE284_cvub6xbb_running_state_dp101[0]) },
     { 102, "frost_protection", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },
     { 103, "factory_reset", ::zhc::TuyaDpType::Bool, 1, nullptr, 0, 0 },

@@ -5,7 +5,8 @@
 // with ZCL metering converters. Datapoints as z2m v26.115.1 (#13170 adds the
 // LCD and recloser settings and the ac_frequency rule: values above 100 are
 // hundredths of a hertz). Labels follow z2m's lookups where its exposes
-// disagree (event `timing_switch_on`, lcd_rotation `RWD`).
+// disagree (event `timing_switch_on`). lcd_rotation FWD / REV as z2m v26.139.0
+// (#13848; the lookup said RWD before).
 // z2m-source: tuya.ts #TO-Q-SYS-JZT.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/dp.hpp"
@@ -21,7 +22,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kOverPowerSetting105[] = { {0,"Ignore"}, {1
 constexpr ::zhc::tuya::TuyaEnumEntry kTemperatureSetting107[] = { {0,"Ignore"}, {1,"Alarm"}, {2,"Trip"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kControlMode108[] = { {0,"local_lock"}, {1,"local_mode"}, {2,"remote_mode"}, {3,"full_control"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kEvent110[] = { {0,"normal"}, {1,"over_current_trip"}, {2,"over_power_trip"}, {3,"high_temp_trip"}, {4,"over_voltage_trip"}, {5,"under_voltage_trip"}, {6,"over_current_alarm"}, {7,"over_power_alarm"}, {8,"high_temp_alarm"}, {9,"over_voltage_alarm"}, {10,"under_voltage_alarm"}, {11,"remote_on"}, {12,"remote_off"}, {13,"manual_on"}, {14,"manual_off"}, {15,"leakage_trip"}, {16,"leakage_alarm"}, {17,"restore_default"}, {18,"automatic_closing"}, {19,"electricity_shortage"}, {20,"electricity_shortage_alarm"}, {21,"timing_switch_on"}, {22,"timing_switch_off"} };
-constexpr ::zhc::tuya::TuyaEnumEntry kLcdRotation143[] = { {0,"FWD"}, {1,"RWD"} };
+constexpr ::zhc::tuya::TuyaEnumEntry kLcdRotation143[] = { {0,"FWD"}, {1,"REV"} };
 // Tze2846ocnqlhnfrequencyConverter: v > 100 ? v / 100 : v.
 bool ac_frequency(const ::zhc::tuya::TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
                   FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
@@ -69,7 +70,7 @@ constexpr const char* kOpts13[] = { "Ignore", "Alarm", "Trip" };
 constexpr const char* kOpts15[] = { "Ignore", "Alarm", "Trip" };
 constexpr const char* kOpts17[] = { "Ignore", "Alarm", "Trip" };
 constexpr const char* kOpts19[] = { "Ignore", "Alarm", "Trip" };
-constexpr const char* kOpts26[] = { "FWD", "RWD" };
+constexpr const char* kOpts26[] = { "FWD", "REV" };
 constexpr Expose kExp[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"power", ExposeType::Numeric, Access::State, "W", nullptr, nullptr, 0},

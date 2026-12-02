@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0601 / _TZE284_hodyryli).
+// Hand-fixed (z2m v26.139.0, tuya.ts #ZT08): DP1 / DP38 temperatures are signed
+// 16-bit with a junk upper word (`(v << 16) >> 16`), hence kTuyaDpFlagSigned16.
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -13,12 +15,12 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZE284_hodyryli_battery_state_dp3[] 
 };
 
 constexpr ::zhc::tuya::TuyaDpMapEntry kEntries__TZE284_hodyryli[] = {
-    { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 1, "temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, ::zhc::tuya::kTuyaDpFlagSigned16 },
     { 2, "humidity", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0 },
     { 3, "battery_state", ::zhc::TuyaDpType::Enum, 1, kEnum__TZE284_hodyryli_battery_state_dp3, sizeof(kEnum__TZE284_hodyryli_battery_state_dp3)/sizeof(kEnum__TZE284_hodyryli_battery_state_dp3[0]) },
-    { 38, "external_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, 0 },
+    { 38, "external_temperature", ::zhc::TuyaDpType::Numeric, 10, nullptr, 0, ::zhc::tuya::kTuyaDpFlagSigned16 },
 };
-constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_hodyryli{ kEntries__TZE284_hodyryli, 4 };
+constexpr ::zhc::tuya::TuyaDatapointMap kMap__TZE284_hodyryli{ kEntries__TZE284_hodyryli, sizeof(kEntries__TZE284_hodyryli) / sizeof(kEntries__TZE284_hodyryli[0]) };
 constexpr FzConverter kFzDp__TZE284_hodyryli{
     .family            = FrameFamily::TuyaDp,
     .cluster           = "manuSpecificTuya",

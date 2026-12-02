@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (fingerprint TS0225 / _TZ321C_fkzihax8).
+// Hand-fixed (z2m v26.139.0, tuya.ts #MTD085-ZB): scene_preset 7 is "factory_default"
+// in the lookup and the expose (#13848; they disagreed, so it could not be written).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -19,7 +21,7 @@ constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ321C_fkzihax8_scene_preset_dp111[]
     { 4, "Bedroom" },
     { 5, "Livingroom" },
     { 6, "Meetingroom" },
-    { 7, "Default" },
+    { 7, "factory_default" },
 };
 
 constexpr ::zhc::tuya::TuyaEnumEntry kEnum__TZ321C_fkzihax8_sensor_dp112[] = {
@@ -90,7 +92,7 @@ constexpr const char* kN__TZ321C_fkzihax8[] = { "_TZ321C_fkzihax8" };
 // --- auto-generated exposes by zhac-tools/emit/emit_exposes.py (26.105.0) ---
 constexpr const char* kAutoOpts__TZ321C_fkzihax8_11[] = {"OFF", "ON"};
 constexpr const char* kAutoOpts__TZ321C_fkzihax8_12[] = {"on", "occupied", "unoccupied"};
-constexpr const char* kAutoOpts__TZ321C_fkzihax8_13[] = {"Custom", "Toilet", "Kitchen", "Hallway", "Bedroom", "Livingroom", "Meetingroom", "Factory default"};
+constexpr const char* kAutoOpts__TZ321C_fkzihax8_13[] = {"Custom", "Toilet", "Kitchen", "Hallway", "Bedroom", "Livingroom", "Meetingroom", "factory_default"};
 constexpr const char* kAutoOpts__TZ321C_fkzihax8_14[] = {"Normal", "Occupancy detection"};
 constexpr const char* kAutoOpts__TZ321C_fkzihax8_15[] = {"OFF", "ON"};
 constexpr Expose kAutoExposes__TZ321C_fkzihax8[] = {

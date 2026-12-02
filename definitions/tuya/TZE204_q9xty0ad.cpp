@@ -49,12 +49,12 @@ constexpr TzConverter kTzDp__TZE204_q9xty0ad{
 };
 const TzConverter* const kTz__TZE204_q9xty0ad[] = { &kTzDp__TZE204_q9xty0ad };
 constexpr const char* kM__TZE204_q9xty0ad[] = { "TS0601" };
-constexpr const char* kN__TZE204_q9xty0ad[] = { "_TZE204_q9xty0ad" };
+constexpr const char* kN__TZE204_q9xty0ad[] = { "_TZE204_q9xty0ad", "_TZE284_q9xty0ad" };   // _TZE284_: z2m v26.139.0
 }  // namespace
 extern const PreparedDefinition kDef_TZE204_q9xty0ad{
     .zigbee_models=kM__TZE204_q9xty0ad,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,
-    .manufacturer_names=kN__TZE204_q9xty0ad,.manufacturer_names_count=1,
+    .manufacturer_names=kN__TZE204_q9xty0ad,.manufacturer_names_count=sizeof(kN__TZE204_q9xty0ad)/sizeof(kN__TZE204_q9xty0ad[0]),
     .model="TS0601__TZE204_q9xty0ad",.vendor="Tuya",
     .meta=nullptr,.exposes=nullptr,.exposes_count=0,
     .white_labels=nullptr,.white_labels_count=0,

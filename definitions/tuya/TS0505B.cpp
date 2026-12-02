@@ -5,7 +5,7 @@
 // color_temp 153-500 and color_xy, Tuya's 0xF000 brightness reports, effect,
 // do_not_disturb and color_power_on_behavior; tuyaLight turns
 // power_on_behavior off. color_mode as z2m's fz.color_colortemp publishes it
-// (z2m has no expose for it; listed so the hub shows it). For six
+// (z2m has no expose for it; listed so the hub shows it). For eight
 // manufacturers z2m sets moveToLevelWithOnOffDisable ("moveToLevelWithOnOff
 // seems to be broken, leading to the light randomly switching off for levels
 // lower than some threshold"): their brightness goes out as moveToLevel —
@@ -36,7 +36,8 @@ constexpr const char* kModels[] = { "TS0505B" };
 constexpr const char* kManusMoveToLevel[] = {
     "_TZB210_uoiqhjqe", "_TZB210_417ikxay", "_TZB210_qzsxaqqe",
     "_TZB210_u3ri0968", "_TZB210_rs0ufzwg", "_TZ3210_mja6r5ix",
-    "_TZB210_yatkpuha" };   // MiBoxer E3-ZR (z2m v26.133.0, #13627)
+    "_TZB210_yatkpuha",     // MiBoxer E3-ZR (z2m v26.133.0, #13627)
+    "_TZB210_wy1pyu1q" };   // MiBoxer E3-ZR (z2m v26.139.0, z2m#33830)
 
 constexpr const char* kEffects[] = {
     "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect",

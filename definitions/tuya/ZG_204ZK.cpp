@@ -64,8 +64,12 @@ constexpr Expose kExp_ZG_204ZK[] = {
     { "anti_interference",            ExposeType::Binary,  ::zhc::Access::StateSet, nullptr, "Anti interference function",   nullptr, 0 },
 };
 
-constexpr const char* kM_ZG_204ZK[] = { "ZG-204ZK", "AY-204ZX" };
+// The TS0601 fingerprint needs "TS0601" here; the zigbeeModels, which match
+// any manufacturer, live on the manu-less kDef_ZG_204ZK_model twin below.
+constexpr const char* kM_ZG_204ZK[] = { "TS0601", "ZG-204ZK", "AY-204ZX" };
 constexpr const char* kN_ZG_204ZK[] = { "_TZE200_ka8l86iu", "_TZE200_zbfmvj13" };
+constexpr const char* kM_ZG_204ZK_model[] = { "ZG-204ZK", "AY-204ZX" };
+constexpr WhiteLabel kWL_ZG_204ZK[] = { {"AOYAN","AY-204ZX"} };
 }  // namespace
 
 extern const PreparedDefinition kDef_ZG_204ZK{
@@ -75,7 +79,20 @@ extern const PreparedDefinition kDef_ZG_204ZK{
     .model="ZG-204ZK",.vendor="Tuya",
     .meta=nullptr,
     .exposes=kExp_ZG_204ZK,.exposes_count=sizeof(kExp_ZG_204ZK)/sizeof(kExp_ZG_204ZK[0]),
-    .white_labels=nullptr,.white_labels_count=0,
+    .white_labels=kWL_ZG_204ZK,.white_labels_count=sizeof(kWL_ZG_204ZK)/sizeof(kWL_ZG_204ZK[0]),
+    .from_zigbee=kFz_ZG_204ZK,.from_zigbee_count=sizeof(kFz_ZG_204ZK)/sizeof(kFz_ZG_204ZK[0]),
+    .to_zigbee=kTz_ZG_204ZK,.to_zigbee_count=sizeof(kTz_ZG_204ZK)/sizeof(kTz_ZG_204ZK[0]),
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+
+// Upstream zigbeeModel fingerprints match whatever the manufacturer name
+// (ZG-204ZK + HOBEIAN fell by substring to ZG-204Z; AY-204ZX + AOYAN matched nothing).
+extern const PreparedDefinition kDef_ZG_204ZK_model{
+    .zigbee_models=kM_ZG_204ZK_model,.zigbee_models_count=sizeof(kM_ZG_204ZK_model)/sizeof(kM_ZG_204ZK_model[0]),
+    .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
+    .model="ZG-204ZK",.vendor="Tuya",
+    .meta=nullptr,
+    .exposes=kExp_ZG_204ZK,.exposes_count=sizeof(kExp_ZG_204ZK)/sizeof(kExp_ZG_204ZK[0]),
+    .white_labels=kWL_ZG_204ZK,.white_labels_count=sizeof(kWL_ZG_204ZK)/sizeof(kWL_ZG_204ZK[0]),
     .from_zigbee=kFz_ZG_204ZK,.from_zigbee_count=sizeof(kFz_ZG_204ZK)/sizeof(kFz_ZG_204ZK[0]),
     .to_zigbee=kTz_ZG_204ZK,.to_zigbee_count=sizeof(kTz_ZG_204ZK)/sizeof(kTz_ZG_204ZK[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
