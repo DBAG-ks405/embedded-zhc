@@ -13,7 +13,7 @@
 namespace zhc::devices::efekta {
 namespace {
 
-constexpr ZclAttrRow kLifetimeRows[] = { { 0x0007, "lifetime", 3600 } };
+constexpr ZclAttrRow kLifetimeRows[] = { { 0x0006, "lifetime", 3600 } };   // genTime standardTime
 constexpr ZclAttrMap kLifetimeMap{ kLifetimeRows, sizeof(kLifetimeRows) / sizeof(kLifetimeRows[0]) };
 constexpr FzConverter kFzLifetime = zcl_attr_fz("genTime", &kLifetimeMap);
 constexpr FzConverter kFzResolution = zcl_attr_fz("msTemperatureMeasurement", &kResolutionMap);

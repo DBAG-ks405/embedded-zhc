@@ -7,7 +7,7 @@
 // without a manufacturer code:
 //   genPowerCfg 0x0201 reading_interval (u16 s), 0x0216 smart_sleep, 0x0275 config_report_enable,
 //               0x0205 comparison_previous_data (booleans), 0x0236 tx_radio_power (int8 dBm);
-//   genTime standardTime -> uptime / lifetime;
+//   genTime standardTime (0x0006; 0x0007 is localTime) -> uptime / lifetime;
 //   msTemperatureMeasurement 0x0220 enable_temperature, 0x0225 invert_logic_temperature (booleans),
 //               0x0221 / 0x0222 high_ / low_temperature (int16 °C), 0x0520 resolution (u8 bits),
 //               0x0341 dew_point, 0x0343 air_enthalpy, 0x0340 vpd (int16 / 100);
@@ -54,8 +54,8 @@ inline constexpr ZclAttrRow kTx4and19Rows[] = {
 inline constexpr ZclAttrMap kTx4and19Map{ kTx4and19Rows, sizeof(kTx4and19Rows) / sizeof(kTx4and19Rows[0]) };
 inline constexpr FzConverter kFzTx4and19 = zcl_attr_fz("genPowerCfg", &kTx4and19Map);
 
-// genTime standardTime (u32 s): z2m `scale: 3600` -> hours, or the raw count.
-inline constexpr ZclAttrRow kUptimeHoursRows[] = { { 0x0007, "uptime", 3600 } };
+// genTime standardTime (0x0006, u32 s): z2m `scale: 3600` -> hours, or the raw count.
+inline constexpr ZclAttrRow kUptimeHoursRows[] = { { 0x0006, "uptime", 3600 } };
 inline constexpr ZclAttrMap kUptimeHoursMap{ kUptimeHoursRows, sizeof(kUptimeHoursRows) / sizeof(kUptimeHoursRows[0]) };
 inline constexpr FzConverter kFzUptimeHours = zcl_attr_fz("genTime", &kUptimeHoursMap);
 

@@ -22,13 +22,18 @@ across the ZHAC platform.
   - Chayo TO-Q-SYS-JZT `lcd_rotation`: `RWD` → `REV`.
   - ElectSmart PRO-900Z (`TS0601__TZE204_tagezcph`) `factory_reset`: `factory reset` → `factory_reset`.
   - LeapMMW MTD085-ZB (`TS0225__TZ321C_fkzihax8` / `_4slreunp`) `scene_preset`: `Default` (reported) and `Factory default` (option) → `factory_default`.
-  - Sber SBDV-00202: the over-temperature threshold is `temperature_threshold` (was `upper_temp_threshold`).
+  - Sber SBDV-00202 threshold controls: `v_threshold_hi` (V) → `upper_voltage_threshold` (mV), `v_threshold_lo` (V) → `lower_voltage_threshold` (mV), `i_threshold_hi` → `upper_current_threshold` (mA), `t_threshold_hi` → `temperature_threshold` (°C); the over-temperature threshold was published as `upper_temp_threshold`.
+  - Tuya TS0601_TZE284_gnpflcoq `sensitivity`: a number (DP2) → `low` / `middle` / `high` (DP9).
 
 - **z2m v26.139.0 parity, wave 2: renamed keys, models and scales.** Automations that use the old names or numbers need the new ones:
   - Danfoss Ally 014G2461 (Hive TRV001 / TRV003, Popp eT093WRO / eT093WRG): `adaption_run_status` / `adaption_run_settings` / `adaption_run_control` → `adaptation_run_status` (`none` / `in_progress` / `found` / `lost` / `lost_in_progress`), `adaptation_run_settings` (on / off) and `adaptation_run_control` (`idle` / `initiate_adaptation` / `cancel_adaptation`); they were plain numbers. `regulation_setpoint_offset` is in °C (−2.5 to 2.5).
   - HEIMAN S1-TL is listed as model `S1-E`, as z2m renamed it; zigbee model `S1-TL` still matches.
   - NodOn TRV-4-1-00 `valve_position` is 0–100 % on the valve's 0–250 scale (it was sent and read raw).
   - Eurotronic SPZB0001 / CoZB_dha `pi_heating_demand` is 0–100 % (the raw 0–255 mapped as z2m does); COZB0001 keeps its 0–100.
+  - Namron 4512735: `state` → `state_l1` … `state_l5` (one per outlet).
+
+- **z2m v26.139.0 parity, wave 4: keys without an endpoint suffix.** Automations that use the old names need the new ones:
+  - EFEKTA iAQ / iAQ3 / iAQ_S_II: `illuminance_1` → `illuminance`; iAQ_S_II `pressure_1` (hPa) → `pressure` (kPa, as z2m).
 
 - **z2m v26.139.0 parity, wave 5: renamed keys and moved fingerprints.** Automations that use the old names need the new ones:
   - Sber SBDV-00196 / SBDV-00199 / SBDV-00202: the LED indication type is `led_indication_type`, `continuous` / `flashes` (it was exposed as `led_indication`, which no converter filled, and published 0 / 1).
@@ -132,7 +137,7 @@ across the ZHAC platform.
   - Atlantic 100050768800 Divali Neo vertical radiator with light: the 100052994200 thermostat, occupancy and energy, plus `state_233` / `brightness_233` / `power_on_behavior_233`.
   - Develco ZHOT201 (also ZHOT101) motion, temperature and light sensor: `occupancy_timeout`, `pir_uto_delay`, `pir_uto_threshold`, `tamper`, `battery_low`.
   - easyiot ZB-MPL01 metering plug with `power_on_behavior` and `child_safety_lock`; ZB-WC02 Dooya curtain motor controller (position, open / close / stop; the Dooya serial pass-through is not ported).
-  - EFEKTA TH_Max / TH_Max_LR, T2_v3 / T2_v3_LR (two probes), TH_Combo / TH_Combo_lr (internal sensor and external probe) and MS_V1_A (CO2, climate, light and kPa pressure station), with their threshold, reading-interval and radio settings.
+  - EFEKTA TH_Max / TH_Max_LR, T2_v3 / T2_v3_LR (two probes), TH_Combo / TH_Combo_lr (internal sensor and external probe) and MS_V1_A (CO2, climate, light and kPa pressure station), with their threshold, reading-interval and radio settings and `uptime` / `lifetime` (genTime standardTime, as z2m).
   - HEIMAN H1-E temperature and humidity sensor (comfort zone, display unit, offsets, diagnostic counters) and L1-E water leak sensor (`alarm_indicator`, counters).
   - Legrand 069062 door / window contact and CB0450 Céliane indoor sensor, battery % from voltage on z2m's 3V_2100 curve.
   - Repenic RST-2GCCZG 2-channel metering plug: `state_l1` / `state_l2`, `power_on_behavior`, power / current / energy per channel.
@@ -162,12 +167,12 @@ across the ZHAC platform.
   - Tuya ZT08 temperature and external temperature below 0 °C: signed 16-bit (−1.0 °C read 6552.6 °C, −0.0 °C read −6553.6 °C).
   - Sber SBDV-00202 threshold controls report and write: `upper_voltage_threshold` / `lower_voltage_threshold` (mV), `upper_current_threshold` (mA) and `temperature_threshold` (10–100 °C), with z2m's bounds; the exposed keys matched no converter before.
   - HOBEIAN ZG-204ZK reaches its own definition (ZG-204ZK + HOBEIAN fell to ZG-204Z; AY-204ZX and the TS0601 fingerprint matched nothing); white label AOYAN AY-204ZX.
-  - Zemismart ZMP1 opens, closes and stops: DP1 `state` (OPEN / STOP / CLOSE) was missing.
+  - Zemismart ZMP1 opens, closes and stops: DP1 `state` (OPEN / STOP / CLOSE) was missing; `state` also follows the position reports (CLOSE at 0, else OPEN), as z2m.
   - Tuya TGM50-ZB `_TZE204_cvub6xbb` / `_TZE284_cvub6xbb` `local_temperature_calibration` ÷10; `_TZE28C1000000_cvub6xbb` gets the 1970 clock.
   - Tuya TS0601_TZE284_gnpflcoq `sensitivity` (DP9 low / middle / high) and `fading_time` (DP12, 10–180 s), both settable.
   - Tuya SPM02V1-GT `update_frequency` down to 5 s.
   - Zemismart ZM16B `click_control` (up / down).
-  - Tuya TS110E `_TZ3210_zxbtub8r` / `_TZ3210_cyuyd5az` (TS110E_1gang_1) neither bind nor configure reporting, which failed on the device.
+  - Tuya TS110E `_TZ3210_zxbtub8r` / `_TZ3210_cyuyd5az` (TS110E_1gang_1) neither bind nor configure reporting, which failed on the device; configure sends Tuya's magic packet, as z2m.
   - MiBoxer E3-ZR `_TZB210_wy1pyu1q` dims with moveToLevel, so it no longer turns on at a low level after off.
   - Devices that matched nothing: AVATTO ZDMS16-2 `_TZE204_fjms2pi9` / `_TZE284_fjms2pi9` / `_TZE28C1000000_fjms2pi9` (white label Nova Digital MS-DM-ZB-2), Tuya `_TZE284_q9xty0ad`, Nous E6 `_TZE2841000000_s4ihi63r`, Ourtop ATMS10013Z3 `_TZE284_73llxjvf`, Tuya TS0301_dual_rail `_TZE210_yqwse3h5` and Yooksmart YKV24SAED, Novato ZPV-01 `_TZE284_sdvbnmj5`, HYSYIOT HS-IR01 / HS106Z / HS101ZD / HS101Z_D_1 / HS205ZL.
 - **z2m v26.139.0 parity, wave 2 (ZCL).** Same branch and ledger.
@@ -182,13 +187,14 @@ across the ZHAC platform.
 
 - **z2m v26.139.0 parity, wave 4 (ZCL).** Same branch and ledger.
   - Devices that reached another maker's definition get their own (the other makers' devices keep theirs): easyiot ZB-DS01 / ZB-MS01 / ZB-WS01 (DS01 / MS01 / WS01 from easyiot fell to SONOFF SNZB-04 / SNZB-03 and eWeLink WS01); easyiot and Lerlink ZB-SW01 … ZB-SW04 relays (fell to eWeLink ZB-SW0n; now `state_l1` … with `power_on_behavior`, `child_safety_lock` and `switch_mode` per channel); Slacky-DIY OS_Thermostat_r01 (also r02 / r03 / r05), rK1 and r0b (fell to Schneider CCTFR6400); Sunricher SR-ZG9021A (HK-LN-SOCKET-A from Sunricher fell to LED-Trading 9134); EFEKTA TH_DUO_Max / TH_DUO_Max_LR (fell to EFEKTA_TH_DUO: no second sensor, no offsets).
-  - EFEKTA iAQ / iAQ3 / iAQ_S_II publish `co2`, `illuminance` (and `pressure` on iAQ_S_II) without an endpoint suffix, as their exposes say, and expose the `temperature_1` / `temperature_2` / `humidity_1` / `humidity_2` they publish (the exposed `temperature` / `humidity` never got a value). Wave 2's `co2_1` is gone.
+  - EFEKTA iAQ / iAQ3 / iAQ_S_II publish `co2`, `illuminance` (and `pressure`, in kPa, on iAQ_S_II) without an endpoint suffix, as their exposes say, and expose the `temperature_1` / `temperature_2` / `humidity_1` / `humidity_2` they publish (the exposed `temperature` / `humidity` never got a value). Wave 2's `co2_1` is gone.
   - genAlarms (0x0009) has a cluster name, so an alarm-count report no longer reaches every decoder of the device (a frame of an unnamed cluster matches all of them, so the thermostat decoder read the alarm count as `local_temperature`).
 
 - **z2m v26.139.0 parity, wave 5 (Tuya).** Same branch and ledger.
   - HOBEIAN ZG-205Z/A matches z2m's fingerprints (TS0225 `_TZE200_2aaelwxk` / `_TZE200_crq3r3la` / `_TZD200_sjq0qok6` / `_TZD200_1a9lu9iy`, CK-BL702-MWS-01(7016) from HOBEIAN / `_TZE200_crq3r3la`, zigbee models ZG-205Z/A / HS205Z/A / HS205Z, white label HYSYIOT HS205Z/A) with `motion_state` and z2m's controls; ZG-205ZL also matches TS0225 `_TZE200_hl0ss9oa` / `_TZE200_y4mdop0b` and CK-BL702-MWS-01(7016) from ZGAF-205L.
   - Tuya TS0301_dual_rail (`_TZE210_inpjmc0h` / `_TZE210_yqwse3h5`, Yooksmart YKV24SAED): `position_bottom` / `position_top` and `state_bottom` / `state_top` come from the position reports only (bottom inverted, values above 100 ignored); echoes of the open / close / set-position commands no longer overwrite them.
   - Tuya ZT08 (`_TZE284_hodyryli` / `_TZE2841000000_hodyryli`) gets the time for its LCD clock: the hub answers its time requests in the 1970 epoch, as z2m does; they went unanswered.
+  - Nova Digital TO-DM-W/B and SWDZ-1-B `brightness_min` / `brightness_max` are whole percent, rounded and clamped to 1–100 as z2m does, both ways (the device's 155 read 15.5, 1200 read 120, 0 read 0; writes were not clamped).
 
 ### Changed
 

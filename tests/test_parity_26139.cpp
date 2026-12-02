@@ -1441,7 +1441,7 @@ void w4_efekta() {
     Report t; t.u16(0x0000, 0x29, 2150);
     Report h; h.u16(0x0000, 0x21, 5550);
     Report bat; bat.u8(0x0021, 0x20, 200);
-    Report life; life.raw(0x0007, 0x23, {0x20, 0x1C, 0x00, 0x00});   // 7200 s
+    Report life; life.raw(0x0006, 0x23, {0x20, 0x1C, 0x00, 0x00});   // standardTime, 7200 s
     Report tx4; tx4.u8(0x0236, 0x28, 4);
     Report tx19; tx19.u8(0x0236, 0x28, 19);
     Report on; on.u8(0x0220, 0x10, 1);
@@ -2101,6 +2101,99 @@ void w5_w1_leftovers() {
         check(::zhc::tuya::time_start(def_for("TS0601", manu), manu, "TS0601") == 1, "ZT08 answers mcuSyncTime (1970)");
 }
 
+// ── Final-review fixes ──────────────────────────────────────────────
+
+// Namron 4512735: one switch per outlet, as z2m m.onOff({endpointNames: l1..l5}); no bare `state`.
+void fr_namron_4512735() {
+    std::printf("Final review: Namron 4512735 exposes\n");
+    const PreparedDefinition& m = def_for("4512735", "Namron AS");
+    bool ok = !has_expose(m, "state");
+    for (const char* k : {"state_l1", "state_l2", "state_l3", "state_l4", "state_l5"}) {
+        const Expose* x = find_expose(m, k);
+        if (!(x && x->type == ExposeType::Binary && x->access == Access::StateSet)) { std::printf("  %s\n", k); ok = false; }
+    }
+    check(ok, "4512735 exposes state_l1 .. state_l5 (binary, settable) and no bare state");
+}
+
+// EFEKTA uptime / lifetime read genTime standardTime (0x0006); a localTime (0x0007) report publishes neither.
+void fr_efekta_standard_time() {
+    std::printf("Final review: EFEKTA genTime standardTime\n");
+    Report local; local.raw(0x0007, 0x23, {0x20, 0x1C, 0x00, 0x00});
+    for (const char* zm : {"EFEKTA_TH_Max", "EFEKTA_TH_Max_LR", "EFEKTA_TH_DUO_Max", "EFEKTA_TH_DUO_Max_LR", "EFEKTA_T2_v3",
+                           "EFEKTA_T2_v3_LR", "EFEKTA_TH_Combo", "EFEKTA_TH_Combo_lr", "EFEKTA_MS_V1_A"}) {
+        const DispatchResult r = dispatch(def_for(zm, "EfektaLab"), 0x000A, 1, local.span());
+        if (w4_has(r, "uptime") || w4_has(r, "lifetime")) {
+            std::printf("  %s\n", zm); check(false, "genTime localTime (0x0007) publishes no uptime / lifetime");
+        }
+    }
+}
+
+// EFEKTA iAQ_S_II pressure in kPa, as z2m m.pressure({unit: "kPa", scale: 10}).
+void fr_efekta_iaq_s_ii_pressure() {
+    std::printf("Final review: EFEKTA_iAQ_S_II pressure\n");
+    const PreparedDefinition& d = def_for("EFEKTA_iAQ_S_II", "EfektaLab");
+    Report p; p.u16(0x0000, 0x29, 1013);
+    const Expose* x = find_expose(d, "pressure");
+    check(approx(r_float(dispatch(d, 0x0403, 1, p.span()), "pressure"), 101.3f) && x && x->unit &&
+          std::strcmp(x->unit, "kPa") == 0, "EFEKTA_iAQ_S_II pressure 1013 -> 101.3 kPa");
+}
+
+// HEIMAN H1-E: the comfort-humidity writes go where msRelativeHumidity lives, endpoint 2 (z2m determineEndpoint);
+// the comfort-temperature writes keep the caller's endpoint (0, i.e. endpoint 1 unless the caller names one).
+void fr_heiman_h1e_endpoints() {
+    std::printf("Final review: HEIMAN H1-E write endpoints\n");
+    const PreparedDefinition& h1 = def_for("H1-E", "HEIMAN");
+    RuntimeContext ctx{};
+    std::uint8_t buf[96] = {};
+    auto ep = [&](const char* key) {
+        const TzDispatchResult r = dispatch_to_zigbee(h1, key, num(50), ctx, std::span<std::uint8_t>(buf, sizeof(buf)));
+        return r.ok ? int(r.endpoint) : -1;
+    };
+    check(ep("comfort_humidity_min") == 2 && ep("comfort_humidity_max") == 2 && ep("comfort_temperature_min") == 0 &&
+          ep("comfort_temperature_max") == 0, "H1-E comfort_humidity_* to endpoint 2, comfort_temperature_* to the caller's");
+}
+
+// TS110E_1gang_1: configure sends Tuya's magic packet (tuya.configureMagicPacket); still no bind / reporting.
+void fr_ts110e_magic_packet() {
+    std::printf("Final review: TS110E_1gang_1 magic packet\n");
+    for (const char* manu : {"_TZ3210_zxbtub8r", "_TZ3210_cyuyd5az"}) {
+        const PreparedDefinition& d = def_for("TS110E", manu);
+        if (!(d.config_steps == ::zhc::tuya::kConfigStepsTuyaMagicPacket &&
+              d.config_steps_count == ::zhc::tuya::kConfigStepsTuyaMagicPacketCount && d.bindings_count == 0 &&
+              d.reports_count == 0)) {
+            std::printf("  %s\n", manu); check(false, "TS110E_1gang_1 sends the magic packet, binds / reports nothing");
+        }
+    }
+}
+
+// Nova Digital SWDZ-1-B / TO-DM-W/B brightness_min (DP3) / brightness_max (DP5), z2m
+// novaDigitalToDmBrightnessPercent: read (v || 10) clamped to 10..1000, /10 rounded; write (v || 1) clamped to
+// 1..100, x10 rounded.
+void fr_nova_brightness_limits() {
+    std::printf("Final review: Nova Digital brightness_min / brightness_max\n");
+    for (const char* m : {"_TZE28C1000000_1co7rppm", "_TZE284_5yah8qx4"}) {
+        const PreparedDefinition& d = def_for("TS0601", m);
+        if (!(float_of(dp_num(d, 3, 155), "brightness_min") == 16.0f && float_of(dp_num(d, 3, 0), "brightness_min") == 1.0f &&
+              float_of(dp_num(d, 5, 1200), "brightness_max") == 100.0f &&
+              is_dp(encode(d, "brightness_max", num(150)), 5, 0x02, 1000) &&
+              is_dp(encode(d, "brightness_min", num(0)), 3, 0x02, 10) &&
+              is_dp(encode(d, "brightness_min", num(15.46)), 3, 0x02, 155))) {
+            std::printf("  %s\n", m); check(false, "brightness_min / _max: /10 rounded on read, clamped to 1..100 both ways");
+        }
+    }
+}
+
+// ZMP1: a position report (DP2 / DP3) also publishes state, CLOSE at 0 else OPEN (tuya.valueConverter.coverPosition).
+void fr_zmp1_state_from_position() {
+    std::printf("Final review: ZMP1 state from position\n");
+    const PreparedDefinition& d = def_for("TS0601", "_TZE284_6hrnp30w");
+    const Out shut = dp_num(d, 2, 0), part = dp_num(d, 3, 40);
+    check(float_of(shut, "position") == 0.0f && str_is(shut, "state", "CLOSE") && float_of(part, "position") == 40.0f &&
+          str_is(part, "state", "OPEN") && is_dp(encode(d, "state", str("STOP")), 1, 0x04, 1) &&
+          is_dp(encode(d, "position", num(30)), 2, 0x02, 30),
+          "ZMP1 DP2 / DP3 -> position + state (CLOSE at 0, else OPEN); writes stay on DP1 / DP2");
+}
+
 }  // namespace
 
 int main() {
@@ -2165,6 +2258,14 @@ int main() {
     w5_zg_205();
     w5_dual_rail();
     w5_w1_leftovers();
+    // Final-review fixes
+    fr_namron_4512735();
+    fr_efekta_standard_time();
+    fr_efekta_iaq_s_ii_pressure();
+    fr_heiman_h1e_endpoints();
+    fr_ts110e_magic_packet();
+    fr_nova_brightness_limits();
+    fr_zmp1_state_from_position();
     if (g_failures) { std::printf("FAILED: %d check(s)\n", g_failures); return 1; }
     std::printf("all parity-26139 checks passed\n");
     return 0;

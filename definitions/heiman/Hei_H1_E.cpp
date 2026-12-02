@@ -67,8 +67,9 @@ constexpr ZclWriteSpec kHumOffsetSpec{ "humidity_offset", 0x1012, 0x29, kHeimanM
                                        1500 };
 constexpr TzConverter kTzTempMin = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTempMinSpec);
 constexpr TzConverter kTzTempMax = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kTempMaxSpec);
-constexpr TzConverter kTzHumMin = zcl_write_tz("msRelativeHumidity", 0x0405, &kHumMinSpec);
-constexpr TzConverter kTzHumMax = zcl_write_tz("msRelativeHumidity", 0x0405, &kHumMaxSpec);
+// msRelativeHumidity lives on endpoint 2 (z2m determineEndpoint picks it), so these writes go there.
+constexpr TzConverter kTzHumMin = zcl_write_tz("msRelativeHumidity", 0x0405, &kHumMinSpec, 2);
+constexpr TzConverter kTzHumMax = zcl_write_tz("msRelativeHumidity", 0x0405, &kHumMaxSpec, 2);
 constexpr TzConverter kTzDisplay = zcl_write_tz("msTemperatureMeasurement", 0x0402, &kDisplaySpec);
 constexpr TzConverter kTzTempOffset = zcl_write_tz("heimanClusterSpecial", 0xFC90, &kTempOffsetSpec);
 constexpr TzConverter kTzHumOffset = zcl_write_tz("heimanClusterSpecial", 0xFC90, &kHumOffsetSpec);

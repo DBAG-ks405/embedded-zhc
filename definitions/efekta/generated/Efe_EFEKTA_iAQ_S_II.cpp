@@ -6,6 +6,7 @@
 // Hand-fixed (z2m v26.139.0, wave 4): z2m declares temperature / humidity per endpoint
 // (endpointNames ["1"] / ["2"]) and co2 / illuminance / pressure without endpointNames, so the
 // endpoint skip list keeps those bare and the exposes list temperature_1/_2, humidity_1/_2.
+// Hand-fixed (z2m v26.139.0, final review): pressure in kPa, m.pressure({unit: "kPa", scale: 10}).
 // CO2 and atmospheric pressure мonitor with TFT Display, outdoor temperature and humidity
 // z2m-source: efekta.ts #EFEKTA_iAQ_S_II.
 #include "definitions/_generic/_shared.hpp"
@@ -74,12 +75,18 @@ constexpr const char* kSkip_EFEKTA_iAQ_S_II[] = { "co2", "illuminance", "pressur
 
 
 namespace {
+// measuredValue (hPa) / 10 -> kPa.
+constexpr ::zhc::generic::ZclAttrRow kPressRows_EFEKTA_iAQ_S_II[] = { { 0x0000, "pressure", 10 } };
+constexpr ::zhc::generic::ZclAttrMap kPressMap_EFEKTA_iAQ_S_II{
+    kPressRows_EFEKTA_iAQ_S_II, sizeof(kPressRows_EFEKTA_iAQ_S_II) / sizeof(kPressRows_EFEKTA_iAQ_S_II[0]) };
+constexpr FzConverter kFzPressureKpa_EFEKTA_iAQ_S_II =
+    ::zhc::generic::zcl_attr_fz("msPressureMeasurement", &kPressMap_EFEKTA_iAQ_S_II);
 const FzConverter* const kFz_min_EFEKTA_iAQ_S_II[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzHumidity,
     &::zhc::generic::kFzIlluminance,
-    &::zhc::generic::kFzPressure,
+    &kFzPressureKpa_EFEKTA_iAQ_S_II,
     &::zhc::generic::kFzTemperature,
     &::zhc::generic::kFzCO2,
 };
@@ -91,7 +98,7 @@ constexpr Expose kExp_min_EFEKTA_iAQ_S_II[] = {
     {"humidity_1", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"humidity_2", ExposeType::Numeric, Access::State, "%", nullptr, nullptr, 0},
     {"illuminance", ExposeType::Numeric, Access::State, "lx", nullptr, nullptr, 0},
-    {"pressure", ExposeType::Numeric, Access::State, "hPa", nullptr, nullptr, 0},
+    {"pressure", ExposeType::Numeric, Access::State, "kPa", nullptr, nullptr, 0},
     {"temperature_1", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
     {"temperature_2", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
 };

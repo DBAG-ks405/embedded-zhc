@@ -13,7 +13,7 @@
 namespace zhc::devices::efekta {
 namespace {
 
-constexpr ZclAttrRow kUptimeRows[] = { { 0x0007, "uptime" } };
+constexpr ZclAttrRow kUptimeRows[] = { { 0x0006, "uptime" } };   // genTime standardTime
 constexpr ZclAttrMap kUptimeMap{ kUptimeRows, sizeof(kUptimeRows) / sizeof(kUptimeRows[0]) };
 constexpr FzConverter kFzUptime = zcl_attr_fz("genTime", &kUptimeMap);
 // z2m declares resolution for the external probe only (endpointName "2").

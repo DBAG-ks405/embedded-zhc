@@ -118,9 +118,10 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
         case 0xFE05: return "manuSpecificJxuan";
         // 0xFF0C (65292) — Third Reality smart-scale cluster. Attr 0x0001
         // `readWeight` (INT16 grams) plus five commands (tare, start/stop
-        // reporting, set weight, unit convert). Named here so the vendor Fz
-        // selector matches by cluster string; an unnamed id decodes to
-        // nullptr and no converter would ever match it.
+        // reporting, set weight, unit convert). An unnamed id decodes to
+        // nullptr, and cluster_match() (src/runtime/dispatch.cpp) then hands
+        // the frame to every converter of the definition; named here so only
+        // the vendor converter decodes it.
         case 0xFF0C: return "3rScaleSensorcluster";
         // 0xFF17 / 0xFF23 — Schneider custom clusters (z2m
         // addSchneiderLightSwitchConfigurationCluster /

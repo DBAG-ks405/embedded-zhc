@@ -17,7 +17,7 @@ constexpr ZclAttrRow kBasicRows[] = {
     { 0x0205, "comparison_previous_data", 1, nullptr, 0, kZclAttrFlagBool },
 };
 constexpr ZclAttrMap kBasicMap{ kBasicRows, sizeof(kBasicRows) / sizeof(kBasicRows[0]) };
-constexpr ZclAttrRow kTimeRows[] = { { 0x0007, "lifetime" } };
+constexpr ZclAttrRow kTimeRows[] = { { 0x0006, "lifetime" } };   // genTime standardTime
 constexpr ZclAttrMap kTimeMap{ kTimeRows, sizeof(kTimeRows) / sizeof(kTimeRows[0]) };
 constexpr ZclAttrRow kTempRows[] = {
     { 0x0450, "dew_point" },

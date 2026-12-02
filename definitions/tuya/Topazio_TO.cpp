@@ -9,7 +9,8 @@
 //
 // Divisors resolved from the device-local `convLocal.novaDigital*` converters
 // in tuya.ts, not guessed:
-//   novaDigitalToDmBrightnessPercent   wire/10  <-> value*10   => divisor 10
+//   novaDigitalToDmBrightnessPercent   round(clamp(wire || 10, 10, 1000) / 10)
+//                                      <-> round(clamp(value || 1, 1, 100) * 10)
 //   energy   divideBy1000   current divideBy1000
 //   power    divideBy10     voltage divideBy10
 //   countdown = valueConverterBasic.raw()                      => divisor 1
@@ -18,7 +19,8 @@
 // is an AFFINE map, round((clamp(wire,10,1000)-10)*254/990) with the inverse
 // round(10+clamp(v,0,254)*990/254) — a def-local expander and a "brightness"
 // tz (z2m v26.139.0, wave 5). The DP2 row has no key, so the generic DP tz
-// never writes brightness unscaled.
+// never writes brightness unscaled. DP3 / DP5 `brightness_min` / `_max` work the
+// same way: key-less rows with an expander, and their own clamping tz.
 // SWDZ-1-B = the TO-DM-W/B datapoints without DP21 indicator / DP26 backlight,
 // tuyaBase({dp, timeStart 1970}), configure = magic packet. Upstream's
 // stateOnAndBrightnessPresent skip on DP1 has no counterpart here: the hub
@@ -72,6 +74,44 @@ constexpr TzConverter kTzDmBrightness{
     .key = "brightness", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
     .command_id = 0x00, .fn = &tz_dm_brightness, .user_config = &kDmBrightnessMap };
 
+// DP3 / DP5 report -> the key in expand_cfg, 1..100 % (upstream: Number(value) || 10, clamped, /10 rounded).
+bool expand_dm_brightness_pct(const TuyaDpMapEntry& e, const Value& raw, RuntimeContext&,
+                              FixedPayload<ZHC_FIXED_PAYLOAD_CAP>& out) {
+    std::int64_t w = 0;
+    if      (raw.type == ValueType::Int)  w = raw.i;
+    else if (raw.type == ValueType::Uint) w = static_cast<std::int64_t>(raw.u);
+    else return false;
+    if (w == 0) w = 10;
+    w = std::clamp<std::int64_t>(w, 10, 1000);
+    Value v{}; v.type = ValueType::Int; v.i = std::llround(static_cast<double>(w) / 10.0);
+    out.put(static_cast<const char*>(e.expand_cfg), v);
+    return true;
+}
+// brightness_min / brightness_max 1..100 % -> DP3 / DP5 value*10 (upstream: Number(value) || 1, clamped).
+constexpr TuyaDpMapEntry kDmBrightnessPctEntry[] = {
+    { 3, "brightness_min", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },
+    { 5, "brightness_max", ::zhc::TuyaDpType::Numeric, 1, nullptr, 0 },
+};
+constexpr ::zhc::tuya::TuyaDatapointMap kDmBrightnessPctMap{
+    kDmBrightnessPctEntry, sizeof(kDmBrightnessPctEntry) / sizeof(kDmBrightnessPctEntry[0]) };
+bool tz_dm_brightness_pct(std::string_view key, const Value& in, const TzConverter& self, const PreparedDefinition& def,
+                          RuntimeContext& ctx, std::span<std::uint8_t> out, std::size_t& out_size) {
+    double v = 0;
+    if      (in.type == ValueType::Int)   v = static_cast<double>(in.i);
+    else if (in.type == ValueType::Uint)  v = static_cast<double>(in.u);
+    else if (in.type == ValueType::Float) v = in.f;
+    else return false;
+    if (!(v >= 1)) v = 1;   // 0 and NaN too
+    Value w{}; w.type = ValueType::Int; w.i = std::llround(std::min(v, 100.0) * 10.0);
+    return ::zhc::tuya::tz_tuya_datapoints(key, w, self, def, ctx, out, out_size);
+}
+constexpr TzConverter kTzDmBrightnessMin{
+    .key = "brightness_min", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
+    .command_id = 0x00, .fn = &tz_dm_brightness_pct, .user_config = &kDmBrightnessPctMap };
+constexpr TzConverter kTzDmBrightnessMax{
+    .key = "brightness_max", .cluster = "manuSpecificTuya", .cluster_id = 0xEF00,
+    .command_id = 0x00, .fn = &tz_dm_brightness_pct, .user_config = &kDmBrightnessPctMap };
+
 constexpr ::zhc::tuya::TuyaEnumEntry kOnOff[]          = { {0, "OFF"}, {1, "ON"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kLightType[]      = { {0, "led"}, {1, "incandescent"}, {2, "halogen"} };
 constexpr ::zhc::tuya::TuyaEnumEntry kPowerOnBehav[]   = { {0, "off"}, {1, "on"}, {2, "previous"} };
@@ -84,9 +124,9 @@ struct cfg_dm {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary(1, "state"),
         { 2, nullptr, ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &expand_dm_brightness, nullptr },
-        ::zhc::tuya::dp::numeric(3, "brightness_min", 10),
+        { 3, nullptr, ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &expand_dm_brightness_pct, "brightness_min" },
         ::zhc::tuya::dp::enum_lookup(4, "light_type", kLightType, 3),
-        ::zhc::tuya::dp::numeric(5, "brightness_max", 10),
+        { 5, nullptr, ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &expand_dm_brightness_pct, "brightness_max" },
         ::zhc::tuya::dp::numeric(6, "countdown", 1),
         ::zhc::tuya::dp::enum_lookup(14, "power_on_behavior", kPowerOnBehav, 3),
         ::zhc::tuya::dp::enum_lookup(21, "indicator_mode", kIndicatorDm, 3),
@@ -96,16 +136,17 @@ struct cfg_dm {
 };
 const FzConverter* const kFzDm[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime, &::zhc::tuya::factory::detail::BoundFz<cfg_dm>::converter };
-const TzConverter* const kTzDm[] = { &kTzDmBrightness, &::zhc::tuya::factory::detail::BoundTz<cfg_dm>::converter };
+const TzConverter* const kTzDm[] = { &kTzDmBrightness, &kTzDmBrightnessMin, &kTzDmBrightnessMax,
+                                     &::zhc::tuya::factory::detail::BoundTz<cfg_dm>::converter };
 
 // ---- SWDZ-1-B touch dimmer: TO-DM-W/B without DP21 / DP26 ----------------
 struct cfg_swdz {
     static constexpr ::zhc::tuya::TuyaDpMapEntry e[] = {
         ::zhc::tuya::dp::binary(1, "state"),
         { 2, nullptr, ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &expand_dm_brightness, nullptr },
-        ::zhc::tuya::dp::numeric(3, "brightness_min", 10),
+        { 3, nullptr, ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &expand_dm_brightness_pct, "brightness_min" },
         ::zhc::tuya::dp::enum_lookup(4, "light_type", kLightType, 3),
-        ::zhc::tuya::dp::numeric(5, "brightness_max", 10),
+        { 5, nullptr, ::zhc::TuyaDpType::Numeric, 1, nullptr, 0, 0, 0.0f, &expand_dm_brightness_pct, "brightness_max" },
         ::zhc::tuya::dp::numeric(6, "countdown", 1),
         ::zhc::tuya::dp::enum_lookup(14, "power_on_behavior", kPowerOnBehav, 3),
     };
@@ -113,7 +154,8 @@ struct cfg_swdz {
 };
 const FzConverter* const kFzSwdz[] = {
     &::zhc::tuya::kFzTuyaMcuSyncTime, &::zhc::tuya::factory::detail::BoundFz<cfg_swdz>::converter };
-const TzConverter* const kTzSwdz[] = { &kTzDmBrightness, &::zhc::tuya::factory::detail::BoundTz<cfg_swdz>::converter };
+const TzConverter* const kTzSwdz[] = { &kTzDmBrightness, &kTzDmBrightnessMin, &kTzDmBrightnessMax,
+                                       &::zhc::tuya::factory::detail::BoundTz<cfg_swdz>::converter };
 
 // ---- TO-WK-1W/B  (2 controllable outputs: gang + socket) ----------------
 struct cfg_wk1 {

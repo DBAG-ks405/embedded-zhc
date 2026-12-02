@@ -5,7 +5,7 @@
 // generic light for v1; per-model quirks land when fixtures arrive.
 // z2m-source: tuya.ts #TS110E.
 #include "definitions/_generic/_shared.hpp"
-#include "definitions/tuya/_shared.hpp"   // kReportsDimmer_1ep
+#include "definitions/tuya/_shared.hpp"   // kReportsDimmer_1ep, kConfigStepsTuyaMagicPacket
 namespace zhc::devices::tuya {
 namespace {
 const FzConverter* const kFz[] = {
@@ -53,6 +53,8 @@ extern const PreparedDefinition kDefTS110E{
 
 // z2m TS110E_1gang_1 (tuya.ts:17958, #13945): m.light({configureReporting: false}),
 // so neither bind nor reporting; configuring them failed on _TZ3210_zxbtub8r.
+// configure = tuya.configureMagicPacket (the genBasic read; the hub sends it
+// without waiting for the answer, so an unsupported attribute cannot fail it).
 // Tuya-styled, so it wins over the generic def (P1 before P2).
 extern const PreparedDefinition kDefTS110E_1gang_1{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
@@ -64,5 +66,7 @@ extern const PreparedDefinition kDefTS110E_1gang_1{
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=kTz,.to_zigbee_count=sizeof(kTz)/sizeof(kTz[0]),
     .configure=nullptr,.on_event=nullptr,
+    .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
 };
 }
