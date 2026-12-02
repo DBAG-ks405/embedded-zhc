@@ -67,7 +67,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TZE200_plug_metering.cpp
     definitions/tuya/TZE200_switch_3gang.cpp
     definitions/tuya/TZE200_trv.cpp
-    definitions/tuya/TZE200_radar.cpp
     definitions/tuya/TS0001.cpp
     definitions/tuya/gq8b1uv.cpp
     definitions/tuya/U86KWF_ZPSJ.cpp
@@ -170,6 +169,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/ZP01.cpp
     definitions/tuya/TS0002_a8mhmsol.cpp
     definitions/tuya/TS011F_5.cpp
+    definitions/tuya/TS011F_GPO.cpp
     definitions/tuya/TZE200_motion_lux.cpp
     definitions/tuya/TS0601_cover_with_switch.cpp
     definitions/tuya/TZE200_light_sensor.cpp
@@ -216,7 +216,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0601_vibration.cpp
     definitions/tuya/TS0601_din.cpp
     definitions/tuya/TS0601_tshps_radar.cpp
-    definitions/tuya/TS0601_zg205z.cpp
+    definitions/tuya/ZG_205Z_A.cpp
     definitions/tuya/TS0601_switch_3g.cpp
     definitions/tuya/TS0601_thermostat.cpp
     definitions/tuya/TS0601_cover.cpp
@@ -712,6 +712,7 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0601_wsek35um.cpp
     definitions/tuya/ZY_N1.cpp
     definitions/tuya/ZG_308Z.cpp
+    definitions/tuya/HOBEIAN_ZG_x07.cpp
     definitions/tuya/CK_TLSR8258_L5PI_01_7009.cpp
     definitions/tuya/TS0601_switch_4_gang_1_58of2pfn.cpp
     definitions/tuya/TS0601_switch_6_gang_znkkcauq.cpp

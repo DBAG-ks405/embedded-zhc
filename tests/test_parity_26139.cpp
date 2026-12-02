@@ -67,6 +67,7 @@
 #include "zhc/runtime/definition.hpp"
 #include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
+#include "zhc/runtime/store.hpp"
 #include "zhc/types.hpp"
 #include "zhc/zcl/decoder.hpp"
 #include "test_ctx.hpp"
@@ -1727,6 +1728,376 @@ void w4_sonoff_cam_router() {
           "CAM-Router: forced mains power source, no converters");
 }
 
+// ── Wave 5: new Tuya-DP devices, the medium Tuya items and the W1 leftovers ──
+
+// A context with a one-device runtime store, for the scratch-backed converters (rule 6).
+struct W5Store {
+    RuntimeStore<1> store{};
+    RuntimeContext ctx{};
+    W5Store() { ctx.store = &store; ctx.store_get = &RuntimeStore<1>::get; ctx.device_index = 0; }
+};
+// One datapoint through the def's DP map, with the caller's context.
+Out w5_dp(const PreparedDefinition& def, RuntimeContext& ctx, std::uint8_t dp, std::uint8_t type,
+          std::initializer_list<std::uint8_t> bytes) {
+    Out out{};
+    const auto* map = map_of(def);
+    if (!map) return out;
+    const std::vector<std::uint8_t> b(bytes);
+    FzConverter cvt = tuya::kFzTuyaDatapoints;
+    cvt.user_config = map;
+    const TuyaDpRecord rec{dp, type, std::span<const std::uint8_t>(b.data(), b.size())};
+    DecodedMessage msg{};
+    tuya::fz_tuya_datapoints(std::span<const TuyaDpRecord>(&rec, 1), msg, cvt, def, ctx, out);
+    return out;
+}
+Out w5_num(const PreparedDefinition& d, RuntimeContext& ctx, std::uint8_t dp, std::int32_t v) {
+    const auto u = static_cast<std::uint32_t>(v);
+    return w5_dp(d, ctx, dp, 0x02, {std::uint8_t(u >> 24), std::uint8_t(u >> 16), std::uint8_t(u >> 8), std::uint8_t(u)});
+}
+// The runtime's own tz walk (the first converter that accepts the key wins), with the caller's context.
+Encoded w5_enc(const PreparedDefinition& def, RuntimeContext& ctx, const char* key, const Value& v) {
+    Encoded e{};
+    std::uint8_t buf[96] = {};
+    const TzDispatchResult r = dispatch_to_zigbee(def, key, v, ctx, std::span<std::uint8_t>(buf, sizeof(buf)));
+    if (!r.ok || !r.frame_size) return e;
+    e.ok = true; e.cluster = r.cluster_id;
+    e.frame.assign(buf, buf + r.frame_size);
+    return e;
+}
+bool w5_empty(const Out& p) { return p.count == 0; }
+std::uint16_t w5_u16(const Encoded& e, std::size_t at) {
+    return e.frame.size() > at + 1 ? std::uint16_t(e.frame[at] | (e.frame[at + 1] << 8)) : 0xFFFF;
+}
+bool w5_enum(const PreparedDefinition& d, const char* name, std::initializer_list<const char*> opts) {
+    const Expose* x = find_expose(d, name);
+    if (!x || x->type != ExposeType::Enum || x->enum_count != opts.size()) return false;
+    for (const char* o : opts) if (!has_option(x, o)) return false;
+    return true;
+}
+
+// N18 ENGO EREL-16ZB: Pass 2 took it to the 2-gang TS0002 def.
+void w5_erel_16zb() {
+    std::printf("W5 ENGO EREL-16ZB\n");
+    resolves({"TS0002", "_TZ3218_sfjr4fnz", "EREL-16ZB"});
+    const PreparedDefinition& d = def_for("TS0002", "_TZ3218_sfjr4fnz");
+    check(d.vendor && std::strcmp(d.vendor, "ENGO") == 0 &&
+          w4_exposes(d, {"state", "countdown", "power_on_behavior", "switch_type", "indicator_mode"}),
+          "EREL-16ZB vendor + exposes");
+    check(is_write(encode(d, "power_on_behavior", str("previous")), 0xE001, 0xD010, 0x30, 2) &&
+          is_write(encode(d, "indicator_mode", str("on/off")), 0x0006, 0x8001, 0x30, 2) &&
+          is_write(encode(d, "switch_type", str("momentary")), 0xE001, 0xD030, 0x30, 2),
+          "EREL-16ZB power_on_behavior 0xD010, indicator_mode 0x8001, switch_type 0xD030");
+    Report off; off.u16(0x4002, 0x21, 300);
+    check(r_float(dispatch(d, 0x0006, 1, off.span()), "countdown") == 300.0f, "EREL-16ZB offWaitTime -> countdown");
+    check(d.config_steps_count > 0 && d.bindings_count == 1 && d.bindings[0].cluster_id == 0x0006,
+          "EREL-16ZB magic packet + genOnOff bind");
+}
+
+// N21-N23 HOBEIAN ZG-107Z / ZG-307Z / ZG-807ZP.
+void w5_hobeian_x07() {
+    std::printf("W5 HOBEIAN ZG-107Z / ZG-307Z / ZG-807ZP\n");
+    resolves({"ZG-107Z", "HOBEIAN", "ZG-107Z"});
+    resolves({"ZG-307Z", "HOBEIAN", "ZG-307Z"});
+    resolves({"ZG-807ZP", "HOBEIAN", "ZG-807ZP"});
+    const PreparedDefinition& t = def_for("ZG-107Z", "HOBEIAN");
+    check(approx(float_of(dp_num(t, 104, 1234), "tof_distance"), 1.234f, 0.0005f) &&
+          str_is(dp_num(t, 1, 1), "fill_state", "low") && str_is(dp_enum(t, 1, 2), "fill_state", "high"),
+          "ZG-107Z DP104 /1000, DP1 fill_state (value or enum DP)");
+    check(is_dp(encode(t, "distance_measurement", str("measurement")), 105, 0x02, 0) &&
+          is_dp(encode(t, "installation_height", num(2.5)), 19, 0x02, 2500) &&
+          is_dp(encode(t, "distance_calibration", num(-0.5)), 107, 0x02, 0xFFFFFE0Cu),
+          "ZG-107Z writes: DP105 measurement, DP19 /1000, DP107 signed /1000");
+    check(w4_exposes(t, {"tof_distance", "fill_percent", "fill_state", "online_mode", "upload_threshold"}),
+          "ZG-107Z exposes");
+    const PreparedDefinition& b = def_for("ZG-307Z", "HOBEIAN");
+    check(approx(float_of(dp_num(b, 1, 12345), "energy"), 123.45f) && float_of(dp_num(b, 111, 231), "voltage") == 231.0f &&
+          approx(float_of(dp_num(b, 113, 1500), "current"), 1.5f) &&
+          approx(float_of(dp_num(b, 32, 5000), "ac_frequency"), 50.0f), "ZG-307Z meter DPs");
+    check(str_is(dp_num(b, 9, 1 << 10), "fault", "ov_vol") && str_is(dp_enum(b, 9, 4), "fault", "overload_alarm"),
+          "ZG-307Z DP9 fault lookup (value or enum DP)");
+    check(bool_is(dp_bool(b, 16, true), "state", true) &&
+          approx(float_of(dp_num(b, 105, 630), "over_current_threshold"), 63.0f), "ZG-307Z DP16 state, DP105 /10");
+    check(is_dp(encode(b, "over_current_threshold", num(32)), 105, 0x02, 320) &&
+          is_dp(encode(b, "remote_mode", str("all")), 60, 0x02, 2) && str_is(dp_enum(b, 60, 1), "remote_mode", "panel_only") &&
+          is_dp(encode(b, "charge_energy", num(10)), 14, 0x02, 1000),
+          "ZG-307Z writes: threshold /10, remote_mode as a value DP, charge_energy /100");
+    check(w4_exposes(b, {"fault", "relay_power_on_state", "maintenance_lock", "factory_reset", "leakage_current"}),
+          "ZG-307Z exposes");
+    const PreparedDefinition& r = def_for("ZG-807ZP", "HOBEIAN");
+    check(r.from_zigbee_count == 0 && r.to_zigbee_count == 0 && r.vendor && std::strcmp(r.vendor, "HOBEIAN") == 0,
+          "ZG-807ZP: USB router, no converters");
+}
+
+// N24 HomyCloud EPT-A30Z/GY-PL: system_mode_ac folds DP1 (power) and DP4 (mode).
+void w5_homycloud() {
+    std::printf("W5 HomyCloud EPT-A30Z/GY-PL\n");
+    resolves({"TS0601", "_TZE200_urvgsb2x", "EPT-A30Z/GY-PL"});
+    const PreparedDefinition& d = def_for("TS0601", "_TZE200_urvgsb2x");
+    check(d.vendor && std::strcmp(d.vendor, "HomyCloud") == 0 && d.tuya_time_start == 1, "EPT-A30Z vendor + time 1970");
+    W5Store st;
+    check(str_is(w5_dp(d, st.ctx, 4, 0x04, {2}), "system_mode_ac", "heat") &&
+          str_is(w5_dp(d, st.ctx, 1, 0x01, {0}), "system_mode_ac", "off") &&
+          str_is(w5_dp(d, st.ctx, 1, 0x01, {1}), "system_mode_ac", "heat"),
+          "EPT-A30Z system_mode_ac from DP1 power + DP4 mode");
+    W5Store fresh;
+    check(str_is(w5_dp(d, fresh.ctx, 1, 0x01, {1}), "system_mode_ac", "cool"), "EPT-A30Z mode not yet reported -> cool");
+    const Encoded on = encode(d, "system_mode_ac", str("dry"));
+    check(on.ok && on.cluster == 0xEF00 && on.frame.size() == 15 && on.frame[5] == 1 && on.frame[6] == 0x01 &&
+          on.frame[9] == 1 && on.frame[10] == 4 && on.frame[11] == 0x04 && on.frame[14] == 3,
+          "EPT-A30Z system_mode_ac dry -> DP1 true + DP4 enum 3, one frame");
+    const Encoded off = encode(d, "system_mode_ac", str("off"));
+    check(is_dp(off, 1, 0x01, 0) && off.frame.size() == 10, "EPT-A30Z off -> DP1 false only");
+    const Out t = dp_num(d, 3, 215);
+    check(approx(float_of(t, "local_temperature_ac"), 21.5f) && approx(float_of(t, "local_temperature_floor"), 21.5f),
+          "EPT-A30Z DP3 -> both local temperatures");
+    check(str_is(dp_bool(d, 108, true), "system_mode_floor", "heat") &&
+          is_dp(encode(d, "system_mode_floor", str("off")), 108, 0x01, 0) &&
+          is_dp(encode(d, "fan_mode_ac", str("auto")), 5, 0x04, 3) &&
+          is_dp(encode(d, "current_heating_setpoint_ac", num(22.5)), 2, 0x02, 225),
+          "EPT-A30Z floor mode, fan mode, AC setpoint");
+    check(str_is(dp_enum(d, 210, 1), "action", "screen_wake") && str_is(dp_num(d, 210, 1), "action", "screen_wake"),
+          "EPT-A30Z DP210 screen_wake");
+    check(w4_exposes(d, {"system_mode_ac", "fan_mode_ac", "current_heating_setpoint_floor", "state_fresh_air",
+                         "backlight_timeout", "system_config"}), "EPT-A30Z flat exposes");
+}
+
+// N25 KnockautX WTFHA025.
+void w5_knockautx() {
+    std::printf("W5 KnockautX WTFHA025\n");
+    resolves({"TS0601", "_TZE200_kafooqvr", "WTFHA025"});
+    const PreparedDefinition& d = def_for("TS0601", "_TZE200_kafooqvr");
+    check(d.tuya_time_start == 1 && approx(float_of(dp_num(d, 127, 215), "local_temperature"), 21.5f) &&
+          str_is(dp_enum(d, 128, 1), "system_mode", "auto") &&
+          approx(float_of(dp_num(d, 110, 15), "deadzone_temperature"), 1.5f), "WTFHA025 decode");
+    check(is_dp(encode(d, "current_heating_setpoint", num(22.5)), 126, 0x02, 225) &&
+          is_dp(encode(d, "system_mode", str("heat")), 128, 0x04, 0) &&
+          is_dp(encode(d, "local_temperature_calibration", num(-2)), 109, 0x02, 0xFFFFFFECu) &&
+          is_dp(encode(d, "auto_heating_setpoint", num(18)), 123, 0x02, 180), "WTFHA025 writes");
+}
+
+// N31 MoveSmart MS-JT-63.
+void w5_movesmart() {
+    std::printf("W5 MoveSmart MS-JT-63\n");
+    resolves({"TS0601", "_TZE204_lnsk1ead", "MS-JT-63"});
+    const PreparedDefinition& d = def_for("TS0601", "_TZE204_lnsk1ead");
+    const std::uint8_t ph[] = {0x09, 0x01, 0x01, 0x86, 0xA0, 0x00, 0x13, 0x88};
+    const Out m = run_dp(d, {6, 0x00, std::span<const std::uint8_t>(ph, 8)});
+    check(approx(float_of(m, "voltage"), 230.5f) && approx(float_of(m, "current"), 100.0f) &&
+          float_of(m, "power") == 5000.0f, "MS-JT-63 DP6 phaseVariant3 (24-bit current)");
+    check(approx(float_of(dp_num(d, 1, 12345), "energy"), 123.45f) && w5_empty(dp_num(d, 3, 7)) &&
+          w5_empty(dp_num(d, 4, 7)), "MS-JT-63 DP1 energy, DP3 / DP4 ignored");
+    check(str_is(dp_num(d, 10, 4), "fault", "ov_vol") && str_is(dp_enum(d, 10, 2), "fault", "unbalance_alarm"),
+          "MS-JT-63 DP10 fault lookup (value or enum DP)");
+    const std::uint8_t id[] = {0x12, 0x34, 0x56, 0x78};
+    const Out mid = run_dp(d, {18, 0x00, std::span<const std::uint8_t>(id, 4)});
+    const Value* v = mid.find("meter_id");
+    check(v && v->type == ValueType::Int && v->i == 0x12345678, "MS-JT-63 DP18 meter_id u32 BE, exact");
+    check(str_is(dp_num(d, 23, 2), "power_outage_memory", "restore") &&
+          is_dp(encode(d, "power_outage_memory", str("off")), 23, 0x02, 1) &&
+          is_dp(encode(d, "relay_power_on_state", str("Restore")), 134, 0x02, 2) &&
+          str_is(dp_enum(d, 127, 1), "status", "1") && bool_is(dp_bool(d, 104, true), "recover_enable", true) &&
+          is_dp(encode(d, "leak_delay", num(30)), 107, 0x02, 30), "MS-JT-63 settings");
+    const Expose* f = find_expose(d, "fault");
+    check(f && has_option(f, "meter_hardware_alarm") && has_option(f, "ov_cr"), "MS-JT-63 fault lists the lookup labels");
+}
+
+// N32 Nova Digital MS-TRI-ZB.
+void w5_ms_tri_zb() {
+    std::printf("W5 Nova Digital MS-TRI-ZB\n");
+    resolves({"TS0601", "_TZE20C1000000_9segdjw4", "MS-TRI-ZB"});
+    const PreparedDefinition& d = def_for("TS0601", "_TZE20C1000000_9segdjw4");
+    check(approx(float_of(dp_num(d, 105, 1234), "power_l1"), 123.4f) &&
+          approx(float_of(dp_num(d, 103, 2500), "current_l2"), 2.5f) &&
+          approx(float_of(dp_num(d, 61, 4321), "produced_energy_l3"), 43.21f) &&
+          float_of(dp_num(d, 108, 95), "power_factor_l1") == 95.0f &&
+          approx(float_of(dp_num(d, 131, 255), "temperature"), 25.5f) &&
+          bool_is(dp_bool(d, 114, true), "power_alarm_l1", true), "MS-TRI-ZB per-phase DPs");
+    check(is_dp(encode(d, "power_setting_l2", num(1500)), 112, 0x02, 1500), "MS-TRI-ZB power_setting_l2 -> DP112");
+    check(w4_exposes(d, {"state", "produced_energy", "energy_l1", "power_setting_l3", "power_alarm_l2"}), "MS-TRI-ZB exposes");
+}
+
+// N43 Sygonix SY-6872860.
+void w5_sygonix() {
+    std::printf("W5 Sygonix SY-6872860\n");
+    resolves({"TS0601", "_TZE284_hva0ao7p", "SY-6872860"});
+    const PreparedDefinition& d = def_for("TS0601", "_TZE284_hva0ao7p");
+    const Out s = dp_enum(d, 1, 2);
+    check(str_is(s, "motor_state", "closing") && !s.find("state"), "SY-6872860 DP1 -> motor_state only");
+    check(is_dp(encode(d, "state", str("CLOSE")), 1, 0x04, 2) && is_dp(encode(d, "state", str("CONTINUE")), 1, 0x04, 3) &&
+          is_dp(encode(d, "position", num(40)), 2, 0x02, 40) && w5_empty(dp_num(d, 2, 40)),
+          "SY-6872860 state -> DP1 coverAction, position -> DP2 (write-only)");
+    check(float_of(dp_num(d, 3, 0), "position") == 0.0f && str_is(dp_num(d, 3, 0), "state", "CLOSE") &&
+          str_is(dp_num(d, 3, 55), "state", "OPEN"), "SY-6872860 DP3 -> position + state");
+    check(str_is(dp_enum(d, 5, 1), "motor_direction", "reversed") && is_dp(encode(d, "cover_limit", str("down")), 16, 0x04, 1) &&
+          float_of(dp_num(d, 10, 12000), "travel_time") == 12000.0f, "SY-6872860 direction, limit, travel time");
+    W5Store st;
+    const bool refused_before = !w5_enc(d, st.ctx, "goto_favorite", str("recall")).ok;
+    check(refused_before && float_of(w5_num(d, st.ctx, 19, 35), "favorite_position") == 35.0f &&
+          is_dp(w5_enc(d, st.ctx, "goto_favorite", str("recall")), 2, 0x02, 35),
+          "goto_favorite refused until DP19 is reported, then DP2 = reported DP19");
+    check(w5_enc(d, st.ctx, "motor_direction", str("normal")).ok &&
+          !w5_enc(d, st.ctx, "goto_favorite", str("recall")).ok, "a direction write forgets the favorite");
+}
+
+// N44 Nova Digital SWDZ-1-B, and TO-DM-W/B DP2 through the same affine converter.
+void w5_nova_dimmers() {
+    std::printf("W5 Nova Digital SWDZ-1-B / TO-DM-W/B brightness\n");
+    resolves({"TS0601", "_TZE28C1000000_1co7rppm", "SWDZ-1-B"});
+    for (const char* m : {"_TZE28C1000000_1co7rppm", "_TZE284_5yah8qx4"}) {
+        const PreparedDefinition& d = def_for("TS0601", m);
+        if (!(float_of(dp_num(d, 2, 1000), "brightness") == 254.0f && float_of(dp_num(d, 2, 10), "brightness") == 0.0f &&
+              float_of(dp_num(d, 2, 505), "brightness") == 127.0f &&
+              is_dp(encode(d, "brightness", num(254)), 2, 0x02, 1000) &&
+              is_dp(encode(d, "brightness", num(127)), 2, 0x02, 505) && has_expose(d, "brightness"))) {
+            std::printf("  %s\n", m); check(false, "DP2 brightness 10..1000 <-> 0..254");
+        }
+    }
+    const PreparedDefinition& s = def_for("TS0601", "_TZE28C1000000_1co7rppm");
+    check(s.tuya_time_start == 1 && !has_expose(s, "indicator_mode") && !has_expose(s, "backlight_switch") &&
+          str_is(dp_enum(s, 4, 2), "light_type", "halogen"), "SWDZ-1-B: TO-DM-W/B without DP21 / DP26");
+}
+
+// N45 EyZEE TS011F-GPO: its own def; DP1 / DP2 keys stay bare through the skip list.
+void w5_ts011f_gpo() {
+    std::printf("W5 TS011F-GPO\n");
+    resolves({"TS011F", "_TZ3000_6ycqll7a", "TS011F-GPO"});
+    const PreparedDefinition& d = def_for("TS011F", "_TZ3000_6ycqll7a");
+    // DP1 through the dispatcher (endpoint 1 = "right"), so the suffix pass runs.
+    DecodedMessage msg{};
+    msg.family = FrameFamily::TuyaDp; msg.type = MessageType::Command; msg.cluster = "manuSpecificTuya";
+    msg.direction = Direction::ServerToClient; msg.command_id = 0x02; msg.src_endpoint = 1; msg.dst_endpoint = 1;
+    InboundApsFrame raw{}; raw.cluster_id = 0xEF00; raw.src_endpoint = 1; raw.dst_endpoint = 1; raw.linkquality = 0xC8;
+    const std::uint8_t one[] = {1};
+    const TuyaDpRecord rec{1, 0x01, std::span<const std::uint8_t>(one, 1)};
+    const DispatchResult dp1 = dispatch_from_zigbee(msg, std::span<const TuyaDpRecord>(&rec, 1), d, raw, test_ctx());
+    check(r_bool(dp1, "state_left", true) && !w4_has(dp1, "state_left_right"), "GPO DP1 -> state_left (no double suffix)");
+    Report on; on.u8(0x0000, 0x10, 1);
+    check(r_bool(dispatch(d, 0x0006, 2, on.span()), "state_left", true) &&
+          r_bool(dispatch(d, 0x0006, 1, on.span()), "state_right", true), "GPO genOnOff EP2 left / EP1 right");
+    Report pom; pom.u8(0x8002, 0x30, 2).u8(0x8001, 0x30, 3);
+    const DispatchResult cfg = dispatch(d, 0x0006, 1, pom.span());
+    check(r_str(cfg, "power_outage_memory", "restore") && r_str(cfg, "indicator_mode", "on"), "GPO settings stay bare");
+    check(is_write(encode(d, "power_outage_memory", str("off")), 0x0006, 0x8002, 0x30, 0) &&
+          is_write(encode(d, "indicator_mode", str("on/off")), 0x0006, 0x8001, 0x30, 2),
+          "GPO power_outage_memory / indicator_mode writes");
+    check(d.config_steps_count > 0 &&
+          w4_exposes(d, {"state_left", "state_right", "power_outage_memory", "indicator_mode", "child_lock"}),
+          "GPO magic packet + exposes");
+}
+
+// N46 / N47: two more TS0601 defs in existing files.
+void w5_tuya_new_ts0601() {
+    std::printf("W5 TS0601_air_quality_sensor_3 / TS0601_floor_thermostat_jrtvxwvy\n");
+    resolves({"TS0601", "_TZE204_vw5ufrvc", "TS0601_air_quality_sensor_3"});
+    const PreparedDefinition& a = def_for("TS0601", "_TZE204_vw5ufrvc");
+    check(float_of(dp_num(a, 19, 45), "humidity") == 45.0f && approx(float_of(dp_num(a, 18, 215), "temperature"), 21.5f) &&
+          float_of(dp_num(a, 2, 600), "co2") == 600.0f && a.config_steps_count > 0,
+          "air_quality_sensor_3 DPs (humidity raw)");
+    resolves({"TS0601", "_TZE204_jrtvxwvy", "TS0601_floor_thermostat_jrtvxwvy"});
+    const PreparedDefinition& f = def_for("TS0601", "_TZE204_jrtvxwvy");
+    check(f.tuya_time_start == 2 && str_is(dp_bool(f, 1, true), "system_mode", "heat") &&
+          is_dp(encode(f, "system_mode", str("off")), 1, 0x01, 0) && str_is(dp_enum(f, 2, 1), "preset", "program") &&
+          str_is(dp_enum(f, 3, 1), "running_state", "heat") &&
+          approx(float_of(dp_num(f, 24, 198), "local_temperature"), 19.8f) &&
+          float_of(dp_num(f, 27, -3), "local_temperature_calibration") == -3.0f &&
+          bool_is(dp_bool(f, 40, true), "child_lock", true) && str_is(dp_enum(f, 43, 2), "sensor", "both") &&
+          is_dp(encode(f, "sensor", str("external")), 43, 0x04, 1), "floor_thermostat_jrtvxwvy DPs");
+}
+
+// N48 / 119 Skydance WZ5_dim_2: led_control per key, the colour mode kept in scratch.
+void w5_wz5_dim_2() {
+    std::printf("W5 Skydance WZ5_dim_2\n");
+    resolves({"TS0505B", "_TZB210_3zfp8mki", "WZ5_dim_2"});
+    const PreparedDefinition& d = def_for("TS0505B", "_TZB210_3zfp8mki");
+    W5Store st;
+    const Encoded lvl = w5_enc(d, st.ctx, "brightness", num(100));
+    check(lvl.ok && lvl.cluster == 0x0008 && lvl.frame.size() == 8 && lvl.frame[2] == 0x00 && lvl.frame[3] == 100,
+          "WZ5_dim_2 white mode: brightness -> moveToLevel");
+    const Encoded hs = w5_enc(d, st.ctx, "color_hs", str("120,50"));
+    check(hs.ok && hs.cluster == 0x0300 && hs.frame[2] == 0xE1 && w5_u16(hs, 3) == 120 && w5_u16(hs, 5) == 500 &&
+          w5_u16(hs, 7) == 394, "WZ5_dim_2 colour -> 0xE1 hue / saturation / brightness (0..1000)");
+    const Encoded hb = w5_enc(d, st.ctx, "brightness", num(200));
+    check(hb.ok && hb.cluster == 0x0300 && hb.frame[2] == 0xE1 && w5_u16(hb, 3) == 120 && w5_u16(hb, 7) == 787,
+          "WZ5_dim_2 colour mode: brightness -> 0xE1");
+    const Encoded ct = w5_enc(d, st.ctx, "color_temp", num(300));
+    const Encoded wb = w5_enc(d, st.ctx, "brightness", num(50));
+    check(ct.ok && ct.cluster == 0x0300 && ct.frame[2] == 0x0A && w5_u16(ct, 3) == 300 &&
+          wb.cluster == 0x0008 && wb.frame.size() == 8 && wb.frame[2] == 0x00 && wb.frame[3] == 50,
+          "WZ5_dim_2 color_temp -> moveToColorTemp, then brightness -> moveToLevel again");
+    check(w4_exposes(d, {"state", "brightness", "color_temp", "color_hs", "do_not_disturb"}) &&
+          !has_expose(d, "power_on_behavior"), "WZ5_dim_2 exposes");
+}
+
+// 72 / #4 / #5: ZG-205Z/A rebuilt on its real fingerprints, ZG-205ZL's alternates.
+void w5_zg_205() {
+    std::printf("W5 ZG-205Z/A + ZG-205ZL fingerprints\n");
+    for (const Want& w : {Want{"TS0225", "_TZE200_2aaelwxk", "ZG-205Z/A"}, Want{"TS0225", "_TZE200_crq3r3la", "ZG-205Z/A"},
+                          Want{"TS0225", "_TZD200_sjq0qok6", "ZG-205Z/A"}, Want{"TS0225", "_TZD200_1a9lu9iy", "ZG-205Z/A"},
+                          Want{"CK-BL702-MWS-01(7016)", "HOBEIAN", "ZG-205Z/A"},
+                          Want{"CK-BL702-MWS-01(7016)", "_TZE200_crq3r3la", "ZG-205Z/A"},
+                          Want{"ZG-205Z/A", "HOBEIAN", "ZG-205Z/A"}, Want{"HS205Z/A", "HYSYIOT", "ZG-205Z/A"},
+                          Want{"HS205Z", "", "ZG-205Z/A"},
+                          Want{"TS0225", "_TZE200_hl0ss9oa", "ZG-205ZL"}, Want{"TS0225", "_TZE200_y4mdop0b", "ZG-205ZL"},
+                          Want{"CK-BL702-MWS-01(7016)", "ZGAF-205L", "ZG-205ZL"}})
+        resolves(w);
+    const PreparedDefinition* old = find_definition("TS0601", "_TZE200_crq3r3la", all());
+    check(!old || std::strcmp(old->model, "ZG-205Z/A") != 0, "TS0601 _TZE200_crq3r3la no longer claims ZG-205Z/A");
+    const PreparedDefinition& d = def_for("TS0225", "_TZD200_sjq0qok6");
+    check(str_is(dp_enum(d, 101, 3), "motion_state", "small") && is_dp(encode(d, "fading_time", num(30)), 102, 0x02, 30) &&
+          is_dp(encode(d, "large_motion_detection_distance", num(4.5)), 4, 0x02, 450) &&
+          w4_exposes(d, {"presence", "motion_state", "indicator", "minimum_range"}) && has_wl(d, "HYSYIOT", "HS205Z/A"),
+          "ZG-205Z/A DP101 motion_state, writable settings, exposes, white label");
+    check(str_is(dp_enum(def_for("TS0225", "_TZE200_hl0ss9oa"), 11, 3), "motion_state", "static"),
+          "ZG-205ZL twin shares the DP map");
+}
+
+// 101b TS0301 dual rail: control / set DPs write-only; positions only from DP102 / DP3, <= 100.
+void w5_dual_rail() {
+    std::printf("W5 TS0301_dual_rail\n");
+    const PreparedDefinition& d = def_for("TS0301", "_TZE210_inpjmc0h");
+    check(w5_empty(dp_enum(d, 109, 1)) && w5_empty(dp_num(d, 101, 30)) && w5_empty(dp_enum(d, 1, 0)) &&
+          w5_empty(dp_num(d, 2, 50)) &&
+          is_dp(encode(d, "position_bottom", num(30)), 101, 0x02, 70) && is_dp(encode(d, "position_top", num(30)), 2, 0x02, 30) &&
+          is_dp(encode(d, "state_top", str("OPEN")), 1, 0x04, 1) && is_dp(encode(d, "state_bottom", str("STOP")), 109, 0x04, 2),
+          "dual rail: DP109 / DP101 / DP1 / DP2 write-only, writes unchanged");
+    const Out b = dp_num(d, 102, 30), c = dp_num(d, 102, 100), t = dp_num(d, 3, 0);
+    check(float_of(b, "position_bottom") == 70.0f && str_is(b, "state_bottom", "OPEN") &&
+          float_of(c, "position_bottom") == 0.0f && str_is(c, "state_bottom", "CLOSE") &&
+          float_of(t, "position_top") == 0.0f && str_is(t, "state_top", "CLOSE"),
+          "dual rail: DP102 (inverted) / DP3 -> position + state");
+    check(w5_empty(dp_num(d, 102, 150)) && w5_empty(dp_num(d, 3, 101)), "dual rail: positions above 100 dropped");
+}
+
+// W1 leftovers: tshps radar exposes + config writes, _TZE200_ztc6ggyl, the Sber LED key, SZLR08T enums.
+void w5_w1_leftovers() {
+    std::printf("W5 W1 leftovers\n");
+    const PreparedDefinition& r = def_for("TS0601", "_TZE200_ikvncluo");
+    const Expose* rs = find_expose(r, "radar_sensitivity");
+    check(rs && rs->access == Access::StateSet && rs->value_max == 9 && has_expose(r, "fading_time") &&
+          w5_enum(r, "self_test", {"checking", "check_success", "check_failure", "others", "comm_fault", "radar_fault"}),
+          "tshps radar static exposes");
+    check(is_dp(encode(r, "minimum_range", num(1.5)), 3, 0x02, 150) && is_dp(encode(r, "detection_delay", num(0.5)), 101, 0x02, 5) &&
+          is_dp(encode(r, "fading_time", num(30)), 102, 0x02, 300) && is_dp(encode(r, "radar_sensitivity", num(7)), 2, 0x02, 7),
+          "tshps radar config writes");
+    check(str_is(dp_enum(r, 6, 1), "self_test", "check_success"), "tshps radar DP6 self_test");
+    resolves({"TS0601", "_TZE200_ztc6ggyl", "TS0601_radar_presence"});
+    check(approx(float_of(dp_num(def_for("TS0601", "_TZE200_ztc6ggyl"), 4, 450), "maximum_range"), 4.5f),
+          "_TZE200_ztc6ggyl DP4 = maximum_range (the tshps map)");
+    for (const char* m : {"SBDV-00196", "SBDV-00199", "SBDV-00202"}) {
+        const PreparedDefinition& sb = def_for(m, "SDevices");
+        if (!(w5_enum(sb, "led_indication_type", {"continuous", "flashes"}) && !has_expose(sb, "led_indication") &&
+              is_write(encode(sb, "led_indication_type", str("flashes")), 0xFCCF, 0x2009, 0x30, 1, 0x121B))) {
+            std::printf("  %s\n", m); check(false, "Sber led_indication_type expose + write");
+        }
+    }
+    Report li(0x121B); li.u8(0x2009, 0x30, 1);
+    check(r_str(dispatch(def_for("SBDV-00202", "SDevices"), 0xFCCF, 1, li.span()), "led_indication_type", "flashes"),
+          "Sber 0x2009 -> led_indication_type flashes");
+    const PreparedDefinition& sz = def_for("TS0601", "_TZE204_b8vxct9l");
+    check(w5_enum(sz, "relay_mode", {"auto", "manual"}) && w5_enum(sz, "radar_mode", {"people_on", "people_off"}),
+          "SZLR08T relay_mode / radar_mode enums");
+}
+
 }  // namespace
 
 int main() {
@@ -1776,6 +2147,21 @@ int main() {
     w4_plugs();
     w4_os_thermostat();
     w4_sonoff_cam_router();
+    // Wave 5 (new Tuya-DP devices, Tuya M items, W1 leftovers)
+    w5_erel_16zb();
+    w5_hobeian_x07();
+    w5_homycloud();
+    w5_knockautx();
+    w5_movesmart();
+    w5_ms_tri_zb();
+    w5_sygonix();
+    w5_nova_dimmers();
+    w5_ts011f_gpo();
+    w5_tuya_new_ts0601();
+    w5_wz5_dim_2();
+    w5_zg_205();
+    w5_dual_rail();
+    w5_w1_leftovers();
     if (g_failures) { std::printf("FAILED: %d check(s)\n", g_failures); return 1; }
     std::printf("all parity-26139 checks passed\n");
     return 0;

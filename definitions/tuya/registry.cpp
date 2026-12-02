@@ -60,6 +60,7 @@ extern const PreparedDefinition kDef_AY_601ZL;
 extern const PreparedDefinition kDef_AY_602ZL;
 extern const PreparedDefinition kDef_AY_603ZL;
 extern const PreparedDefinition kDef_TO_DM_W_B;
+extern const PreparedDefinition kDef_SWDZ_1_B;
 extern const PreparedDefinition kDef_TO_WK_1W_B;
 extern const PreparedDefinition kDef_TO_WK_2W_B;
 extern const PreparedDefinition kDef_TZE200_rgeapp2c;
@@ -75,6 +76,8 @@ extern const PreparedDefinition kDef_ZG_204ZV_model;
 extern const PreparedDefinition kDefGen_ZG_204ZX;
 extern const PreparedDefinition kDefGen_ZG_204ZX_model;
 extern const PreparedDefinition kDefGen_ZG_205ZL;
+extern const PreparedDefinition kDefGen_ZG_205ZL_TS0225;
+extern const PreparedDefinition kDefGen_ZG_205ZL_CK;
 extern const PreparedDefinition kDefGen_ZG_222Z;
 extern const PreparedDefinition kDef_ZG_223Z;
 extern const PreparedDefinition kDef_ZG_223Z_model;
@@ -769,6 +772,7 @@ extern const PreparedDefinition kDefGen__TZE204_4bjixefp;
 extern const PreparedDefinition kDefGen__TZE204_57hjqelq;
 extern const PreparedDefinition kDefGen__TZE204_68utemio;
 extern const PreparedDefinition kDef_TS0601_floor_thermostat_006;
+extern const PreparedDefinition kDef_TS0601_floor_thermostat_jrtvxwvy;
 extern const PreparedDefinition kDefGen__TZE204_6vwfjkcj;
 extern const PreparedDefinition kDefGen__TZE204_6wi2mope;
 extern const PreparedDefinition kDefGen__TZE204_72bewjky;
@@ -1180,6 +1184,7 @@ extern const PreparedDefinition kDefTS0504B;
 extern const PreparedDefinition kDefTS0505A;
 extern const PreparedDefinition kDefTS0505B;
 extern const PreparedDefinition kDefTS0505B_moveToLevel;
+extern const PreparedDefinition kDef_WZ5_dim_2;
 extern const PreparedDefinition kDefTS110E;
 extern const PreparedDefinition kDefTS110E_1gang_1;
 extern const PreparedDefinition kDefTS110F;
@@ -1235,7 +1240,9 @@ extern const PreparedDefinition kDefTM081;
 extern const PreparedDefinition kDefTS0601_vibration;
 extern const PreparedDefinition kDefTS0601_din;
 extern const PreparedDefinition kDefTS0601_tshps_radar;
-extern const PreparedDefinition kDefTS0601_zg205z;
+extern const PreparedDefinition kDef_ZG_205Z_A_TS0225;
+extern const PreparedDefinition kDef_ZG_205Z_A_CK;
+extern const PreparedDefinition kDef_ZG_205Z_A_zm;
 extern const PreparedDefinition kDefTS0601_switch_3g;
 extern const PreparedDefinition kDefTS0601_thermostat;
 extern const PreparedDefinition kDefTS0601_cover;
@@ -1358,7 +1365,6 @@ extern const PreparedDefinition kDefTZE200_presence_zone;
 extern const PreparedDefinition kDefTZE200_pressure_vessel;
 extern const PreparedDefinition kDefTZE200_proj_screen;
 extern const PreparedDefinition kDefTZE200_purifier;
-extern const PreparedDefinition kDefTZE200_radar;
 extern const PreparedDefinition kDefTZE200_radar_v2;
 extern const PreparedDefinition kDefTZE200_radar_v5;
 extern const PreparedDefinition kDefTZE200_radon;
@@ -1392,6 +1398,7 @@ extern const PreparedDefinition kDef_SA_T2;
 extern const PreparedDefinition kDef_ZP01;
 extern const PreparedDefinition kDef_TS0002_a8mhmsol;
 extern const PreparedDefinition kDef_TS011F_5;
+extern const PreparedDefinition kDef_TS011F_GPO;
 extern const PreparedDefinition kDefTZE200_sleep_v2;
 extern const PreparedDefinition kDefTZE200_smart_breaker;
 extern const PreparedDefinition kDefTZE200_smoke;
@@ -1503,6 +1510,7 @@ extern const PreparedDefinition kDef_TZE204_7lb6j8wg;
 extern const PreparedDefinition kDef_TS0301_cover_2;
 extern const PreparedDefinition kDef_CTL_Mini_DTP_TYZ_AC;
 extern const PreparedDefinition kDef_TS0601_air_quality_sensor_2;
+extern const PreparedDefinition kDef_TS0601_air_quality_sensor_3;
 extern const PreparedDefinition kDef_AE_5503_S_H_ZIGBEE;
 extern const PreparedDefinition kDef_Pro_Line_X10;
 extern const PreparedDefinition kDef_TS0601_cover_with_1_switch_limited;
@@ -1526,6 +1534,9 @@ extern const PreparedDefinition kDef_TS0601_wsek35um;
 extern const PreparedDefinition kDef_ZY_N1;
 extern const PreparedDefinition kDef_ZG_308Z;
 extern const PreparedDefinition kDef_ZG_308Z_tuya;
+extern const PreparedDefinition kDef_ZG_107Z;
+extern const PreparedDefinition kDef_ZG_307Z;
+extern const PreparedDefinition kDef_ZG_807ZP;
 extern const PreparedDefinition kDef_CK_TLSR8258_L5PI_01_7009;
 extern const PreparedDefinition kDef_TS0601_switch_4_gang_1_58of2pfn;
 extern const PreparedDefinition kDef_TS0601_switch_6_gang_znkkcauq;
@@ -1585,6 +1596,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_AY_602ZL,
     &kDef_AY_603ZL,
     &kDef_TO_DM_W_B,
+    &kDef_SWDZ_1_B,
     &kDef_TO_WK_1W_B,
     &kDef_TO_WK_2W_B,
     &kDef_TZE200_rgeapp2c,
@@ -1600,6 +1612,8 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen_ZG_204ZX,
     &kDefGen_ZG_204ZX_model,
     &kDefGen_ZG_205ZL,
+    &kDefGen_ZG_205ZL_TS0225,
+    &kDefGen_ZG_205ZL_CK,
     &kDefGen_ZG_222Z,
     &kDef_ZG_223Z,
     &kDef_ZG_223Z_model,
@@ -2292,6 +2306,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE204_57hjqelq,
     &kDefGen__TZE204_68utemio,
     &kDef_TS0601_floor_thermostat_006,
+    &kDef_TS0601_floor_thermostat_jrtvxwvy,
     &kDefGen__TZE204_6vwfjkcj,
     &kDefGen__TZE204_6wi2mope,
     &kDefGen__TZE204_72bewjky,
@@ -2703,6 +2718,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS0505A,
     &kDefTS0505B,
     &kDefTS0505B_moveToLevel,
+    &kDef_WZ5_dim_2,
     &kDefTS110E,
     &kDefTS110E_1gang_1,
     &kDefTS110F,
@@ -2758,7 +2774,9 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS0601_vibration,
     &kDefTS0601_din,
     &kDefTS0601_tshps_radar,
-    &kDefTS0601_zg205z,
+    &kDef_ZG_205Z_A_TS0225,
+    &kDef_ZG_205Z_A_CK,
+    &kDef_ZG_205Z_A_zm,
     &kDefTS0601_switch_3g,
     &kDefTS0601_thermostat,
     &kDefTS0601_cover,
@@ -2880,7 +2898,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTZE200_pressure_vessel,
     &kDefTZE200_proj_screen,
     &kDefTZE200_purifier,
-    &kDefTZE200_radar,
     &kDefTZE200_radar_v2,
     &kDefTZE200_radar_v5,
     &kDefTZE200_radon,
@@ -2913,6 +2930,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_ZP01,
     &kDef_TS0002_a8mhmsol,
     &kDef_TS011F_5,
+    &kDef_TS011F_GPO,
     &kDefTZE200_sleep_v2,
     &kDefTZE200_smart_breaker,
     &kDefTZE200_smoke,
@@ -3029,6 +3047,7 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TS0301_cover_2,
     &kDef_CTL_Mini_DTP_TYZ_AC,
     &kDef_TS0601_air_quality_sensor_2,
+    &kDef_TS0601_air_quality_sensor_3,
     &kDef_AE_5503_S_H_ZIGBEE,
     &kDef_Pro_Line_X10,
     &kDef_TS0601_cover_with_1_switch_limited,
@@ -3052,6 +3071,9 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_ZY_N1,
     &kDef_ZG_308Z,
     &kDef_ZG_308Z_tuya,
+    &kDef_ZG_107Z,
+    &kDef_ZG_307Z,
+    &kDef_ZG_807ZP,
     &kDef_CK_TLSR8258_L5PI_01_7009,
     &kDef_TS0601_switch_4_gang_1_58of2pfn,
     &kDef_TS0601_switch_6_gang_znkkcauq,

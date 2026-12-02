@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Auto-generated from z2m devices/tuya.ts (zigbeeModel = ZG-205ZL).
 // Hand-fixed (z2m v26.139.0, hobeian.ts #ZG-205ZL): HYSYIOT HS205ZL (#13953).
+// Hand-fixed (z2m v26.139.0, hobeian.ts #ZG-205ZL): the TS0225 x {_TZE200_hl0ss9oa,
+// _TZE200_y4mdop0b} and CK-BL702-MWS-01(7016) x ZGAF-205L fingerprints, as two
+// manufacturer-gated twins sharing this def's converters (wave 5 #5).
 #include "definitions/tuya/_shared.hpp"
 #include "definitions/tuya/extend.hpp"
 namespace zhc::devices::tuya {
@@ -90,6 +93,39 @@ extern const PreparedDefinition kDefGen_ZG_205ZL{
     .zigbee_models=kModelsGen_ZG_205ZL,.zigbee_models_count=sizeof(kModelsGen_ZG_205ZL)/sizeof(kModelsGen_ZG_205ZL[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,
     .manufacturer_names_count=0,
+    .model="ZG-205ZL",.vendor="Tuya",
+    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .white_labels=kWLGen_ZG_205ZL,.white_labels_count=sizeof(kWLGen_ZG_205ZL)/sizeof(kWLGen_ZG_205ZL[0]),
+    .from_zigbee=kFzGen_ZG_205ZL,.from_zigbee_count=sizeof(kFzGen_ZG_205ZL)/sizeof(kFzGen_ZG_205ZL[0]),
+    .to_zigbee=kTz_Gen_ZG_205ZL,.to_zigbee_count=sizeof(kTz_Gen_ZG_205ZL)/sizeof(kTz_Gen_ZG_205ZL[0]),
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+};
+
+namespace {
+constexpr const char* kModelsGen_ZG_205ZL_TS0225[] = { "TS0225" };
+constexpr const char* kManusGen_ZG_205ZL_TS0225[] = { "_TZE200_hl0ss9oa", "_TZE200_y4mdop0b" };
+constexpr const char* kModelsGen_ZG_205ZL_CK[] = { "CK-BL702-MWS-01(7016)" };
+constexpr const char* kManusGen_ZG_205ZL_CK[] = { "ZGAF-205L" };
+}
+
+extern const PreparedDefinition kDefGen_ZG_205ZL_TS0225{
+    .zigbee_models=kModelsGen_ZG_205ZL_TS0225,.zigbee_models_count=sizeof(kModelsGen_ZG_205ZL_TS0225)/sizeof(kModelsGen_ZG_205ZL_TS0225[0]),
+    .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_205ZL_TS0225,
+    .manufacturer_names_count=sizeof(kManusGen_ZG_205ZL_TS0225)/sizeof(kManusGen_ZG_205ZL_TS0225[0]),
+    .model="ZG-205ZL",.vendor="Tuya",
+    .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
+    .white_labels=kWLGen_ZG_205ZL,.white_labels_count=sizeof(kWLGen_ZG_205ZL)/sizeof(kWLGen_ZG_205ZL[0]),
+    .from_zigbee=kFzGen_ZG_205ZL,.from_zigbee_count=sizeof(kFzGen_ZG_205ZL)/sizeof(kFzGen_ZG_205ZL[0]),
+    .to_zigbee=kTz_Gen_ZG_205ZL,.to_zigbee_count=sizeof(kTz_Gen_ZG_205ZL)/sizeof(kTz_Gen_ZG_205ZL[0]),
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+.bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+};
+
+extern const PreparedDefinition kDefGen_ZG_205ZL_CK{
+    .zigbee_models=kModelsGen_ZG_205ZL_CK,.zigbee_models_count=sizeof(kModelsGen_ZG_205ZL_CK)/sizeof(kModelsGen_ZG_205ZL_CK[0]),
+    .manufacturer_name_prefix=nullptr,.manufacturer_names=kManusGen_ZG_205ZL_CK,
+    .manufacturer_names_count=sizeof(kManusGen_ZG_205ZL_CK)/sizeof(kManusGen_ZG_205ZL_CK[0]),
     .model="ZG-205ZL",.vendor="Tuya",
     .meta=nullptr,.exposes=kAutoExposes,.exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=kWLGen_ZG_205ZL,.white_labels_count=sizeof(kWLGen_ZG_205ZL)/sizeof(kWLGen_ZG_205ZL[0]),

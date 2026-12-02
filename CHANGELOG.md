@@ -30,6 +30,12 @@ across the ZHAC platform.
   - NodOn TRV-4-1-00 `valve_position` is 0–100 % on the valve's 0–250 scale (it was sent and read raw).
   - Eurotronic SPZB0001 / CoZB_dha `pi_heating_demand` is 0–100 % (the raw 0–255 mapped as z2m does); COZB0001 keeps its 0–100.
 
+- **z2m v26.139.0 parity, wave 5: renamed keys and moved fingerprints.** Automations that use the old names need the new ones:
+  - Sber SBDV-00196 / SBDV-00199 / SBDV-00202: the LED indication type is `led_indication_type`, `continuous` / `flashes` (it was exposed as `led_indication`, which no converter filled, and published 0 / 1).
+  - Lincukoo SZLR08T `relay_mode` (`auto` / `manual`) and `radar_mode` (`people_on` / `people_off`) are lists, as published; they were exposed as on/off switches.
+  - Tuya presence radar `_TZE200_ztc6ggyl` is a TS0601_radar_presence (z2m TS0601_smart_human_presence_sensor_1): `occupancy` → `presence`, `sensitivity` → `radar_sensitivity` (DP2), `distance` → `target_distance` (DP9), illuminance from DP104, DP4 is `maximum_range`; its own definition read a datapoint map z2m never had.
+  - HOBEIAN ZG-205Z/A is listed under vendor HOBEIAN (was Tuya), and TS0601 `_TZE200_crq3r3la`, a fingerprint z2m never listed, no longer matches it.
+
 ### Added
 
 - **z2m v26.125.0 parity (zigbee2mqtt 2.14.3).** The user-visible device
@@ -134,6 +140,19 @@ across the ZHAC platform.
   - SONOFF CAM-Router (the CAM Outdoor DUO camera in router mode): mains-powered, no controls.
   - Multi-endpoint definitions can list keys that stay bare on every endpoint (z2m `multiEndpointSkip`); the list is empty unless a definition sets it.
 
+- **z2m v26.139.0 parity, wave 5 (Tuya and new devices).** Same branch and ledger.
+  - ENGO EREL-16ZB smart relay 1x16A (TS0002 `_TZ3218_sfjr4fnz`, which matched the generic 2-gang TS0002): state, `countdown`, `power_on_behavior`, `switch_type`, `indicator_mode`.
+  - EyZEE TS011F-GPO double power outlet (`_TZ3000_6ycqll7a`, which fell to the single-outlet metering TS011F): `state_left` / `state_right`, `power_outage_memory`, `indicator_mode`, `child_lock`.
+  - HOBEIAN ZG-107Z TOF ranging sensor (distance, fill level and state, installation height and limits), ZG-307Z smart circuit breaker (state, energy, voltage / current / power, breaker thresholds and alarms, prepayment) and ZG-807ZP USB router (no controls).
+  - HomyCloud (new vendor) EPT-A30Z/GY-PL 3-in-1 thermostat: AC (`system_mode_ac` off / auto / cool / heat / dry / fan_only, setpoint, fan mode), fresh air and floor heating, display settings.
+  - KnockautX (new vendor) WTFHA025 underfloor-heating wall thermostat: setpoint, auto setpoint, `system_mode` heat / auto, calibration, deadzone.
+  - MoveSmart (new vendor) MS-JT-63 DIN-rail switch with power monitoring: state, energy, voltage / current / power, `fault`, `meter_id`, power-on and leak-recovery settings.
+  - Nova Digital MS-TRI-ZB 3-channel bidirectional energy meter and SWDZ-1-B touch dimmer; Topazio TO-DM-W/B reads and sets `brightness` (0–254 on the device's 10–1000).
+  - Skydance WZ5_dim_2 (TS0505B `_TZB210_3zfp8mki`) LED controller: white-channel brightness and colour temperature 153–500 mired, hue / saturation on the colour channel.
+  - Sygonix (new vendor) SY-6872860 tubular motor: position, open / close / stop, `motor_state`, `motor_direction`, `cover_limit`, `favorite_position` / `goto_favorite`, `travel_time`, battery.
+  - Tuya TS0601_air_quality_sensor_3 (`_TZE204_vw5ufrvc`) and TS0601_floor_thermostat_jrtvxwvy (`_TZE204_jrtvxwvy`).
+  - Tuya TS0601_radar_presence (z2m TS0601_smart_human_presence_sensor_1): `radar_sensitivity`, `minimum_range` / `maximum_range`, `detection_delay` and `fading_time` can be set, and `self_test` is read.
+
 ### Fixed
 
 - **z2m v26.139.0 parity, wave 1 (Tuya, small ports).** zigbee-herdsman-converters
@@ -165,6 +184,10 @@ across the ZHAC platform.
   - Devices that reached another maker's definition get their own (the other makers' devices keep theirs): easyiot ZB-DS01 / ZB-MS01 / ZB-WS01 (DS01 / MS01 / WS01 from easyiot fell to SONOFF SNZB-04 / SNZB-03 and eWeLink WS01); easyiot and Lerlink ZB-SW01 … ZB-SW04 relays (fell to eWeLink ZB-SW0n; now `state_l1` … with `power_on_behavior`, `child_safety_lock` and `switch_mode` per channel); Slacky-DIY OS_Thermostat_r01 (also r02 / r03 / r05), rK1 and r0b (fell to Schneider CCTFR6400); Sunricher SR-ZG9021A (HK-LN-SOCKET-A from Sunricher fell to LED-Trading 9134); EFEKTA TH_DUO_Max / TH_DUO_Max_LR (fell to EFEKTA_TH_DUO: no second sensor, no offsets).
   - EFEKTA iAQ / iAQ3 / iAQ_S_II publish `co2`, `illuminance` (and `pressure` on iAQ_S_II) without an endpoint suffix, as their exposes say, and expose the `temperature_1` / `temperature_2` / `humidity_1` / `humidity_2` they publish (the exposed `temperature` / `humidity` never got a value). Wave 2's `co2_1` is gone.
   - genAlarms (0x0009) has a cluster name, so an alarm-count report no longer reaches every decoder of the device (a frame of an unnamed cluster matches all of them, so the thermostat decoder read the alarm count as `local_temperature`).
+
+- **z2m v26.139.0 parity, wave 5 (Tuya).** Same branch and ledger.
+  - HOBEIAN ZG-205Z/A matches z2m's fingerprints (TS0225 `_TZE200_2aaelwxk` / `_TZE200_crq3r3la` / `_TZD200_sjq0qok6` / `_TZD200_1a9lu9iy`, CK-BL702-MWS-01(7016) from HOBEIAN / `_TZE200_crq3r3la`, zigbee models ZG-205Z/A / HS205Z/A / HS205Z, white label HYSYIOT HS205Z/A) with `motion_state` and z2m's controls; ZG-205ZL also matches TS0225 `_TZE200_hl0ss9oa` / `_TZE200_y4mdop0b` and CK-BL702-MWS-01(7016) from ZGAF-205L.
+  - Tuya TS0301_dual_rail (`_TZE210_inpjmc0h` / `_TZE210_yqwse3h5`, Yooksmart YKV24SAED): `position_bottom` / `position_top` and `state_bottom` / `state_top` come from the position reports only (bottom inverted, values above 100 ignored); echoes of the open / close / set-position commands no longer overwrite them.
 
 ### Changed
 
