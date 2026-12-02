@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
-// Tier 2: Tuya TS0601_soil soil sensor, `_TZE284_2nhqasjh` — the one ID of
-// z2m's nine with no definition here (the other eight are generated, one per
-// ID, with the same datapoints). Without it the sensor fell to a Lincukoo
-// radar stub and showed no soil data.
-// z2m-source: tuya.ts #TS0601_soil (v26.105.0), tuyaBase({dp: true}):
+// Tier 2: Tuya TS0601_soil soil sensor, all nine manufacturers of z2m's one def
+// (tuya.ts:6265-6278). `_TZE284_2nhqasjh` had no definition here and fell to a
+// Lincukoo radar stub; the other eight were stand-alone generated defs (model
+// "TS0601__TZE200_myd45weu" and so on, no magic-packet configure step) with the
+// same datapoints, and now share this one.
+// z2m-source: tuya.ts #TS0601_soil (v26.139.0), tuyaBase({dp: true}):
 //   3 soil_moisture raw, 5 temperature raw, 9 temperature_unit,
 //   14 battery_state, 15 battery raw.
 #include "definitions/tuya/_shared.hpp"
@@ -41,7 +42,12 @@ constexpr Expose kExposes[] = {
      ExposeCategory::Diagnostic},
 };
 constexpr const char* kModels[] = { "TS0601" };
-constexpr const char* kManus[]  = { "_TZE284_2nhqasjh" };
+// z2m order, tuya.ts:6267-6275.
+constexpr const char* kManus[]  = {
+    "_TZE200_myd45weu", "_TZE200_ga1maeof", "_TZE200_2se8efxh", "_TZE204_myd45weu",
+    "_TZE284_myd45weu", "_TZE284_oitavov2", "_TZE284_2nhqasjh", "_TZE284_2se8efxh",
+    "_TZE200_9cqcpkgb",
+};
 }  // namespace
 
 extern const PreparedDefinition kDefTS0601_soil{
