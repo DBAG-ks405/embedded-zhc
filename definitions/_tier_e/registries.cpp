@@ -702,6 +702,8 @@ const VendorEntry kTierERegistries[] = {
       ::zhc::devices::librasoft::kLibrasoftRegistryCount },
     { ::zhc::devices::sensy_one::kSensyOneRegistry,
       ::zhc::devices::sensy_one::kSensyOneRegistryCount },
+    { ::zhc::devices::asteroid::kAsteroidRegistry,
+      ::zhc::devices::asteroid::kAsteroidRegistryCount },
 };
 const std::size_t kTierERegistriesCount = sizeof(kTierERegistries) / sizeof(kTierERegistries[0]);
 

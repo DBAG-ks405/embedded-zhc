@@ -29,6 +29,7 @@ inline const char* cluster_id_to_name(std::uint16_t cluster_id) {
         case 0x0006: return "genOnOff";
         case 0x0007: return "genOnOffSwitchCfg";
         case 0x0008: return "genLevelCtrl";
+        case 0x0009: return "genAlarms";
         case 0x000A: return "genTime";
         case 0x000C: return "genAnalogInput";
         case 0x000D: return "genAnalogOutput";

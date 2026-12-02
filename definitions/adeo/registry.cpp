@@ -56,6 +56,7 @@ extern const PreparedDefinition kDef_LDSENK06;
 extern const PreparedDefinition kDef_LDSENK08;
 extern const PreparedDefinition kDef_LDSENK10;
 extern const PreparedDefinition kDef_ZB_DoorSensor_D0007;
+extern const PreparedDefinition kDef_ZB_Keyfob_D0000;
 
 const PreparedDefinition* const kAdeoRegistry[] = {
     &kDef_BD05C_FL_21_G_ENK,
@@ -108,6 +109,7 @@ const PreparedDefinition* const kAdeoRegistry[] = {
     &kDef_LDSENK08,
     &kDef_LDSENK10,
     &kDef_ZB_DoorSensor_D0007,
+    &kDef_ZB_Keyfob_D0000,
 };
 const std::size_t kAdeoRegistryCount = sizeof(kAdeoRegistry) / sizeof(kAdeoRegistry[0]);
 

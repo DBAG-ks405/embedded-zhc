@@ -120,6 +120,20 @@ across the ZHAC platform.
   - New Aqara lights: LB-L18D Floor lamp T1, LS-L08D LED downlight T2 RGB CCT (white label LS-L08E), LS-L05E LED strip T2 (colour, colour temperature 111–500 mired, `power_on_behavior`).
   - New Philips lights: 929003693901 Hue Signe table lamp, 929003736801 Hue Datura ceiling light, 9290038538A Hue A19 1100 lm (LCA024), with colour, colour temperature and `power_on_behavior`; zigbee model 929003053801 is detected as 046677803087 (Hue White ambiance Cher ceiling light).
 
+- **z2m v26.139.0 parity, wave 4 (new ZCL devices).** Same branch and ledger.
+  - ADEO ZB-Keyfob-D0000 security key fob: `action` panic / disarm / arm_day_zones / arm_all_zones.
+  - AsteroID (new vendor) Sensor Unit T1 Z temperature probe and Sensor Unit TP1 Z temperature and liquid pressure sensor with display: `sensor_status` (OK / ERROR), `display_1`, `reset_pairing`; the temperature / pressure offsets are read-only (float32 writes are not ported).
+  - Atlantic 100050768800 Divali Neo vertical radiator with light: the 100052994200 thermostat, occupancy and energy, plus `state_233` / `brightness_233` / `power_on_behavior_233`.
+  - Develco ZHOT201 (also ZHOT101) motion, temperature and light sensor: `occupancy_timeout`, `pir_uto_delay`, `pir_uto_threshold`, `tamper`, `battery_low`.
+  - easyiot ZB-MPL01 metering plug with `power_on_behavior` and `child_safety_lock`; ZB-WC02 Dooya curtain motor controller (position, open / close / stop; the Dooya serial pass-through is not ported).
+  - EFEKTA TH_Max / TH_Max_LR, T2_v3 / T2_v3_LR (two probes), TH_Combo / TH_Combo_lr (internal sensor and external probe) and MS_V1_A (CO2, climate, light and kPa pressure station), with their threshold, reading-interval and radio settings.
+  - HEIMAN H1-E temperature and humidity sensor (comfort zone, display unit, offsets, diagnostic counters) and L1-E water leak sensor (`alarm_indicator`, counters).
+  - Legrand 069062 door / window contact and CB0450 Céliane indoor sensor, battery % from voltage on z2m's 3V_2100 curve.
+  - Repenic RST-2GCCZG 2-channel metering plug: `state_l1` / `state_l2`, `power_on_behavior`, power / current / energy per channel.
+  - ShinaSystem CCM-300-WZ SiHAS plug: state, power, energy.
+  - SONOFF CAM-Router (the CAM Outdoor DUO camera in router mode): mains-powered, no controls.
+  - Multi-endpoint definitions can list keys that stay bare on every endpoint (z2m `multiEndpointSkip`); the list is empty unless a definition sets it.
+
 ### Fixed
 
 - **z2m v26.139.0 parity, wave 1 (Tuya, small ports).** zigbee-herdsman-converters
@@ -145,7 +159,12 @@ across the ZHAC platform.
   - Plugwise Emma 170-01 outdoor temperature below 0 °C (the OpenTherm value wraps: 251.0 °C now reads −5.0 °C).
   - SONOFF MINI-ZB2GS-L external-switch actions (`action_l1` / `action_l2`) with binds and reporting on both channels; ZBCurtain is battery-powered; SNZB-02B decodes and reports temperature and humidity.
   - Ecolink 4655BC0-R battery % and voltage from batteryVoltage (2.1–3.0 V) with reporting; Hive SLT2 temperature, bound and reported on endpoint 9; Schneider EKO07259 ambient / floor temperature bound and reported (10 s – 1 h); Wirenboard WB-MSW-ZIGBEE v.4 `temperature_offset` is described as added, not subtracted.
-  - EFEKTA: 32 definitions decode the soil moisture (16), CO2 (15) and PM2.5 (3) they already exposed. iAQ / iAQ3 / iAQ_S_II publish CO2 as `co2_1`, like their other readings.
+  - EFEKTA: 32 definitions decode the soil moisture (16), CO2 (15) and PM2.5 (3) they already exposed.
+
+- **z2m v26.139.0 parity, wave 4 (ZCL).** Same branch and ledger.
+  - Devices that reached another maker's definition get their own (the other makers' devices keep theirs): easyiot ZB-DS01 / ZB-MS01 / ZB-WS01 (DS01 / MS01 / WS01 from easyiot fell to SONOFF SNZB-04 / SNZB-03 and eWeLink WS01); easyiot and Lerlink ZB-SW01 … ZB-SW04 relays (fell to eWeLink ZB-SW0n; now `state_l1` … with `power_on_behavior`, `child_safety_lock` and `switch_mode` per channel); Slacky-DIY OS_Thermostat_r01 (also r02 / r03 / r05), rK1 and r0b (fell to Schneider CCTFR6400); Sunricher SR-ZG9021A (HK-LN-SOCKET-A from Sunricher fell to LED-Trading 9134); EFEKTA TH_DUO_Max / TH_DUO_Max_LR (fell to EFEKTA_TH_DUO: no second sensor, no offsets).
+  - EFEKTA iAQ / iAQ3 / iAQ_S_II publish `co2`, `illuminance` (and `pressure` on iAQ_S_II) without an endpoint suffix, as their exposes say, and expose the `temperature_1` / `temperature_2` / `humidity_1` / `humidity_2` they publish (the exposed `temperature` / `humidity` never got a value). Wave 2's `co2_1` is gone.
+  - genAlarms (0x0009) has a cluster name, so an alarm-count report no longer reaches every decoder of the device (a frame of an unnamed cluster matches all of them, so the thermostat decoder read the alarm count as `local_temperature`).
 
 ### Changed
 

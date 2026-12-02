@@ -85,6 +85,8 @@ extern const PreparedDefinition kDef_S2_E;
 extern const PreparedDefinition kDef_D1_E;
 extern const PreparedDefinition kDef_HS_720ES_ZB;
 extern const PreparedDefinition kDef_SC6;
+extern const PreparedDefinition kDef_H1_E;
+extern const PreparedDefinition kDef_L1_E;
 
 const PreparedDefinition* const kHeimanRegistry[] = {
     &kDef_HM1RC_2_E,
@@ -166,6 +168,8 @@ const PreparedDefinition* const kHeimanRegistry[] = {
     &kDef_D1_E,
     &kDef_HS_720ES_ZB,
     &kDef_SC6,
+    &kDef_H1_E,
+    &kDef_L1_E,
 };
 const std::size_t kHeimanRegistryCount = sizeof(kHeimanRegistry) / sizeof(kHeimanRegistry[0]);
 

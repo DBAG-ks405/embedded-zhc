@@ -42,6 +42,9 @@ extern const PreparedDefinition kDef_THERM_SLACKY_DIY_R08;
 extern const PreparedDefinition kDef_RCS_ST16_z_SlD;
 extern const PreparedDefinition kDef_LDR_GU10_Mod;
 extern const PreparedDefinition kDef_LF101W2_Mod;
+extern const PreparedDefinition kDef_OS_Thermostat_r01;
+extern const PreparedDefinition kDef_OS_Thermostat_rK1;
+extern const PreparedDefinition kDef_OS_Thermostat_r0b;
 
 const PreparedDefinition* const kSlackyDiyRegistry[] = {
     &kDef_QS_Zigbee_SEC01_Mod,
@@ -80,6 +83,9 @@ const PreparedDefinition* const kSlackyDiyRegistry[] = {
     &kDef_RCS_ST16_z_SlD,
     &kDef_LDR_GU10_Mod,
     &kDef_LF101W2_Mod,
+    &kDef_OS_Thermostat_r01,
+    &kDef_OS_Thermostat_rK1,
+    &kDef_OS_Thermostat_r0b,
 };
 const std::size_t kSlackyDiyRegistryCount = sizeof(kSlackyDiyRegistry) / sizeof(kSlackyDiyRegistry[0]);
 

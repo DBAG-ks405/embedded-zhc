@@ -359,6 +359,7 @@
 #include "zhc/devices/librasoft_registry.hpp"
 #include "zhc/devices/sensy_one_registry.hpp"
 #include "zhc/devices/ariston_registry.hpp"
+#include "zhc/devices/asteroid_registry.hpp"
 
 namespace zhc::devices::tier_e {
 

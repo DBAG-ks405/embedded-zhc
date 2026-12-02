@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 #include "definitions/tuya/_shared.hpp"
+#include "zhc/cluster_names.hpp"
 #include "zhc/devices/adeo_registry.hpp"
 #include "zhc/devices/adurosmart_registry.hpp"
 #include "zhc/devices/aurora_lighting_registry.hpp"
@@ -904,12 +905,11 @@ void w2_efekta() {
         if (!approx(r_float(dispatch(def_for(zm, "EfektaLab"), 0x040D, 1, c.span()), "co2"), 488.0f)) {
             std::printf("  %s\n", zm); check(false, "msCO2 -> co2");
         }
-    // These three map EP1 as "1" / EP2 as "2", and dispatch suffixes every non-global key, so CO2 lands
-    // as co2_1 (z2m: co2, m.co2 has no endpointNames) like their temperature / humidity / illuminance.
-    // Known gap (no per-def suffix-skip hook); update this when one lands.
+    // These three map EP1 as "1" / EP2 as "2"; since wave 4 their endpoint skip list keeps co2 bare
+    // (z2m: m.co2 has no endpointNames). Wave 4 pins the rest (w4_skip_list).
     for (const char* zm : {"EFEKTA_iAQ", "EFEKTA_iAQ3", "EFEKTA_iAQ_S_II"})
-        if (!approx(r_float(dispatch(def_for(zm, "EfektaLab"), 0x040D, 1, c.span()), "co2_1"), 488.0f)) {
-            std::printf("  %s\n", zm); check(false, "msCO2 -> co2_1 (endpoint-mapped def)");
+        if (!approx(r_float(dispatch(def_for(zm, "EfektaLab"), 0x040D, 1, c.span()), "co2"), 488.0f)) {
+            std::printf("  %s\n", zm); check(false, "msCO2 -> co2 (endpoint-mapped def, skip list)");
         }
     Report p; p.raw(0x0000, 0x39, {0x00, 0x00, 0x48, 0x41});   // 12.5 µg/m³
     for (const char* zm : {"Open_PM_Monitor", "EFEKTA_Air_Quality_Station", "EFEKTA_Smart_AQ_Box_R3"})
@@ -1167,6 +1167,566 @@ void w3_lumi_lights() {
     check(has_wl(def_for("lumi.models.4447_6213", "Aqara"), "Aqara", "LS-L08E"), "LS-L08D white label LS-L08E");
 }
 
+// ── Wave 4: new ZCL devices, the asteroid vendor and the endpoint skip list ──
+
+DispatchResult w4_frame(const PreparedDefinition& d, std::uint16_t cluster, std::uint8_t ep,
+                        std::initializer_list<std::uint8_t> bytes) {
+    const std::vector<std::uint8_t> v(bytes);
+    return dispatch(d, cluster, ep, std::span<const std::uint8_t>(v.data(), v.size()));
+}
+// ssIasZone zoneStatusChangeNotification (server -> client) carrying `status`.
+DispatchResult w4_zone(const PreparedDefinition& d, std::uint16_t status) {
+    return w4_frame(d, 0x0500, 1, {0x09, 0x01, 0x00, std::uint8_t(status & 0xFF), std::uint8_t(status >> 8),
+                                   0x00, 0x01, 0x00, 0x00});
+}
+bool w4_exposes(const PreparedDefinition& d, std::initializer_list<const char*> names) {
+    bool ok = true;
+    for (const char* n : names)
+        if (!has_expose(d, n)) { std::printf("  %s: no expose %s\n", d.model ? d.model : "?", n); ok = false; }
+    return ok;
+}
+bool w4_has(const DispatchResult& r, const char* key) { return r.merged.find(key) != nullptr; }
+
+// EFEKTA iAQ / iAQ3 / iAQ_S_II: z2m deviceEndpoints {1, 2} with temperature / humidity declared per
+// endpoint (temperature_1 / _2) and co2 / illuminance / pressure without endpointNames (bare from any
+// endpoint). The opt-in skip list keeps the bare ones bare; other endpoint_map defs still suffix.
+void w4_skip_list() {
+    std::printf("W4 endpoint-suffix skip list\n");
+    Report co2; co2.raw(0x0000, 0x39, {0x00, 0x00, 0x00, 0x3A});   // 488 ppm
+    Report lux; lux.u16(0x0000, 0x21, 30001);
+    Report t; t.u16(0x0000, 0x29, 2150);
+    Report h; h.u16(0x0000, 0x21, 5550);
+    for (const char* zm : {"EFEKTA_iAQ", "EFEKTA_iAQ3", "EFEKTA_iAQ_S_II"}) {
+        const PreparedDefinition& d = def_for(zm, "EfektaLab");
+        const DispatchResult c2 = dispatch(d, 0x040D, 2, co2.span());
+        const DispatchResult il = dispatch(d, 0x0400, 1, lux.span());
+        if (!(approx(r_float(c2, "co2"), 488.0f) && !w4_has(c2, "co2_2") && w4_has(il, "illuminance") &&
+              !w4_has(il, "illuminance_1"))) {
+            std::printf("  %s\n", zm); check(false, "co2 / illuminance stay bare from either endpoint");
+        }
+        // temperature_N / humidity_N were already published; the exposes now say so.
+        if (!(approx(r_float(dispatch(d, 0x0402, 1, t.span()), "temperature_1"), 21.5f) &&
+              approx(r_float(dispatch(d, 0x0402, 2, t.span()), "temperature_2"), 21.5f) &&
+              approx(r_float(dispatch(d, 0x0405, 2, h.span()), "humidity_2"), 55.5f) &&
+              w4_exposes(d, {"co2", "illuminance", "temperature_1", "temperature_2", "humidity_1", "humidity_2"}) &&
+              !has_expose(d, "temperature") && !has_expose(d, "humidity"))) {
+            std::printf("  %s\n", zm);
+            check(false, "temperature / humidity stay per endpoint (z2m endpointNames) and the exposes match");
+        }
+    }
+    Report p; p.u16(0x0000, 0x29, 1013);
+    const DispatchResult pr = dispatch(def_for("EFEKTA_iAQ_S_II", "EfektaLab"), 0x0403, 1, p.span());
+    // The skip list is opt-in: an endpoint_map def without one still suffixes every non-global key.
+    Report on; on.u8(0x0000, 0x10, 1);
+    const DispatchResult sw = dispatch(def_for("ZB-SW02", "eWeLink"), 0x0006, 2, on.span());
+    check(w4_has(pr, "pressure") && !w4_has(pr, "pressure_1") && w4_has(sw, "state_right") && !w4_has(sw, "state"),
+          "EFEKTA_iAQ_S_II pressure bare while eWeLink ZB-SW02 (no skip list) still publishes state_right");
+}
+
+void w4_detections() {
+    std::printf("W4 detections\n");
+    for (const Want& w : std::initializer_list<Want>{
+             {"ZB-Keyfob-D0000", "ADEO", "ZB-Keyfob-D0000"},
+             {"Sensor Unit T1 Z", "AsteroID", "Sensor Unit T1 Z"},
+             {"Sensor Unit TP1 Z", "AsteroID", "Sensor Unit TP1 Z"},
+             {"100050768800", "Atlantic Group", "100050768800"},
+             {"ZHOT201", "Develco", "ZHOT201"},
+             {"ZHOT101 - ZigBee Occupancy, Temperature & Light Sensor", "Develco", "ZHOT201"},
+             {"ZB-MPL01", "easyiot", "ZB-MPL01"},
+             {"ZB-WC02", "easyiot", "ZB-WC02"},
+             {"EFEKTA_MS_V1_A", "EfektaLab", "EFEKTA_MS_V1_A"},
+             {"EFEKTA_T2_v3", "EfektaLab", "EFEKTA_T2_v3"},
+             {"EFEKTA_T2_v3_LR", "EfektaLab", "EFEKTA_T2_v3_LR"},
+             {"EFEKTA_TH_Combo", "EfektaLab", "EFEKTA_TH_Combo"},
+             {"EFEKTA_TH_Combo_lr", "EfektaLab", "EFEKTA_TH_Combo_lr"},
+             {"EFEKTA_TH_Max", "EfektaLab", "EFEKTA_TH_Max"},
+             {"EFEKTA_TH_Max_LR", "EfektaLab", "EFEKTA_TH_Max_LR"},
+             {"H1-E", "HEIMAN", "H1-E"},
+             {"L1-E", "HEIMAN", "L1-E"},
+             {" MGSC - Contact Sensor", "Legrand", "069062"},
+             {" MGSI - Indoor Sensor", "Legrand", "CB0450"},
+             {"RST-2GCCZG", "Repenic", "RST-2GCCZG"},
+             {"CCM-300-WZ", "ShinaSystem", "CCM-300-WZ"},
+             {"CAM-Router", "SONOFF", "CAM-Router"},
+         })
+        resolves(w);
+    // Wrong definition before wave 4 (Pass 2 model-only / Pass 3 substring): each now resolves to its
+    // own def, and the def it used to hit still owns its own fingerprint.
+    auto to = [](const Want& w) {
+        const PreparedDefinition* d = find_definition(w.zm, w.manu, all());
+        if (d && std::strcmp(d->model, w.model) == 0) return true;
+        std::printf("  %s/%s -> %s (want %s)\n", w.zm, w.manu, d ? d->model : "none", w.model);
+        return false;
+    };
+    struct Pair { Want now; Want before; };
+    for (const Pair& p : std::initializer_list<Pair>{
+             {{"DS01", "easyiot", "ZB-DS01"}, {"DS01", "eWeLink", "SNZB-04"}},
+             {{"ZB-DS01", "easyiot", "ZB-DS01"}, {"DS01", "eWeLink", "SNZB-04"}},
+             {{"MS01", "easyiot", "ZB-MS01"}, {"MS01", "eWeLink", "SNZB-03"}},
+             {{"ZB-MS01", "easyiot", "ZB-MS01"}, {"MS01", "eWeLink", "SNZB-03"}},
+             {{"WS01", "easyiot", "ZB-WS01"}, {"WS01", "eWeLink", "WS01"}},
+             {{"ZB-WS01", "easyiot", "ZB-WS01"}, {"WS01", "eWeLink", "WS01"}},
+             {{"ZB-SW01", "easyiot", "ZB-SW01_easyiot"}, {"ZB-SW01", "eWeLink", "ZB-SW01"}},
+             {{"ZB-SW02", "easyiot", "ZB-SW02_easyiot"}, {"ZB-SW02", "eWeLink", "ZB-SW02"}},
+             {{"ZB-SW03", "easyiot", "ZB-SW03_easyiot"}, {"ZB-SW03", "eWeLink", "ZB-SW03"}},
+             {{"ZB-SW04", "easyiot", "ZB-SW04_easyiot"}, {"ZB-SW04", "eWeLink", "ZB-SW04"}},
+             {{"ZB-SW01", "Lerlink", "ZB-SW01_Lerlink"}, {"ZB-SW01", "eWeLink", "ZB-SW01"}},
+             {{"ZB-SW02", "Lerlink", "ZB-SW02_Lerlink"}, {"ZB-SW02", "eWeLink", "ZB-SW02"}},
+             {{"ZB-SW03", "Lerlink", "ZB-SW03_Lerlink"}, {"ZB-SW03", "eWeLink", "ZB-SW03"}},
+             {{"ZB-SW04", "Lerlink", "ZB-SW04_Lerlink"}, {"ZB-SW04", "eWeLink", "ZB-SW04"}},
+             {{"OS_Thermostat_r01", "Slacky-DIY", "OS_Thermostat_r01"}, {"Thermostat", "Schneider Electric", "CCTFR6400"}},
+             {{"OS_Thermostat_r02", "Slacky-DIY", "OS_Thermostat_r01"}, {"Thermostat", "Schneider Electric", "CCTFR6400"}},
+             {{"OS_Thermostat_r03", "Slacky-DIY", "OS_Thermostat_r01"}, {"Thermostat", "Schneider Electric", "CCTFR6400"}},
+             {{"OS_Thermostat_r05", "Slacky-DIY", "OS_Thermostat_r01"}, {"Thermostat", "Schneider Electric", "CCTFR6400"}},
+             {{"OS_Thermostat_rK1", "Slacky-DIY", "OS_Thermostat_rK1"}, {"Thermostat", "Schneider Electric", "CCTFR6400"}},
+             {{"OS_Thermostat_r0b", "Slacky-DIY", "OS_Thermostat_r0b"}, {"Thermostat", "Schneider Electric", "CCTFR6400"}},
+             {{"HK-LN-SOCKET-A", "Sunricher", "SR-ZG9021A"}, {"HK-LN-SOCKET-A", "LED-Trading", "9134"}},
+             {{"EFEKTA_TH_DUO_Max", "EfektaLab", "EFEKTA_TH_DUO_Max"}, {"EFEKTA_TH_DUO", "EfektaLab", "EFEKTA_TH_DUO"}},
+             {{"EFEKTA_TH_DUO_Max_LR", "EfektaLab", "EFEKTA_TH_DUO_Max_LR"},
+              {"EFEKTA_TH_DUO", "EfektaLab", "EFEKTA_TH_DUO"}},
+         }) {
+        const bool now = to(p.now);
+        const bool before = to(p.before);
+        check(now && before, "wrong-def detection fixed, the old def keeps its own fingerprint");
+    }
+    const PreparedDefinition& r01 = def_for("OS_Thermostat_r01", "Slacky-DIY");
+    check(has_wl(r01, "SlackyDiy", "OS_Thermostat_r02") && has_wl(r01, "SlackyDiy", "OS_Thermostat_r03") &&
+              has_wl(r01, "SlackyDiy", "OS_Thermostat_r05"),
+          "OS_Thermostat_r01 white labels r02 / r03 / r05");
+}
+
+// N01 ADEO key fob: ssIasAce arm / panic commands -> action.
+void w4_adeo_keyfob() {
+    std::printf("W4 ADEO ZB-Keyfob-D0000\n");
+    const PreparedDefinition& d = def_for("ZB-Keyfob-D0000", "ADEO");
+    check(r_str(w4_frame(d, 0x0501, 1, {0x01, 0x01, 0x00, 0x01, 0x00, 0x00}), "action", "arm_day_zones") &&
+              r_str(w4_frame(d, 0x0501, 1, {0x01, 0x02, 0x04}), "action", "panic"),
+          "keyfob arm mode 1 -> arm_day_zones, panic -> panic");
+    const Expose* a = find_expose(d, "action");
+    check(is_enum(d, "action", 4) && has_option(a, "arm_day_zones") && has_option(a, "arm_all_zones") &&
+              has_option(a, "disarm") && has_option(a, "panic") && has_bind(d, 1, 0x0501),
+          "keyfob action enum [panic, disarm, arm_day_zones, arm_all_zones], ssIasAce bound");
+}
+
+// N02 / N03 asteroid sensor units.
+void w4_asteroid() {
+    std::printf("W4 asteroid Sensor Unit T1 Z / TP1 Z\n");
+    Report t; t.u16(0x0000, 0x29, 2150);
+    Report ok; ok.u8(0x0055, 0x10, 1);
+    Report err; err.u8(0x0055, 0x10, 0);
+    Report off; off.raw(0x0055, 0x39, {0x00, 0x00, 0xC0, 0x3F});    // 1.5
+    Report poff; poff.raw(0x0055, 0x39, {0x00, 0x00, 0x80, 0x3E});  // 0.25
+    const PreparedDefinition& t1 = def_for("Sensor Unit T1 Z", "AsteroID");
+    check(t1.vendor && std::strcmp(t1.vendor, "AsteroID") == 0 &&
+              approx(r_float(dispatch(t1, 0x0402, 1, t.span()), "temperature"), 21.5f) &&
+              r_str(dispatch(t1, 0x000F, 1, ok.span()), "sensor_status", "OK") &&
+              r_str(dispatch(t1, 0x000F, 1, err.span()), "sensor_status", "ERROR") &&
+              approx(r_float(dispatch(t1, 0x000D, 1, off.span()), "temperature_offset"), 1.5f),
+          "T1 Z: temperature, sensor_status OK/ERROR, temperature_offset read");
+    check(is_write(encode(t1, "reset_pairing", str("RESET")), 0x0010, 0x0055, 0x10, 1) &&
+              !encode(t1, "temperature_offset", num(1.5)).ok,
+          "T1 Z: reset_pairing RESET -> genBinaryOutput presentValue 1; temperature_offset write deferred (float32)");
+    check(w4_exposes(t1, {"temperature", "sensor_status", "temperature_offset", "reset_pairing"}) &&
+              find_expose(t1, "temperature_offset")->access == Access::State &&
+              find_expose(t1, "reset_pairing")->access == Access::Set &&
+              has_report(t1, 1, 0x0402, 0x0000) && has_report(t1, 1, 0x000F, 0x0055),
+          "T1 Z: exposes, temperature + sensor_status reporting");
+    const PreparedDefinition& tp = def_for("Sensor Unit TP1 Z", "AsteroID");
+    Report pr; pr.u16(0x0000, 0x29, 1500);
+    const DispatchResult t_1 = dispatch(tp, 0x0402, 1, t.span());
+    const DispatchResult p_2 = dispatch(tp, 0x0403, 2, pr.span());
+    const DispatchResult s_2 = dispatch(tp, 0x000F, 2, ok.span());
+    check(approx(r_float(t_1, "temperature"), 21.5f) && w4_has(p_2, "pressure") && !w4_has(p_2, "pressure_2") &&
+              r_str(s_2, "sensor_status", "OK"),
+          "TP1 Z: temperature, pressure, sensor_status bare (no endpointNames upstream)");
+    const DispatchResult o1 = dispatch(tp, 0x000D, 1, off.span());
+    const DispatchResult o2 = dispatch(tp, 0x000D, 2, poff.span());
+    check(approx(r_float(o1, "temperature_offset_1"), 1.5f) && approx(r_float(o2, "pressure_offset_2"), 0.25f) &&
+              !w4_has(o1, "pressure_offset_1") && !w4_has(o2, "temperature_offset_2"),
+          "TP1 Z: genAnalogOutput EP1 -> temperature_offset_1, EP2 -> pressure_offset_2");
+    check(r_bool(dispatch(tp, 0x0010, 1, ok.span()), "display_1", true) &&
+              !w4_has(dispatch(tp, 0x0010, 2, ok.span()), "display_2") &&
+              is_write(encode(tp, "display", str("OFF")), 0x0010, 0x0055, 0x10, 0) &&
+              is_write(encode(tp, "reset_pairing", str("RESET")), 0x0010, 0x0055, 0x10, 1),
+          "TP1 Z: display_1 (EP1 genBinaryOutput) read/write, reset_pairing write");
+    check(w4_exposes(tp, {"temperature", "pressure", "sensor_status", "temperature_offset_1", "pressure_offset_2",
+                          "display_1", "reset_pairing_2"}),
+          "TP1 Z: exposes");
+}
+
+// N04 Atlantic Divali Neo: Atlantic Plus radiator (vertical) plus a light on EP 233.
+void w4_atlantic() {
+    std::printf("W4 Atlantic 100050768800\n");
+    const PreparedDefinition& d = def_for("100050768800", "Atlantic Group");
+    Report t; t.u16(0x0000, 0x29, 2150);
+    Report on; on.u8(0x0000, 0x10, 1);
+    Report lvl; lvl.u8(0x0000, 0x20, 128);
+    check(approx(r_float(dispatch(d, 0x0201, 1, t.span()), "local_temperature"), 21.5f) &&
+              w4_has(dispatch(d, 0x0006, 233, on.span()), "state_233") &&
+              approx(r_float(dispatch(d, 0x0008, 233, lvl.span()), "brightness_233"), 128.0f),
+          "100050768800: thermostat bare, light state_233 / brightness_233");
+    check(w4_exposes(d, {"local_temperature", "current_heating_setpoint", "system_mode", "occupancy", "energy",
+                         "state_233", "brightness_233", "power_on_behavior_233"}) &&
+              encode(d, "brightness", num(100)).cluster == 0x0008 && encode(d, "state", str("ON")).ok,
+          "100050768800: exposes, light writes");
+}
+
+// N06 Develco ZHOT201.
+void w4_develco_zhot201() {
+    std::printf("W4 Develco ZHOT201\n");
+    const PreparedDefinition& d = def_for("ZHOT201", "Develco");
+    Report occ; occ.u8(0x0000, 0x18, 1);
+    Report t; t.u16(0x0000, 0x29, 2150);
+    check(r_bool(dispatch(d, 0x0406, 1, occ.span()), "occupancy", true) &&
+              approx(r_float(dispatch(d, 0x0402, 1, t.span()), "temperature"), 21.5f) &&
+              r_bool(w4_zone(d, 0x0004), "tamper", true),
+          "ZHOT201: occupancy, temperature, tamper from the zone status");
+    check(is_write(encode(d, "occupancy_timeout", num(30)), 0x0406, 0x0010, 0x21, 30) &&
+              is_write(encode(d, "pir_uto_threshold", num(2)), 0x0406, 0x0012, 0x20, 2) &&
+              w4_exposes(d, {"occupancy", "occupancy_timeout", "pir_uto_delay", "pir_uto_threshold", "temperature",
+                             "illuminance", "tamper", "battery_low"}),
+          "ZHOT201: pirConfig writes, exposes");
+}
+
+// N07 / N08 / X01-X11 easyiot.
+void w4_easyiot() {
+    std::printf("W4 easyiot\n");
+    Report on; on.u8(0x0000, 0x10, 1);
+    Report lock; lock.u8(0x8010, 0x10, 1);
+    Report mode; mode.u8(0x8011, 0x10, 0);
+    const PreparedDefinition& mpl = def_for("ZB-MPL01", "easyiot");
+    check(r_bool(dispatch(mpl, 0x0006, 1, lock.span()), "child_safety_lock", true) &&
+              is_write(encode(mpl, "child_safety_lock", str("ON")), 0x0006, 0x8010, 0x10, 1) &&
+              is_write(encode(mpl, "power_on_behavior", str("previous")), 0x0006, 0x4003, 0x30, 0xFF) &&
+              w4_exposes(mpl, {"state", "power_on_behavior", "child_safety_lock", "power", "energy", "voltage",
+                               "current"}),
+          "ZB-MPL01: child_safety_lock 0x8010, power_on_behavior, metering");
+    const PreparedDefinition& wc = def_for("ZB-WC02", "easyiot");
+    check(w4_has(dispatch(wc, 0x0102, 1, Report().u8(0x0008, 0x20, 30).span()), "position") &&
+              has_bind(wc, 1, 0x0102) && has_report(wc, 1, 0x0102, 0x0008),
+          "ZB-WC02: lift position, closuresWindowCovering bound and reported");
+    for (const char* zm : {"ZB-DS01", "ZB-MS01", "ZB-WS01"}) {
+        const PreparedDefinition& d = def_for(zm, "easyiot");
+        if (!(r_bool(w4_zone(d, 0x0001), "alarm_1", true) && w4_exposes(d, {"alarm_1", "battery_low", "battery"}))) {
+            std::printf("  %s\n", zm); check(false, "easyiot IAS sensor: alarm_1, battery_low, battery");
+        }
+    }
+    struct Sw { const char* manu; const char* zm; std::uint8_t gangs; const char* vendor; };
+    for (const Sw& s : {Sw{"easyiot", "ZB-SW01", 1, "Easyiot"}, Sw{"easyiot", "ZB-SW02", 2, "Easyiot"},
+                        Sw{"easyiot", "ZB-SW03", 3, "Easyiot"}, Sw{"easyiot", "ZB-SW04", 4, "Easyiot"},
+                        Sw{"Lerlink", "ZB-SW01", 1, "Lerlink"}, Sw{"Lerlink", "ZB-SW02", 2, "Lerlink"},
+                        Sw{"Lerlink", "ZB-SW03", 3, "Lerlink"}, Sw{"Lerlink", "ZB-SW04", 4, "Lerlink"}}) {
+        const PreparedDefinition& d = def_for(s.zm, s.manu);
+        char st[16], cl[32], sm[32];
+        std::snprintf(st, sizeof(st), "state_l%u", unsigned(s.gangs));
+        std::snprintf(cl, sizeof(cl), "child_safety_lock_l%u", unsigned(s.gangs));
+        std::snprintf(sm, sizeof(sm), "switch_mode_l%u", unsigned(s.gangs));
+        if (!(d.endpoint_map_count == s.gangs && w4_has(dispatch(d, 0x0006, s.gangs, on.span()), st) &&
+              r_bool(dispatch(d, 0x0006, s.gangs, lock.span()), cl, true) &&
+              r_bool(dispatch(d, 0x0006, s.gangs, mode.span()), sm, false) &&
+              is_write(encode(d, "switch_mode", str("ON")), 0x0006, 0x8011, 0x10, 1) &&
+              is_write(encode(d, "child_safety_lock", flag(false)), 0x0006, 0x8010, 0x10, 0) &&
+              w4_exposes(d, {st, cl, sm}) && d.bindings_count == 0 && d.vendor &&
+              std::strcmp(d.vendor, s.vendor) == 0)) {
+            std::printf("  %s/%s\n", s.zm, s.manu);
+            check(false, "ZB-SW0n: l1..ln state / child_safety_lock / switch_mode, no binds, vendor");
+        }
+    }
+}
+
+// N09-N17 EFEKTA.
+void w4_efekta() {
+    std::printf("W4 EFEKTA\n");
+    Report t; t.u16(0x0000, 0x29, 2150);
+    Report h; h.u16(0x0000, 0x21, 5550);
+    Report bat; bat.u8(0x0021, 0x20, 200);
+    Report life; life.raw(0x0007, 0x23, {0x20, 0x1C, 0x00, 0x00});   // 7200 s
+    Report tx4; tx4.u8(0x0236, 0x28, 4);
+    Report tx19; tx19.u8(0x0236, 0x28, 19);
+    Report on; on.u8(0x0220, 0x10, 1);
+    // TH_Max (single endpoint).
+    for (const char* zm : {"EFEKTA_TH_Max", "EFEKTA_TH_Max_LR"}) {
+        const PreparedDefinition& d = def_for(zm, "EfektaLab");
+        const bool lr = std::strstr(zm, "_LR") != nullptr;
+        Report ah; ah.u16(0x0342, 0x29, 1234);
+        Report ss; ss.u8(0x0216, 0x10, 1);
+        if (!(approx(r_float(dispatch(d, 0x0402, 1, t.span()), "temperature"), 21.5f) &&
+              approx(r_float(dispatch(d, 0x0402, 1, ah.span()), "absolute_humidity"), 12.34f) &&
+              approx(r_float(dispatch(d, 0x000A, 1, life.span()), "uptime"), 2.0f) &&
+              r_bool(dispatch(d, 0x0001, 1, ss.span()), "smart_sleep", true) &&
+              r_str(dispatch(d, 0x0001, 1, (lr ? tx19 : tx4).span()), "tx_radio_power", lr ? "19dbm" : "4dbm") &&
+              is_write(encode(d, "high_humidity", num(60)), 0x0405, 0x0221, 0x29, 60) &&
+              is_write(encode(d, "reading_interval", num(30)), 0x0001, 0x0201, 0x21, 30) &&
+              is_write(encode(d, "invert_logic_temperature", str("ON")), 0x0402, 0x0225, 0x10, 1) &&
+              d.endpoint_map_count == 0 && has_report(d, 1, 0x0402, 0x0000) && has_report(d, 1, 0x0001, 0x0021) &&
+              w4_exposes(d, {"temperature", "humidity", "absolute_humidity", "dew_point", "air_enthalpy", "vpd",
+                             "battery", "voltage", "battery_low", "reading_interval", "smart_sleep",
+                             "tx_radio_power", "uptime", "config_report_enable", "comparison_previous_data",
+                             "enable_temperature", "invert_logic_temperature", "high_temperature",
+                             "low_temperature", "enable_humidity", "invert_logic_humidity", "high_humidity",
+                             "low_humidity"}))) {
+            std::printf("  %s\n", zm); check(false, "EFEKTA_TH_Max: readings, settings, writes, exposes");
+        }
+    }
+    // T2_v3: two probes, per-endpoint thresholds, device-level settings bare.
+    for (const char* zm : {"EFEKTA_T2_v3", "EFEKTA_T2_v3_LR"}) {
+        const PreparedDefinition& d = def_for(zm, "EfektaLab");
+        const bool lr = std::strstr(zm, "_LR") != nullptr;
+        Report res; res.u8(0x0520, 0x20, 12);
+        Report ri; ri.u16(0x0201, 0x21, 30);
+        const DispatchResult rb = dispatch(d, 0x0001, 1, bat.span());
+        if (!(approx(r_float(dispatch(d, 0x0402, 2, t.span()), "temperature_2"), 21.5f) &&
+              r_str(dispatch(d, 0x0402, 1, res.span()), "resolution_1", "12 bit") &&
+              r_bool(dispatch(d, 0x0402, 2, on.span()), "enable_temperature_2", true) &&
+              approx(r_float(dispatch(d, 0x0001, 1, ri.span()), "reading_interval"), 30.0f) &&
+              approx(r_float(rb, "battery"), 100.0f) && !w4_has(rb, "battery_1") &&
+              approx(r_float(dispatch(d, 0x000A, 1, life.span()), "lifetime"), 2.0f) &&
+              r_str(dispatch(d, 0x0001, 1, (lr ? tx19 : tx4).span()), "tx_radio_power", lr ? "19dbm" : "4dbm") &&
+              is_write(encode(d, "high_temperature", num(30)), 0x0402, 0x0221, 0x29, 30) &&
+              is_write(encode(d, "resolution", str("11 bit")), 0x0402, 0x0520, 0x20, 11) &&
+              is_write(encode(d, "smart_sleep", flag(true)), 0x0001, 0x0216, 0x10, 1) &&
+              w4_exposes(d, {"temperature_1", "temperature_2", "resolution_1", "resolution_2", "enable_temperature_1",
+                             "enable_temperature_2", "invert_logic_temperature_1", "invert_logic_temperature_2",
+                             "high_temperature_1", "high_temperature_2", "low_temperature_1", "low_temperature_2",
+                             "battery", "battery_low", "lifetime", "reading_interval", "smart_sleep",
+                             "tx_radio_power", "config_report_enable", "comparison_previous_data"}) &&
+              !has_expose(d, "voltage"))) {
+            std::printf("  %s\n", zm); check(false, "EFEKTA_T2_v3: per-probe keys, bare device settings, writes");
+        }
+    }
+    // TH_Combo: EP1 temperature + humidity, EP2 temperature; dew point etc. and humidity settings bare.
+    for (const char* zm : {"EFEKTA_TH_Combo", "EFEKTA_TH_Combo_lr"}) {
+        const PreparedDefinition& d = def_for(zm, "EfektaLab");
+        const bool lr = std::strstr(zm, "_lr") != nullptr;
+        Report dp; dp.u16(0x0341, 0x29, 1250);
+        Report res; res.u8(0x0520, 0x20, 9);
+        const DispatchResult d1 = dispatch(d, 0x0402, 1, dp.span());
+        if (!(approx(r_float(dispatch(d, 0x0405, 1, h.span()), "humidity_1"), 55.5f) &&
+              approx(r_float(dispatch(d, 0x0402, 2, t.span()), "temperature_2"), 21.5f) &&
+              approx(r_float(d1, "dew_point"), 12.5f) && !w4_has(d1, "dew_point_1") &&
+              r_str(dispatch(d, 0x0402, 2, res.span()), "resolution_2", "9 bit") &&
+              !w4_has(dispatch(d, 0x0402, 1, res.span()), "resolution_1") &&
+              r_bool(dispatch(d, 0x0405, 1, on.span()), "enable_humidity", true) &&
+              approx(r_float(dispatch(d, 0x000A, 1, life.span()), "uptime"), 7200.0f) &&
+              w4_exposes(d, {"temperature_1", "humidity_1", "temperature_2", "dew_point", "air_enthalpy", "vpd",
+                             "resolution_2", "enable_temperature_1", "enable_temperature_2", "high_temperature_1",
+                             "low_temperature_2", "enable_humidity", "invert_logic_humidity", "high_humidity",
+                             "low_humidity", "battery", "voltage", "uptime", "reading_interval"}) &&
+              has_expose(d, "tx_radio_power") == lr)) {
+            std::printf("  %s\n", zm); check(false, "EFEKTA_TH_Combo: EP1/EP2 keys, bare derived values");
+        }
+    }
+    // TH_DUO_Max: everything measured per endpoint, every setting device-level.
+    for (const char* zm : {"EFEKTA_TH_DUO_Max", "EFEKTA_TH_DUO_Max_LR"}) {
+        const PreparedDefinition& d = def_for(zm, "EfektaLab");
+        const bool lr = std::strstr(zm, "_LR") != nullptr;
+        Report dp; dp.u16(0x0341, 0x29, 1250);
+        Report to; to.u16(0x0210, 0x29, 15);
+        Report sw; sw.u8(0x0229, 0x10, 1);
+        Report ht; ht.u16(0x0221, 0x29, 30);
+        if (!(approx(r_float(dispatch(d, 0x0402, 2, dp.span()), "dew_point_2"), 12.5f) &&
+              approx(r_float(dispatch(d, 0x0402, 2, to.span()), "temperature_offset_2"), 1.5f) &&
+              r_bool(dispatch(d, 0x0402, 1, sw.span()), "switching_temperature_sensor", true) &&
+              approx(r_float(dispatch(d, 0x0402, 1, ht.span()), "high_temperature"), 30.0f) &&
+              approx(r_float(dispatch(d, 0x000A, 1, life.span()), "uptime"), 2.0f) &&
+              is_write(encode(d, "temperature_offset", num(1.5)), 0x0402, 0x0210, 0x29, 15) &&
+              is_write(encode(d, "humidity_offset", num(-5)), 0x0405, 0x0210, 0x29, 0xFFFB) &&
+              w4_exposes(d, {"temperature_1", "temperature_2", "humidity_1", "humidity_2", "dew_point_1",
+                             "dew_point_2", "air_enthalpy_1", "vpd_2", "temperature_offset_1",
+                             "humidity_offset_2", "switching_temperature_sensor", "switching_humidity_sensor",
+                             "high_temperature", "low_humidity", "enable_temperature", "uptime"}) &&
+              has_expose(d, "tx_radio_power") == lr)) {
+            std::printf("  %s\n", zm); check(false, "EFEKTA_TH_DUO_Max: per-probe readings/offsets, bare settings");
+        }
+    }
+    // MS_V1_A: float32 derived values, kPa pressure, CO2 / light / climate controls.
+    const PreparedDefinition& ms = def_for("EFEKTA_MS_V1_A", "EfektaLab");
+    Report dew; dew.raw(0x0450, 0x39, {0x00, 0x00, 0x48, 0x41});    // 12.5
+    Report vpd; vpd.raw(0x0461, 0x39, {0x00, 0x00, 0xA0, 0x3F});    // 1.25
+    Report pr; pr.u16(0x0000, 0x29, 1013);
+    Report lf; lf.raw(0x0310, 0x39, {0x00, 0x00, 0x20, 0x40});      // 2.5
+    const DispatchResult rp = dispatch(ms, 0x0403, 1, pr.span());
+    check(approx(r_float(dispatch(ms, 0x0402, 1, dew.span()), "dew_point"), 12.5f) &&
+              approx(r_float(dispatch(ms, 0x0403, 1, vpd.span()), "vpd"), 1.25f) &&
+              approx(r_float(rp, "pressure"), 101.3f) &&
+              approx(r_float(dispatch(ms, 0x0400, 1, lf.span()), "lux_factor"), 2.5f) &&
+              approx(r_float(dispatch(ms, 0x000A, 1, life.span()), "lifetime"), 7200.0f),
+          "EFEKTA_MS_V1_A: dew_point / vpd float32, pressure kPa, lux_factor read, lifetime");
+    check(is_write(encode(ms, "reporting_interval", num(60)), 0x0000, 0x0201, 0x21, 60) &&
+              is_write(encode(ms, "temperature_offset", num(1.5)), 0x0402, 0x0210, 0x29, 15) &&
+              is_write(encode(ms, "high_temperature", num(25.5)), 0x0402, 0x0221, 0x29, 255) &&
+              is_write(encode(ms, "high_humidity", num(80)), 0x0405, 0x0221, 0x21, 80) &&
+              is_write(encode(ms, "forced_recalibration", flag(true)), 0x040D, 0x0202, 0x10, 1) &&
+              is_write(encode(ms, "high_illuminance", num(500)), 0x0400, 0x0221, 0x21, 500) &&
+              !encode(ms, "lux_factor", num(2)).ok && find_expose(ms, "lux_factor") &&
+              find_expose(ms, "lux_factor")->access == Access::State,
+          "EFEKTA_MS_V1_A: writes; lux_factor read-only (float32 write deferred)");
+    check(w4_exposes(ms, {"co2", "temperature", "humidity", "illuminance", "pressure", "dew_point", "air_enthalpy",
+                          "absolute_humidity", "vpd", "lifetime", "reporting_interval", "comparison_previous_data",
+                          "temperature_offset", "humidity_offset", "forced_recalibration",
+                          "manual_forced_recalibration", "automatic_self_calibration", "factory_reset_co2",
+                          "invert_gas", "enable_co2_gas", "high_co2_gas", "low_co2_gas",
+                          "invert_illuminance_control", "enable_illuminance_control", "high_illuminance",
+                          "low_illuminance", "invert_temperature_control", "enable_temperature_control",
+                          "high_temperature", "low_temperature", "invert_humidity_control",
+                          "enable_humidity_control", "high_humidity", "low_humidity"}),
+          "EFEKTA_MS_V1_A: exposes");
+}
+
+// N19 / N20 HEIMAN H1-E, L1-E.
+void w4_heiman() {
+    std::printf("W4 HEIMAN H1-E / L1-E\n");
+    constexpr std::uint16_t kHeiman = 0x120B;
+    const PreparedDefinition& h1 = def_for("H1-E", "HEIMAN");
+    Report cmin(kHeiman); cmin.u16(0xF000, 0x29, 2150);
+    Report disp(kHeiman); disp.u8(0xF002, 0x20, 1);
+    Report hmax(kHeiman); hmax.u16(0xF001, 0x29, 6000);
+    Report toff(kHeiman); toff.u16(0x100D, 0x29, 150);
+    Report t; t.u16(0x0000, 0x29, 2150);
+    check(approx(r_float(dispatch(h1, 0x0402, 1, cmin.span()), "comfort_temperature_min"), 21.5f) &&
+              r_str(dispatch(h1, 0x0402, 1, disp.span()), "temperature_display_mode", "fahrenheit") &&
+              approx(r_float(dispatch(h1, 0x0405, 2, hmax.span()), "comfort_humidity_max"), 60.0f) &&
+              approx(r_float(dispatch(h1, 0xFC90, 1, toff.span()), "temperature_offset"), 1.5f) &&
+              approx(r_float(dispatch(h1, 0x0402, 1, t.span()), "temperature"), 21.5f),
+          "H1-E: comfort zone (mfg 0x120B), display mode, offsets, temperature");
+    check(is_write(encode(h1, "temperature_offset", num(1.5)), 0xFC90, 0x100D, 0x29, 150, kHeiman) &&
+              is_write(encode(h1, "comfort_temperature_min", num(18)), 0x0402, 0xF000, 0x29, 1800, kHeiman) &&
+              is_write(encode(h1, "comfort_humidity_max", num(70)), 0x0405, 0xF001, 0x29, 7000, kHeiman) &&
+              is_write(encode(h1, "temperature_display_mode", str("fahrenheit")), 0x0402, 0xF002, 0x20, 1, kHeiman),
+          "H1-E: writes carry the Heiman manufacturer code");
+    check(has_bind(h1, 1, 0x0001) && has_bind(h1, 1, 0x0402) && has_bind(h1, 1, 0xFC90) && has_bind(h1, 2, 0x0405) &&
+              has_report(h1, 1, 0x0001, 0x0021) &&
+              w4_exposes(h1, {"battery", "temperature", "humidity", "comfort_temperature_min",
+                              "comfort_temperature_max", "comfort_humidity_min", "comfort_humidity_max",
+                              "temperature_display_mode", "temperature_offset", "humidity_offset",
+                              "reported_packages", "rejoin_count", "reboot_count"}),
+          "H1-E: binds, battery reporting, exposes");
+    const PreparedDefinition& l1 = def_for("L1-E", "HEIMAN");
+    Report rb(kHeiman); rb.u16(0x0019, 0x21, 3);
+    check(r_bool(w4_zone(l1, 0x0001), "water_leak", true) &&
+              approx(r_float(dispatch(l1, 0xFC90, 1, rb.span()), "reboot_count"), 3.0f) &&
+              is_write(encode(l1, "alarm_indicator", flag(true)), 0xFC90, 0x1004, 0x20, 1, kHeiman) &&
+              has_bind(l1, 1, 0xFC90) &&
+              w4_exposes(l1, {"battery", "water_leak", "battery_low", "alarm_indicator", "reported_packages",
+                              "rejoin_count", "reboot_count"}),
+          "L1-E: water_leak, alarm_indicator, counters");
+}
+
+// N26 / N27 Legrand (Netatmo) sensors: battery % from voltage on z2m's 3V_2100 curve.
+void w4_legrand() {
+    std::printf("W4 Legrand 069062 / CB0450\n");
+    const PreparedDefinition& c = def_for(" MGSC - Contact Sensor", "Legrand");
+    Report one; one.u8(0x0055, 0x10, 1);
+    Report zero; zero.u8(0x0055, 0x10, 0);
+    Report v29; v29.u8(0x0020, 0x20, 29);
+    const DispatchResult b = dispatch(c, 0x0001, 1, v29.span());
+    check(r_bool(dispatch(c, 0x000F, 1, one.span()), "contact", false) &&
+              r_bool(dispatch(c, 0x000F, 1, zero.span()), "contact", true) &&
+              approx(r_float(b, "voltage"), 2900.0f) && approx(r_float(b, "battery"), 42.0f) &&
+              has_report(c, 1, 0x000F, 0x0055) && w4_exposes(c, {"contact", "battery", "voltage"}),
+          "069062: contact inverted, 2.9 V -> 42 % (3V_2100)");
+    const PreparedDefinition& s = def_for(" MGSI - Indoor Sensor", "Legrand");
+    Report v27; v27.u8(0x0020, 0x20, 27);
+    Report v21; v21.u8(0x0020, 0x20, 20);
+    Report v31; v31.u8(0x0020, 0x20, 31);
+    Report t; t.u16(0x0000, 0x29, 2150);
+    check(approx(r_float(dispatch(s, 0x0001, 1, v27.span()), "battery"), 16.0f) &&
+              approx(r_float(dispatch(s, 0x0001, 1, v21.span()), "battery"), 0.0f) &&
+              approx(r_float(dispatch(s, 0x0001, 1, v31.span()), "battery"), 100.0f) &&
+              approx(r_float(dispatch(s, 0x0402, 1, t.span()), "temperature"), 21.5f) &&
+              has_report(s, 1, 0x0402, 0x0000) && has_report(s, 1, 0x0405, 0x0000) &&
+              w4_exposes(s, {"temperature", "humidity", "battery", "voltage"}),
+          "CB0450: temperature / humidity, battery 2.7 V -> 16 %, 2.0 V -> 0 %, 3.1 V -> 100 %");
+}
+
+// N37 / N38 / X13 plugs.
+void w4_plugs() {
+    std::printf("W4 plugs (RST-2GCCZG, CCM-300-WZ, SR-ZG9021A)\n");
+    Report on; on.u8(0x0000, 0x10, 1);
+    Report ap; ap.u16(0x050B, 0x29, 100);
+    Report rv; rv.u16(0x0505, 0x21, 230);
+    const PreparedDefinition& r = def_for("RST-2GCCZG", "Repenic");
+    check(w4_has(dispatch(r, 0x0006, 2, on.span()), "state_l2") &&
+              w4_has(dispatch(r, 0x0B04, 1, ap.span()), "power_l1") &&
+              w4_has(dispatch(r, 0x0B04, 2, rv.span()), "voltage") &&
+              w4_exposes(r, {"state_l1", "state_l2", "power_on_behavior_l1", "power_on_behavior_l2", "power_l1",
+                             "power_l2", "current_l1", "current_l2", "energy_l1", "energy_l2", "voltage"}) &&
+              is_write(encode(r, "power_on_behavior", str("on")), 0x0006, 0x4003, 0x30, 1),
+          "RST-2GCCZG: l1/l2 state, metering per endpoint, voltage global");
+    const PreparedDefinition& c = def_for("CCM-300-WZ", "ShinaSystem");
+    Report dem; dem.raw(0x0400, 0x2A, {0x64, 0x00, 0x00});
+    check(w4_has(dispatch(c, 0x0702, 1, dem.span()), "power") && encode(c, "state", str("ON")).ok &&
+              w4_exposes(c, {"state", "power", "energy"}) && !has_expose(c, "power_on_behavior") &&
+              !has_expose(c, "voltage"),
+          "CCM-300-WZ: on/off + seMetering only (no power_on_behavior)");
+    const PreparedDefinition& s = def_for("HK-LN-SOCKET-A", "Sunricher");
+    Report t; t.u16(0x0000, 0x29, 2150);
+    check(approx(r_float(dispatch(s, 0x0402, 1, t.span()), "temperature"), 21.5f) &&
+              w4_has(dispatch(s, 0x0B04, 1, ap.span()), "power") &&
+              w4_exposes(s, {"state", "power_on_behavior", "power", "energy", "voltage", "current", "temperature"}) &&
+              s.endpoint_map_count == 0,
+          "SR-ZG9021A: plug + metering + temperature, single endpoint");
+}
+
+// N39-N41 Slacky-DIY open-source thermostats; genAlarms gets a cluster label.
+void w4_os_thermostat() {
+    std::printf("W4 Slacky-DIY OS_Thermostat\n");
+    const PreparedDefinition& r01 = def_for("OS_Thermostat_r01", "Slacky-DIY");
+    const PreparedDefinition& rk1 = def_for("OS_Thermostat_rK1", "Slacky-DIY");
+    const PreparedDefinition& r0b = def_for("OS_Thermostat_r0b", "Slacky-DIY");
+    Report t; t.u16(0x0000, 0x29, 2150);
+    Report su; su.u8(0xF000, 0x30, 1);
+    Report pom; pom.u8(0x0025, 0x18, 4);
+    Report lvl; lvl.u8(0x0000, 0x20, 5);
+    Report ac; ac.u16(0x0000, 0x21, 2);
+    Report on; on.u8(0x0000, 0x10, 1);
+    Report rs; rs.u16(0x0029, 0x19, 1);
+    for (const PreparedDefinition* d : {&r01, &rk1, &r0b}) {
+        const DispatchResult lt = dispatch(*d, 0x0201, 1, t.span());
+        if (!(approx(r_float(lt, "local_temperature"), 21.5f) && !w4_has(lt, "local_temperature_1") &&
+              r_str(dispatch(*d, 0x0201, 1, su.span()), "sensor_used", "out") &&
+              r_str(dispatch(*d, 0x0201, 1, rs.span()), "running_state", "heat") &&
+              approx(r_float(dispatch(*d, 0x0008, 2, lvl.span()), "brightness_2"), 5.0f) &&
+              is_write(encode(*d, "occupied_heating_setpoint", num(21.5)), 0x0201, 0x0012, 0x29, 2150) &&
+              is_write(encode(*d, "keypad_lockout", str("lock_full")), 0x0204, 0x0001, 0x30, 2) &&
+              is_write(encode(*d, "dead_band", num(1.5)), 0x0201, 0x0019, 0x28, 15) &&
+              is_write(encode(*d, "external_temperature_calibration", num(-1.5)), 0x0201, 0xF00C, 0x28, 0xF1) &&
+              is_write(encode(*d, "local_temperature_calibration", num(1.5)), 0x0201, 0x0010, 0x28, 15) &&
+              is_write(encode(*d, "min_heat_setpoint_limit", num(10)), 0x0201, 0x0015, 0x29, 1000) &&
+              is_write(encode(*d, "programming_operation_mode", str("schedule")), 0x0201, 0x0025, 0x18, 1) &&
+              encode(*d, "brightness", num(5)).cluster == 0x0008 &&
+              w4_exposes(*d, {"local_temperature", "current_heating_setpoint", "system_mode", "running_state",
+                              "programming_operation_mode", "local_temperature_calibration",
+                              "min_heat_setpoint_limit", "max_heat_setpoint_limit", "outdoor_temperature",
+                              "keypad_lockout", "sensor_used", "dead_band", "external_temperature_calibration",
+                              "brightness_1", "brightness_2"}))) {
+            std::printf("  %s\n", d->model ? d->model : "?");
+            check(false, "OS_Thermostat: thermostat keys bare, brightness per endpoint, writes");
+        }
+    }
+    check(r_str(dispatch(r01, 0x0201, 1, pom.span()), "programming_operation_mode", "eco") &&
+              is_enum(r01, "programming_operation_mode", 4) && is_enum(r0b, "programming_operation_mode", 2) &&
+              !w4_has(dispatch(r0b, 0x0201, 1, pom.span()), "programming_operation_mode"),
+          "OS_Thermostat: r01 modes setpoint/schedule/eco/schedule_with_eco, r0b setpoint/schedule");
+    const DispatchResult a = dispatch(r01, 0x0009, 1, ac.span());
+    const char* alarms = cluster_id_to_name(0x0009);
+    check(alarms && std::strcmp(alarms, "genAlarms") == 0 && approx(r_float(a, "alarm_count"), 2.0f) &&
+              !w4_has(a, "local_temperature") && has_expose(r01, "alarm_count") && has_expose(rk1, "alarm_count") &&
+              !has_expose(r0b, "alarm_count"),
+          "genAlarms 0x0009 labelled: alarm_count only (r01 / rK1), no thermostat fail-open");
+    check(w4_has(dispatch(rk1, 0x0006, 2, on.span()), "state_2") && w4_exposes(rk1, {"state_1", "state_2"}) &&
+              !has_expose(r01, "state_1") && encode(rk1, "state", str("ON")).ok,
+          "OS_Thermostat_rK1: relay state_1 / state_2");
+}
+
+// N42 SONOFF CAM-Router: router only, mains powered.
+void w4_sonoff_cam_router() {
+    std::printf("W4 SONOFF CAM-Router\n");
+    const PreparedDefinition& d = def_for("CAM-Router", "SONOFF");
+    check(d.power_source_override == 0x01 && d.from_zigbee_count == 0 && d.to_zigbee_count == 0,
+          "CAM-Router: forced mains power source, no converters");
+}
+
 }  // namespace
 
 int main() {
@@ -1202,6 +1762,20 @@ int main() {
     w3_innr();
     w3_teelicht();
     w3_lumi_lights();
+    // Wave 4 (new ZCL devices, asteroid, endpoint skip list)
+    w4_skip_list();
+    w4_detections();
+    w4_adeo_keyfob();
+    w4_asteroid();
+    w4_atlantic();
+    w4_develco_zhot201();
+    w4_easyiot();
+    w4_efekta();
+    w4_heiman();
+    w4_legrand();
+    w4_plugs();
+    w4_os_thermostat();
+    w4_sonoff_cam_router();
     if (g_failures) { std::printf("FAILED: %d check(s)\n", g_failures); return 1; }
     std::printf("all parity-26139 checks passed\n");
     return 0;

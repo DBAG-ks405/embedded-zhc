@@ -64,6 +64,7 @@ extern const PreparedDefinition kDef_Dongle_PP10;
 extern const PreparedDefinition kDef_SNZT_03P;
 extern const PreparedDefinition kDef_SNZT_04P;
 extern const PreparedDefinition kDef_SS_Z2N;
+extern const PreparedDefinition kDef_CAM_Router;
 
 const PreparedDefinition* const kSonoffRegistry[] = {
     &kDef_BASICZBR3,
@@ -124,6 +125,7 @@ const PreparedDefinition* const kSonoffRegistry[] = {
     &kDef_SNZT_03P,
     &kDef_SNZT_04P,
     &kDef_SS_Z2N,
+    &kDef_CAM_Router,
 };
 const std::size_t kSonoffRegistryCount = sizeof(kSonoffRegistry) / sizeof(kSonoffRegistry[0]);
 

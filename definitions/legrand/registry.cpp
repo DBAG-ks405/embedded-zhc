@@ -42,6 +42,8 @@ extern const PreparedDefinition kDef_WNRCB46WH;
 extern const PreparedDefinition kDef_WNP10;
 extern const PreparedDefinition kDef_WNRL24;
 extern const PreparedDefinition kDef_WNRL34;
+extern const PreparedDefinition kDef_D069062;
+extern const PreparedDefinition kDef_CB0450;
 
 const PreparedDefinition* const kLegrandRegistry[] = {
     &kDef_D064873,
@@ -80,6 +82,8 @@ const PreparedDefinition* const kLegrandRegistry[] = {
     &kDef_WNP10,
     &kDef_WNRL24,
     &kDef_WNRL34,
+    &kDef_D069062,
+    &kDef_CB0450,
 };
 const std::size_t kLegrandRegistryCount = sizeof(kLegrandRegistry) / sizeof(kLegrandRegistry[0]);
 

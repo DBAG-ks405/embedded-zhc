@@ -79,6 +79,7 @@ extern const PreparedDefinition kDef_SR_ZG9060A_GS;
 extern const PreparedDefinition kDef_SR_ZG9060B_CS;
 extern const PreparedDefinition kDef_SR_ZG9070A_SS;
 extern const PreparedDefinition kDef_SR_ZG9001K8_CCT;
+extern const PreparedDefinition kDef_SR_ZG9021A;
 
 const PreparedDefinition* const kSunricherRegistry[] = {
     &kDef_D50208693,
@@ -154,6 +155,7 @@ const PreparedDefinition* const kSunricherRegistry[] = {
     &kDef_SR_ZG9060B_CS,
     &kDef_SR_ZG9070A_SS,
     &kDef_SR_ZG9001K8_CCT,
+    &kDef_SR_ZG9021A,
 };
 const std::size_t kSunricherRegistryCount = sizeof(kSunricherRegistry) / sizeof(kSunricherRegistry[0]);
 
