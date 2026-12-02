@@ -1041,6 +1041,11 @@ target_link_libraries(zhc_tz_generic_tests PRIVATE zhc_definitions)
 add_executable(zhc_color_tests tests/test_color.cpp)
 target_link_libraries(zhc_color_tests PRIVATE zhc_definitions)
 
+# z2m `transition` in the shared light encoders, the on/off fade through
+# genLevelCtrl and kTzColorEnhancedHue.
+add_executable(zhc_light_transition_tests tests/test_light_transition.cpp)
+target_link_libraries(zhc_light_transition_tests PRIVATE zhc_definitions)
+
 add_executable(zhc_tuya_tz_tests tests/test_tuya_tz.cpp)
 target_link_libraries(zhc_tuya_tz_tests PRIVATE zhc_definitions)
 
@@ -3579,6 +3584,7 @@ add_test(NAME zhc_tuya_factories_tests     COMMAND zhc_tuya_factories_tests)
 add_test(NAME zhc_tuya_devices_tests       COMMAND zhc_tuya_devices_tests)
 add_test(NAME zhc_tz_generic_tests          COMMAND zhc_tz_generic_tests)
 add_test(NAME zhc_color_tests               COMMAND zhc_color_tests)
+add_test(NAME zhc_light_transition_tests     COMMAND zhc_light_transition_tests)
 add_test(NAME zhc_tuya_tz_tests             COMMAND zhc_tuya_tz_tests)
 add_test(NAME zhc_tuya_dp_onoff_words_tests COMMAND zhc_tuya_dp_onoff_words_tests)
 add_test(NAME zhc_tuya_switch_reports_tests COMMAND zhc_tuya_switch_reports_tests)
