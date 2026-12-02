@@ -393,6 +393,189 @@ std::uint8_t time_start(const PreparedDefinition& def,
     return 0;
 }
 
+namespace {
+// Fingerprints of every z2m definition whose tuyaBase({...}) sets
+// `forceTimeUpdates: true`: 65 definitions in 14 files of
+// zigbee-herdsman-converters v26.139.0 src/devices/ (63 with the flag in
+// their own tuyaBase, tuya.ts alone has 32; giex.ts spreads one template
+// carrying it into its two). Hand-maintained like the rest of this file: no
+// generator feeds it.
+// Names are the definition's fingerprint manufacturerNames, zigbeeModels and
+// whiteLabel fingerprints. Re-collect at the next parity round with
+// (from z2m's src/devices; the output has one line per definition):
+//
+//   node -e '
+//   const fs = require("fs");
+//   for (const f of fs.readdirSync(".").filter((f) => f.endsWith(".ts")))
+//     for (const b of fs.readFileSync(f, "utf8").split(/^    \{$/m)) {
+//       // giex.ts keeps the flag in a template its two defs spread
+//       if (!/forceTimeUpdates: true|\.\.\.exportTemplates\.giex/.test(b)) continue;
+//       const re = /tuya\.fingerprint\("[^"]+", \[([^\]]*)\]|zigbeeModel: \[([^\]]*)\]|manufacturerName: ("[^"]+")|tuya\.whitelabel\([^[]*\[([^\]]*)\]/g;
+//       const names = [...b.matchAll(re)].flatMap((m) => m.slice(1).filter(Boolean).join(",").match(/"[^"]+"/g));
+//       if (names.length) console.log(f, /model: "([^"]+)"/.exec(b)[1], [...new Set(names)].sort().join(" "));
+//     }'
+//
+// Cross-check: `grep -c 'forceTimeUpdates: true' *.ts` totals 64 (63
+// definitions + the giex template). 41 of the 65 set a timeStart; the other
+// 24 are listed too, but z2m pushes nothing while timeStart is "off".
+constexpr const char* kForceTimeUpdates[] = {
+    // avatto TRV26
+    "_TZE204_xdtnpp1a", "_TZE284_xdtnpp1a",
+    // avatto 1443ZK
+    "_TZE284_16m4bgsv",
+    // avatto TRV60_thermostat
+    "_TZE284_ty5neqqo",
+    // avatto ZWT100
+    "_TZE204_aaeaifez", "_TZE284_aaeaifez", "_TZE28C1000000_aaeaifez",
+    // avatto ZSD20
+    "_TZE284_uqzwwjas", "_TZE284_zeeqkb0p",
+    // avatto ZOT60
+    "_TZ3218_fv20refe", "_TZ3218_o1slgs0r", "_TZ3218_pfnjjx6a",
+    // engo EONE
+    "_TZE204_djurk6p5",
+    // engo E40
+    "_TZE204_glk6viwg", "_TZE204_lnxdk2ch",
+    // fantem ZB006-X
+    "_TZ3210_ebbfkvoy", "_TZ3210_lfbz816s",
+    // giex QT06_1
+    "_TZE200_sh1btabb",
+    // giex QT06_2
+    "_TZE200_7ytb3h8u", "_TZE200_a7sghmms", "_TZE204_7ytb3h8u", "_TZE204_a7sghmms",
+    "_TZE284_7ytb3h8u",
+    // gluon ST001
+    "_TZE200_d2nady2a", "_TZE204_d2nady2a",
+    // lidl PSBZS
+    "_TZE200_htnnfasr",
+    // lidl 368308_2010
+    "_TZE200_chyvmhay", "_TZE200_uiyqstza",
+    // lincukoo SZT04
+    "_TZE2841000000_4dosadbh", "_TZE2841000000_mpzuabwk", "_TZE2841000000_rs62zxk8",
+    "_TZE284_4dosadbh", "_TZE284_mpzuabwk", "_TZE284_rs62zxk8",
+    // lincukoo E02C-Z10T
+    "_TZE204_hyt4iucb", "_TZE28C1000000_hyt4iucb",
+    // moes BHT-002
+    "_TZE200_5toc8efa", "_TZE200_aoclfnxz", "_TZE200_u9bfwha0", "_TZE200_ye5jkfsb",
+    "_TZE200_ztvwu4nk", "_TZE204_5toc8efa", "_TZE204_aoclfnxz", "_TZE204_u9bfwha0",
+    "_TZE284_ye5jkfsb",
+    // moes ZTS-EU_1gang
+    "_TZE200_amp6tsvy", "_TZE200_tviaymwx",
+    // moes ZTS-EU_2gang
+    "_TZE200_g1ib5ldv",
+    // moes ZTS-EU_3gang
+    "_TZE200_tz32mtza",
+    // moes ZTS-EU_4gang
+    "_TZE200_1ozguk6x",
+    // moes SH4-ZB
+    "_TZE200_fhn3negr",
+    // moes BRT-100-TRV
+    "_TZE200_6y7kyjga", "_TZE200_b6wax7g0", "_TZE200_qsoecqlk",
+    // moes ZTS-EUR-C
+    "_TZE200_127x7wnl", "_TZE200_nhyj64w2", "_TZE204_5slehgeo", "_TZE284_5slehgeo",
+    // moes ZHT-S01
+    "_TZE284_rlytpmij",
+    // neo NAS-AB02B0
+    "0yu2xgi", "_TZE200_d0yu2xgi",
+    // neo NAS-AB02B2
+    "1blo2bj", "_TZE200_t1blo2bj", "_TZE204_q76rtoa9", "_TZE204_t1blo2bj", "lrfgpny", "q76rtoa9",
+    // nous SZ-T04
+    "_TZE200_c7emyjom", "_TZE200_eanjj2pa", "_TZE200_locansqn", "_TZE200_lve3dvpy",
+    "_TZE200_qrztc3ev", "_TZE200_snloy4rw", "_TZE200_ydrdfkim", "_TZE284_locansqn",
+    // nous E6
+    "_TZE200_nnrfa68v", "_TZE200_wtikaxzs", "_TZE200_zppcgbdj", "_TZE2841000000_s4ihi63r",
+    "_TZE284_wtikaxzs",
+    // rtx ZVG1
+    "_TZE200_2wg5qrjy", "_TZE200_81isopgh", "_TZE200_akjefhj5", "_TZE204_qtnjuoae",
+    "_TZE284_qtnjuoae", "_TZE284_xuflgcnz",
+    // tech VNTH-T2_v1
+    "_TZE204_r7brscr6",
+    // tech VNTH-T2_v2
+    "_TZE204_p1qrtljn",
+    // tuya TS0601_temperature_humidity_sensor_3
+    "_TZE200_s1xgth2u", "_TZE200_t3xd7l44", "_TZE284_kdqrazmy",
+    // tuya TS0601_temperature_humidity_sensor_4
+    "_TZE284_9ern5sfh",
+    // tuya ZB-DG03
+    "_TZE204_v6iczj35",
+    // tuya BHT-209-GCZB
+    "_TZE284_4cgmagba",
+    // tuya BAC-002-ALZB
+    "_TZE200_dzuqwsyg", "_TZE204_dzuqwsyg",
+    // tuya BAC-001
+    "_TZE204_hpkusvom",
+    // tuya TS0601_human_presence
+    "_TZE204_debczeci", "_TZE284_1lvln0x6", "_TZE284_debczeci",
+    // tuya TS0601_thermostat
+    "_TZE200_2atgpdho", "_TZE200_4eeyebrt", "_TZE200_7fqkphoq", "_TZE200_8thwkzxl",
+    "_TZE200_8whxpsiw", "_TZE200_9sfg7gm0", "_TZE200_ckud7u2l", "_TZE200_cpmgn2cf",
+    "_TZE200_cwnjrr72", "_TZE200_do5qy8zo", "_TZE200_lpwgshtl", "_TZE200_pvvbommb",
+    "_TZE200_qjp4ynvi", "_TZE200_rk1wojce", "_TZE200_rndg81sf", "_TZE200_rufdtfyv",
+    "_TZE200_xby0s3ta", "_TZE200_ywdxldoj", "_TZE200_znlqjmih", "_TZE284_znlqjmih", "kud7u2l",
+    // tuya TV02-Zigbee
+    "_TZE200_7yoranx2", "_TZE200_e9ba97vf", "_TZE200_fsow0qsk", "_TZE200_hue3yfsn",
+    "_TZE200_husqqvux", "_TZE200_k1tumq4t", "_TZE200_kds0pmmv", "_TZE200_lhzapfg9",
+    "_TZE200_lllliz3p", "_TZE200_lnbfnyxd", "_TZE200_mudxchsu", "_TZE200_py4cm3he",
+    "_TZE200_sur6q7ko", "_TZE200_wsbfwodu", "_TZE200_x9axofse",
+    // tuya TS0601_thermostat_2
+    "_TZE200_0hg58wyk",
+    // tuya TS0601_thermostat_4
+    "_TZE204_pcdmj88b", "_TZE284_pcdmj88b",
+    // tuya THAH202001
+    "_TZE204_m5r5nlxc",
+    // tuya TS0601_thermostat_1
+    "_TZE200_a4bpgplm", "_TZE200_bvrlmajk", "_TZE200_dv8abrrz", "_TZE200_z1tyspqw",
+    // tuya TRV601
+    "_TZE204_cvcu2p6e", "_TZE204_rtrmfadk",
+    // tuya TRV602
+    "_TZE200_9mjy74mp", "_TZE200_rtrmfadk", "_TZE204_9mjy74mp",
+    // tuya TRV603-WZ
+    "_TZE284_ymldrmzx",
+    // tuya TS0601_smoke_co
+    "_TZE2841000000_6ycgarab", "_TZE284_6ycgarab", "_TZE284_aoah6bv8",
+    // tuya 119710
+    "_TZE284_xr5yfele",
+    // tuya YSR-MINI-Z
+    "_TZ3000_g9g2xnch", "_TZ3000_pcqjmcud",
+    // tuya JM-TRH-ZGB-V1
+    "_TZE200_whkgqxse",
+    // tuya KCTW1Z
+    "_TZ3000_itnrsufe",
+    // tuya TS0601_human_presence_sensor
+    "_TZE200_0u3bj3rc", "_TZE200_mx6u6l4y", "_TZE200_v6ossqfy",
+    // tuya TS0049
+    "TS0049",
+    // tuya TYBAC-006
+    "_TZE204_mpbki2zm", "_TZE204_qujphad5",
+    // tuya TS0601_GTZ10
+    "_TZE200_eo6xhfbo", "_TZE200_pbo8cj0z",
+    // tuya ME201WZ
+    "_TZE2841000000_7uqwvoua", "_TZE2841000000_kyyu8rbj", "_TZE284_kyyu8rbj", "_TZE284_mxujdmxo",
+    // tuya TLC2206
+    "_TZE200_lvkk0hdg",
+    // tuya 872WZ
+    "_TZE204_7yyuo8sr",
+    // tuya TS0601_thermostat_6
+    "_TZE284_cgr0rhza",
+    // tuya 07P4
+    "_TZE284_0or4eirj",
+    // tuya F3-Pro
+    "_TZE284_7zazvlyn", "_TZE284_idn2htgu",
+    // tuya TS0601_thermostat_14
+    "_TZE204_vjpaih9f", "_TZE284_vjpaih9f",
+    // zemismart ZMZ609-2
+    "_TZE284_o409r73p", "_TZE28C1000000_o409r73p",
+};
+}  // namespace
+
+bool force_time_updates(const PreparedDefinition& /*def*/,
+                        const char* manufacturer_name,
+                        const char* model_id) {
+    const char* const keys[] = {manufacturer_name, model_id};
+    for (const char* key : keys) {
+        if (key && listed(kForceTimeUpdates, key)) return true;
+    }
+    return false;
+}
+
 // ── fz_tuya_datapoints ─────────────────────────────────────────────
 
 namespace {

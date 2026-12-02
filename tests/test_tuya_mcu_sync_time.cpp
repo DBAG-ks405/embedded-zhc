@@ -10,6 +10,10 @@
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/zcl/decoder.hpp"
 
+namespace zhc::devices::moes {
+extern const PreparedDefinition kDef_BHT_002;  // aoclfnxz, u9bfwha0
+}
+
 using namespace zhc;
 
 namespace {
@@ -111,9 +115,35 @@ static void test_time_start_follows_z2m() {
     assert(tuya::time_start(def, "_TZE204_d7lpruvi", "TS0601") == 2);
 }
 
+// z2m tuyaBase({forceTimeUpdates}) (v26.139.0): Moes BHT-002 is one of the
+// definitions whose LCD clock the hub keeps pushing; matched by fingerprint.
+static void force_time_updates_bht002() {
+    const PreparedDefinition& bht = zhc::devices::moes::kDef_BHT_002;
+    assert(tuya::force_time_updates(bht, "_TZE200_aoclfnxz", "TS0601"));
+    assert(tuya::force_time_updates(bht, "_TZE204_u9bfwha0", "TS0601"));
+    // The flag is orthogonal to the epoch: BHT-002 is "1970" in z2m.
+    assert(tuya::time_start(bht, "_TZE200_aoclfnxz", "TS0601") == 1);
+    // A zigbeeModel-only fingerprint matches on the modelID.
+    PreparedDefinition blank{};
+    assert(tuya::force_time_updates(blank, "_TZ3000_anything", "TS0049"));
+}
+
+static void force_time_updates_unlisted_false() {
+    PreparedDefinition def{};
+    // Not in any forceTimeUpdates definition: unchanged behaviour.
+    assert(!tuya::force_time_updates(def, "_TZ3000_notlisted", "TS0601"));
+    // A timeStart definition without the flag (Tuya ZTH08 LCD sensor).
+    assert(tuya::time_start(def, "_TZE204_d7lpruvi", "TS0601") == 1);
+    assert(!tuya::force_time_updates(def, "_TZE204_d7lpruvi", "TS0601"));
+    assert(!tuya::force_time_updates(def, nullptr, nullptr));
+    assert(!tuya::force_time_updates(def, "", "TS0601"));   // a bare modelID is no fingerprint
+}
+
 int main() {
     test_mcu_sync_time_fires_hook();
     test_no_hook_is_safe();
     test_time_start_follows_z2m();
+    force_time_updates_bht002();
+    force_time_updates_unlisted_false();
     return 0;
 }

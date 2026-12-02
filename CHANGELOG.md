@@ -73,6 +73,7 @@ across the ZHAC platform.
 
 ### Added
 
+- **`tuya::force_time_updates(def, manufacturer_name, model_id)`** (`definitions/tuya/_shared`, fp-gating-light-parity Task 15): true for the 65 z2m definitions (180 fingerprint names) whose `tuyaBase` sets `forceTimeUpdates: true`, from zigbee-herdsman-converters v26.139.0; the adapter pushes those devices an unsolicited `mcuSyncTime` at most hourly (the epoch still comes from `time_start()`). The table is hand-maintained; its comment holds the command that re-collects it.
 - **Runtime plumbing for fingerprint pairs and light parity** (no device changes yet):
   - `PreparedDefinition::fingerprints` / `fingerprints_count` (`FingerprintPair {model, manufacturer}`): exact z2m `fingerprint` (modelID, manufacturerName) pairs. `find_definition` Pass 0 returns the first def in registry order with an exact pair, before every `zigbee_models` pass. A def may carry only pairs (`zigbee_models` null, count 0); every matcher pass copes.
   - `RuntimeContext::transition_ds` (tenths of a second, `kTransitionUnset` = none; helpers `transition_specified` / `transition_time`), `tz_cluster_override` (a Tz converter sends its frame on another cluster; `TzDispatchResult::cluster_id` takes it) and `read_back` (up to two attribute reads after the command, copied to `TzDispatchResult::read_back`). `dispatch_to_zigbee` resets the override and the read-back before each converter call, so a converter that declined leaks nothing.
