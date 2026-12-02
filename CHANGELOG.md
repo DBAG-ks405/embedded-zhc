@@ -61,6 +61,14 @@ across the ZHAC platform.
   - Tuya presence radar `_TZE200_ztc6ggyl` is a TS0601_radar_presence (z2m TS0601_smart_human_presence_sensor_1): `occupancy` → `presence`, `sensitivity` → `radar_sensitivity` (DP2), `distance` → `target_distance` (DP9), illuminance from DP104, DP4 is `maximum_range`; its own definition read a datapoint map z2m never had.
   - HOBEIAN ZG-205Z/A is listed under vendor HOBEIAN (was Tuya), and TS0601 `_TZE200_crq3r3la`, a fingerprint z2m never listed, no longer matches it.
 
+- **The six DOMRAEM DOM-Z-105P controllers are at z2m `m.light` parity** (`RGB`, `RGBW`, `RGBWC`, `CCT`, `WW/CW`, `DIMMER`; domraem.ts, modernExtend.ts `light`). Their vendor is `DOMRAEM` (z2m's spelling; it was `Domraem`). What a unit now exposes and accepts:
+  - All six: `effect` (`blink`, `breathe`, `okay`, `channel_change`, `finish_effect`, `stop_effect`), `power_on_behavior` (`off`, `on`, `toggle`, `previous`; reported too) and the `brightness_move`, `brightness_move_onoff`, `brightness_step`, `brightness_step_onoff` commands.
+  - RGB, RGBW, RGBCCT: `effect` also takes `colorloop` and `stop_colorloop`; the `hue_move`, `hue_step`, `saturation_move`, `saturation_step` commands.
+  - RGBW, RGBCCT, CCT, WW/CW: `color_temp_startup` (readable and settable, 158-495 mired, WW/CW 158-500: the same range as `color_temp`; `warmest`, `warm`, `neutral`, `cool`, `coolest`, `previous` also work) and the `color_temp_move`, `color_temp_step` commands.
+  - RGBW and RGBCCT write `color_hs` as `enhancedMoveToHueAndSaturation` (z2m `enhancedHue: true`); RGB (hs only, no xy) keeps `moveToHueAndSaturation`.
+  - Bindings are unchanged (on/off, level, colour control).
+  - `tests/test_domraem_parity.cpp` `test_m_light_parity` pins the six rows.
+
 ### Added
 
 - **Runtime plumbing for fingerprint pairs and light parity** (no device changes yet):

@@ -15,12 +15,16 @@
 //
 // This fixture pins that the restored converters decode the regained axes and
 // that each variant carries exactly the axes z2m declares (RGB has no
-// color_temp; CCT/WW-CW have no hue/color_x).
+// color_temp; CCT/WW-CW have no hue/color_x). test_m_light_parity() pins the
+// rest of z2m m.light (domraem.ts, modernExtend.ts:1306): vendor DOMRAEM, the
+// effect / power_on_behavior / color_temp_startup exposes and the move / step /
+// startup / effect / power-on tz keys each variant claims.
 
 #include <array>
 #include <cassert>
 #include <cstdint>
 #include <cstring>
+#include <initializer_list>
 #include <span>
 #include <vector>
 
@@ -86,6 +90,7 @@ extern const PreparedDefinition kDef_DOM_Z_105P_RGBW;    // CT + xy + hs
 extern const PreparedDefinition kDef_DOM_Z_105P_RGBCCT;  // CT + xy + hs (modelID RGBWC)
 extern const PreparedDefinition kDef_DOM_Z_105P_CCT;     // CT only
 extern const PreparedDefinition kDef_DOM_Z_105P_WW_CW;   // CT only
+extern const PreparedDefinition kDef_DOM_Z_105P_DIMMER;  // on/off + level only
 }  // namespace zhc::devices::domraem
 
 using namespace zhc;
@@ -166,12 +171,12 @@ void check_color_temp(const PreparedDefinition& def) {
 }
 
 // lightingColorCtrl currentHue (0x0000) + currentSaturation (0x0001) -> hue/saturation.
-void check_hue_sat(const PreparedDefinition& def) {
+void check_hue_sat(const PreparedDefinition& def, const TzConverter& hs_tz) {
     assert(def_exposes(def, "hue"));
     assert(def_exposes(def, "saturation"));
     assert(def_binds(def, 1, 0x0300));
     assert(has_fz(def, &::zhc::generic::kFzColor));
-    assert(has_tz(def, &::zhc::generic::kTzColor));
+    assert(has_tz(def, &hs_tz));
 
     RuntimeContext c1{};
     const std::array<std::uint8_t, 1> h = {0x80};  // hue 128
@@ -224,7 +229,7 @@ void test_rgb() {
     using namespace zhc::devices::domraem;
     const auto& def = kDef_DOM_Z_105P_RGB;
     check_base(def);
-    check_hue_sat(def);
+    check_hue_sat(def, ::zhc::generic::kTzColor);
     // RGB is hs-only: NO colorTemp, NO xy axes.
     assert(!def_exposes(def, "color_temp"));
     assert(!def_exposes(def, "color_x"));
@@ -237,7 +242,7 @@ void test_rgbw() {
         const auto& def = *defp;
         check_base(def);
         check_color_temp(def);
-        check_hue_sat(def);
+        check_hue_sat(def, ::zhc::generic::kTzColorEnhancedHue);
         check_xy(def);
     }
 }
@@ -254,6 +259,168 @@ void test_cct() {
         assert(!def_exposes(def, "color_x"));
         assert(!has_fz(def, &::zhc::generic::kFzColor));
     }
+}
+
+
+Value uns(std::uint64_t u) { Value v{}; v.type = ValueType::Uint; v.u = u; return v; }
+Value str(const char* s) { Value v{}; v.type = ValueType::StringRef; v.str = s; return v; }
+
+const Expose* find_expose(const PreparedDefinition& def, const char* key) {
+    for (std::size_t i = 0; i < def.exposes_count; ++i)
+        if (def.exposes[i].name && std::strcmp(def.exposes[i].name, key) == 0) return &def.exposes[i];
+    return nullptr;
+}
+
+// An Enum expose with exactly these values, in this order.
+bool enum_is(const Expose* e, std::initializer_list<const char*> want) {
+    if (!e || e->type != ExposeType::Enum || e->enum_count != want.size()) return false;
+    std::size_t i = 0;
+    for (const char* w : want)
+        if (std::strcmp(e->enum_values[i++], w) != 0) return false;
+    return true;
+}
+
+bool numeric_range_is(const Expose* e, std::int32_t lo, std::int32_t hi) {
+    return e && e->type == ExposeType::Numeric && e->value_min == lo && e->value_max == hi &&
+           e->unit && std::strcmp(e->unit, "mired") == 0;
+}
+
+// What a tz write of `key` sends through the def: ok, cluster, command byte
+// (frame[2]; for an attribute write that is 0x02) and the frame itself.
+struct Sent {
+    bool          ok{false};
+    std::uint16_t cluster{0};
+    std::uint8_t  cmd{0};
+    std::array<std::uint8_t, 32> frame{};
+};
+Sent send_tz(const PreparedDefinition& def, const char* key, const Value& v) {
+    Sent s;
+    s.frame.fill(0xEE);
+    RuntimeContext ctx{};
+    const auto r = dispatch_to_zigbee(def, key, v, ctx, std::span<std::uint8_t>(s.frame));
+    s.ok = r.ok;
+    s.cluster = r.cluster_id;
+    s.cmd = s.frame[2];
+    return s;
+}
+
+bool sends(const PreparedDefinition& def, const char* key, const Value& v,
+           std::uint16_t cluster, std::uint8_t cmd) {
+    const Sent s = send_tz(def, key, v);
+    return s.ok && s.cluster == cluster && s.cmd == cmd;
+}
+
+struct Variant {
+    const PreparedDefinition& def;
+    const char*   model;
+    const char*   fp_model;   // modelID of the (modelID, "DOMRAEM") fingerprint
+    bool          colour;     // hue / saturation, colour-loop effects, hue / sat move + step
+    bool          xy;         // color_x / color_y
+    std::uint8_t  hs_cmd;     // colour: hs write command (0x06, or 0x43 with enhancedHue)
+    std::int32_t  ct_lo, ct_hi;   // colorTemp range; 0 / 0 = none
+};
+
+// z2m m.light for one DOM-Z-105P variant (domraem.ts:5-47, modernExtend.ts:1306-1427).
+void check_m_light(const Variant& v) {
+    const PreparedDefinition& def = v.def;
+    const bool ct = v.ct_hi != 0;
+    constexpr std::uint16_t kId = 0x0003, kOnOff = 0x0006, kLevel = 0x0008, kColor = 0x0300;
+
+    // Identity: z2m's vendor spelling, the (modelID, "DOMRAEM") pair and nothing else.
+    assert(std::strcmp(def.vendor, "DOMRAEM") == 0);
+    assert(std::strcmp(def.model, v.model) == 0);
+    assert(def.zigbee_models == nullptr && def.zigbee_models_count == 0);
+    assert(def.fingerprints_count == 1);
+    assert(std::strcmp(def.fingerprints[0].model, v.fp_model) == 0);
+    assert(std::strcmp(def.fingerprints[0].manufacturer, "DOMRAEM") == 0);
+
+    // Exposes: effect (colour-loop values only with colour), power_on_behavior, colour axes.
+    const Expose* eff = find_expose(def, "effect");
+    assert(eff && eff->access == Access::Set);
+    if (v.colour)
+        assert(enum_is(eff, {"blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect",
+                             "colorloop", "stop_colorloop"}));
+    else
+        assert(enum_is(eff, {"blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect"}));
+    const Expose* pob = find_expose(def, "power_on_behavior");
+    assert(pob && pob->access == Access::StateSet && pob->category == ExposeCategory::Config);
+    assert(enum_is(pob, {"off", "on", "toggle", "previous"}));
+
+    const Expose* cte = find_expose(def, "color_temp");
+    const Expose* sup = find_expose(def, "color_temp_startup");
+    if (ct) {
+        assert(numeric_range_is(cte, v.ct_lo, v.ct_hi));
+        assert(numeric_range_is(sup, v.ct_lo, v.ct_hi));   // withColorTempStartup(colorTemp.range)
+        assert(sup->access == Access::StateSet);
+    } else {
+        assert(!cte && !sup);
+    }
+    assert(def_exposes(def, "hue") == v.colour);
+    assert(def_exposes(def, "saturation") == v.colour);
+    assert(def_exposes(def, "color_x") == v.xy);
+    assert(def_exposes(def, "color_y") == v.xy);
+
+    // Bindings stay (z2m binds nothing; ours give reports).
+    assert(def_binds(def, 1, kOnOff) && def_binds(def, 1, kLevel));
+    assert(def_binds(def, 1, kColor) == (v.colour || ct));
+
+    // from-zigbee: power_on_behavior everywhere, color_temp_startup with colour temperature only.
+    assert(has_fz(def, &::zhc::generic::kFzPowerOnBehavior1));
+    assert(has_fz(def, &::zhc::generic::kFzColorTempStartup) == ct);
+
+    // to-zigbee keys every variant claims.
+    assert(sends(def, "effect", str("blink"), kId, 0x40));
+    assert(sends(def, "effect", str("stop_effect"), kId, 0x40));
+    assert(sends(def, "power_on_behavior", str("previous"), kOnOff, 0x02));
+    assert(sends(def, "brightness_move", uns(50), kLevel, 0x01));
+    assert(sends(def, "brightness_move_onoff", uns(50), kLevel, 0x05));
+    assert(sends(def, "brightness_step", uns(20), kLevel, 0x02));
+    assert(sends(def, "brightness_step_onoff", uns(20), kLevel, 0x06));
+
+    // Colour: colour-loop effects, hue / saturation move + step, hs write command.
+    assert(sends(def, "effect", str("colorloop"), kColor, 0x01) == v.colour);
+    assert(sends(def, "effect", str("stop_colorloop"), kColor, 0x01) == v.colour);
+    assert(sends(def, "hue_move", uns(50), kColor, 0x01) == v.colour);
+    assert(sends(def, "saturation_move", uns(50), kColor, 0x04) == v.colour);
+    assert(sends(def, "hue_step", uns(20), kColor, 0x02) == v.colour);
+    assert(sends(def, "saturation_step", uns(20), kColor, 0x05) == v.colour);
+    assert(send_tz(def, "color_hs", str("180,100")).ok == v.colour);
+    if (v.colour) assert(sends(def, "color_hs", str("180,100"), kColor, v.hs_cmd));
+    if (v.xy) assert(sends(def, "color_xy", str("0.5,0.5"), kColor, 0x07));
+
+    // Colour temperature: set, move, step, startup (clamped to the variant's range).
+    assert(sends(def, "color_temp", uns(300), kColor, 0x0A) == ct);
+    assert(sends(def, "color_temp_move", uns(50), kColor, 0x4B) == ct);
+    assert(sends(def, "colortemp_move", uns(50), kColor, 0x4B) == ct);
+    assert(sends(def, "color_temp_step", uns(20), kColor, 0x4C) == ct);
+    assert(sends(def, "color_temp_startup", uns(300), kColor, 0x02) == ct);
+    if (ct) {
+        // 0x4010 u16 LE, 700 mired clamped to the range's maximum.
+        const Sent hi = send_tz(def, "color_temp_startup", uns(700));
+        assert(hi.frame[3] == 0x10 && hi.frame[4] == 0x40 && hi.frame[5] == 0x21);
+        assert(hi.frame[6] == (v.ct_hi & 0xFF) && hi.frame[7] == (v.ct_hi >> 8));
+        const Sent lo = send_tz(def, "color_temp_startup", uns(100));
+        assert(lo.frame[6] == (v.ct_lo & 0xFF) && lo.frame[7] == (v.ct_lo >> 8));
+
+        // The startup attribute (0x4010) is reported as color_temp_startup.
+        RuntimeContext c{};
+        const std::array<std::uint8_t, 2> st = {0x6E, 0x01};   // 366 mireds LE
+        auto r = dispatch_zcl_ep(c, def, 0x0300, 1, "lightingColorCtrl",
+                                 attr_report(0x4010, 0x21, std::span<const std::uint8_t>(st.data(), st.size())));
+        assert(r.any_matched);
+        assert(r.merged.find("color_temp_startup") != nullptr);
+    }
+}
+
+void test_m_light_parity() {
+    using namespace zhc::devices::domraem;
+    //                          model                fp modelID  colour xy     hs     ct range
+    check_m_light({kDef_DOM_Z_105P_RGB,    "DOM-Z-105P_RGB",    "RGB",   true,  false, 0x06, 0,   0});
+    check_m_light({kDef_DOM_Z_105P_RGBW,   "DOM-Z-105P_RGBW",   "RGBW",  true,  true,  0x43, 158, 495});
+    check_m_light({kDef_DOM_Z_105P_RGBCCT, "DOM-Z-105P_RGBCCT", "RGBWC", true,  true,  0x43, 158, 495});
+    check_m_light({kDef_DOM_Z_105P_CCT,    "DOM-Z-105P_CCT",    "CCT",   false, false, 0,    158, 495});
+    check_m_light({kDef_DOM_Z_105P_WW_CW,  "DOM-Z-105P_WW/CW",  "WW/CW", false, false, 0,    158, 500});
+    check_m_light({kDef_DOM_Z_105P_DIMMER, "DOM-Z-105P_DIMMER", "DIMMER", false, false, 0,   0,   0});
 }
 
 
@@ -414,6 +581,7 @@ int main() {
     test_rgb();
     test_rgbw();
     test_cct();
+    test_m_light_parity();
     test_shared_sibling_resolution();
     test_resolution();
     test_tuya_styled_gates();
