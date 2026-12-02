@@ -15,7 +15,6 @@ const TzConverter* const kTz_D077_ZG[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
 };
-constexpr const char* kModels_D077_ZG[] = { "Dimmer-Switch-ZB3.0" };
 
 }  // namespace
 
@@ -32,8 +31,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_D077_ZG[] = { {"Dimmer-Switch-ZB3.0", "Shyugj"} };
+
 extern const PreparedDefinition kDef_D077_ZG{
-    .zigbee_models=kModels_D077_ZG, .zigbee_models_count=sizeof(kModels_D077_ZG)/sizeof(kModels_D077_ZG[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="D077-ZG", .vendor="HzcElectric",
@@ -43,6 +44,7 @@ extern const PreparedDefinition kDef_D077_ZG{
     .to_zigbee=kTz_D077_ZG, .to_zigbee_count=sizeof(kTz_D077_ZG)/sizeof(kTz_D077_ZG[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_D077_ZG, .fingerprints_count=sizeof(kFp_D077_ZG)/sizeof(kFp_D077_ZG[0]),
 };
 
 }  // namespace zhc::devices::hzc_electric

@@ -116,6 +116,8 @@ constexpr const char* kM_ZG_IR01[] = { "ZG-IR01", "HS-IR01" };   // HS-IR01: z2m
 constexpr WhiteLabel kWL_ZG_IR01[] = { {"HYSYIOT","HS-IR01"} };
 }  // namespace
 
+constexpr FingerprintPair kFp_ZG_IR01[] = { {"HS-IR01", "HYSYIOT"} };
+
 extern const PreparedDefinition kDef_ZG_IR01{
     .zigbee_models=kM_ZG_IR01,.zigbee_models_count=sizeof(kM_ZG_IR01)/sizeof(kM_ZG_IR01[0]),
     .manufacturer_name_prefix=nullptr,
@@ -125,6 +127,8 @@ extern const PreparedDefinition kDef_ZG_IR01{
     .white_labels=kWL_ZG_IR01,.white_labels_count=sizeof(kWL_ZG_IR01)/sizeof(kWL_ZG_IR01[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .fingerprints=kFp_ZG_IR01, .fingerprints_count=sizeof(kFp_ZG_IR01)/sizeof(kFp_ZG_IR01[0]),
+};
 
 }  // namespace zhc::devices::tuya

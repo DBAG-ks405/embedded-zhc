@@ -13,7 +13,7 @@ const FzConverter* const kFz_HGZB_42[] = {
 const TzConverter* const kTz_HGZB_42[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_HGZB_42[] = { "FNB56-ZSW02LX2.0", "LXN-2S27LX1.0" };
+constexpr const char* kModels_HGZB_42[] = { "FNB56-ZSW02LX2.0" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_HGZB_42[] = { {"top", 11}, {"bottom", 12} };
 
@@ -30,6 +30,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_HGZB_42[] = { {"LXN-2S27LX1.0", "3A Smart Home DE"} };
+
 extern const PreparedDefinition kDef_HGZB_42{
     .zigbee_models=kModels_HGZB_42, .zigbee_models_count=sizeof(kModels_HGZB_42)/sizeof(kModels_HGZB_42[0]),
     .manufacturer_name_prefix=nullptr,
@@ -43,6 +45,7 @@ extern const PreparedDefinition kDef_HGZB_42{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .endpoint_map       = kEndpoints_HGZB_42,
     .endpoint_map_count = sizeof(kEndpoints_HGZB_42)/sizeof(kEndpoints_HGZB_42[0]),
+    .fingerprints=kFp_HGZB_42, .fingerprints_count=sizeof(kFp_HGZB_42)/sizeof(kFp_HGZB_42[0]),
 };
 
 }  // namespace zhc::devices::nue_3a

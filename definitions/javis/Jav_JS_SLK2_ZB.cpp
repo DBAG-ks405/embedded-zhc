@@ -40,6 +40,8 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0001},
 };
 
+constexpr FingerprintPair kFp_JS_SLK2_ZB[] = { {"doorlock_5001", "Lmiot"}, {"E321V000A03", "Vensi"} };
+
 extern const PreparedDefinition kDef_JS_SLK2_ZB{
     .zigbee_models=kModels_JS_SLK2_ZB, .zigbee_models_count=sizeof(kModels_JS_SLK2_ZB)/sizeof(kModels_JS_SLK2_ZB[0]),
     .manufacturer_name_prefix=nullptr,
@@ -51,6 +53,7 @@ extern const PreparedDefinition kDef_JS_SLK2_ZB{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_JS_SLK2_ZB, .fingerprints_count=sizeof(kFp_JS_SLK2_ZB)/sizeof(kFp_JS_SLK2_ZB[0]),
 };
 
 }  // namespace zhc::devices::javis

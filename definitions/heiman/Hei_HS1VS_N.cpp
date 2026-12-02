@@ -20,7 +20,6 @@ const FzConverter* const kFz_HS1VS_N[] = {
     &::zhc::generic::kFzIasVibrationAlarm,
 };
 
-constexpr const char* kModels_HS1VS_N[] = { "Vibration-N" };
 
 }  // namespace
 
@@ -38,8 +37,10 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},
 };
 
+constexpr FingerprintPair kFp_HS1VS_N[] = { {"Vibration-N", "HEIMAN"} };
+
 extern const PreparedDefinition kDef_HS1VS_N{
-    .zigbee_models=kModels_HS1VS_N, .zigbee_models_count=sizeof(kModels_HS1VS_N)/sizeof(kModels_HS1VS_N[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="HS1VS-N", .vendor="Heiman",
@@ -49,6 +50,7 @@ extern const PreparedDefinition kDef_HS1VS_N{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_HS1VS_N, .fingerprints_count=sizeof(kFp_HS1VS_N)/sizeof(kFp_HS1VS_N[0]),
 };
 
 }  // namespace zhc::devices::heiman

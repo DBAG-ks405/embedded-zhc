@@ -74,6 +74,10 @@ constexpr const char* kNCk[]     = { "HOBEIAN", "_TZE200_crq3r3la" };
 constexpr const char* kMZm[]     = { "ZG-205Z/A", "HS205Z/A", "HS205Z" };
 }  // namespace
 
+// Shared by the three defs below: the gated twins (TS0225 / CK-BL702 under their manufacturer gate) and the
+// ungated zigbeeModel def all answer to the HYSYIOT white-label pairs; Pass 0 picks the first in registry order.
+constexpr FingerprintPair kFp_ZG_205Z_A[] = { {"HS205Z/A", "HYSYIOT"}, {"HS205Z", "HYSYIOT"} };
+
 extern const PreparedDefinition kDef_ZG_205Z_A_TS0225{
     .zigbee_models=kMTs0225,.zigbee_models_count=sizeof(kMTs0225)/sizeof(kMTs0225[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=kNTs0225,.manufacturer_names_count=sizeof(kNTs0225)/sizeof(kNTs0225[0]),
@@ -84,7 +88,9 @@ extern const PreparedDefinition kDef_ZG_205Z_A_TS0225{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount };
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .fingerprints=kFp_ZG_205Z_A, .fingerprints_count=sizeof(kFp_ZG_205Z_A)/sizeof(kFp_ZG_205Z_A[0]),
+};
 
 extern const PreparedDefinition kDef_ZG_205Z_A_CK{
     .zigbee_models=kMCk,.zigbee_models_count=sizeof(kMCk)/sizeof(kMCk[0]),.manufacturer_name_prefix=nullptr,
@@ -96,7 +102,9 @@ extern const PreparedDefinition kDef_ZG_205Z_A_CK{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount };
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .fingerprints=kFp_ZG_205Z_A, .fingerprints_count=sizeof(kFp_ZG_205Z_A)/sizeof(kFp_ZG_205Z_A[0]),
+};
 
 extern const PreparedDefinition kDef_ZG_205Z_A_zm{
     .zigbee_models=kMZm,.zigbee_models_count=sizeof(kMZm)/sizeof(kMZm[0]),.manufacturer_name_prefix=nullptr,
@@ -108,6 +116,8 @@ extern const PreparedDefinition kDef_ZG_205Z_A_zm{
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
     .config_steps=::zhc::tuya::kConfigStepsTuyaMagicPacket,
-    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount };
+    .config_steps_count=::zhc::tuya::kConfigStepsTuyaMagicPacketCount,
+    .fingerprints=kFp_ZG_205Z_A, .fingerprints_count=sizeof(kFp_ZG_205Z_A)/sizeof(kFp_ZG_205Z_A[0]),
+};
 
 }  // namespace zhc::devices::tuya

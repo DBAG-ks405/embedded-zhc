@@ -26,7 +26,6 @@ const TzConverter* const kTz_Icon[] = {
     &::zhc::generic::kTzThermostat,
     &kTzDanfossViewingDirection,
 };
-constexpr const char* kModels_Icon[] = { "0x0200", "0x8020", "0x8021", "0x8030", "0x8031", "0x8034", "0x8035" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_Icon[] = { {"l1", 1}, {"l2", 2}, {"l3", 3}, {"l4", 4}, {"l5", 5}, {"l6", 6}, {"l7", 7}, {"l8", 8}, {"l9", 9}, {"l10", 10}, {"l11", 11}, {"l12", 12}, {"l13", 13}, {"l14", 14}, {"l15", 15}, {"l16", 232} };
 
@@ -49,8 +48,18 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_Icon[] = {
+    {"0x0200", "Danfoss"},
+    {"0x8020", "Danfoss"},
+    {"0x8021", "Danfoss"},
+    {"0x8030", "Danfoss"},
+    {"0x8031", "Danfoss"},
+    {"0x8034", "Danfoss"},
+    {"0x8035", "Danfoss"},
+};
+
 extern const PreparedDefinition kDef_Icon{
-    .zigbee_models=kModels_Icon, .zigbee_models_count=sizeof(kModels_Icon)/sizeof(kModels_Icon[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="Icon", .vendor="Danfoss",
@@ -62,6 +71,7 @@ extern const PreparedDefinition kDef_Icon{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .endpoint_map       = kEndpoints_Icon,
     .endpoint_map_count = sizeof(kEndpoints_Icon)/sizeof(kEndpoints_Icon[0]),
+    .fingerprints=kFp_Icon, .fingerprints_count=sizeof(kFp_Icon)/sizeof(kFp_Icon[0]),
 };
 
 }  // namespace zhc::devices::danfoss

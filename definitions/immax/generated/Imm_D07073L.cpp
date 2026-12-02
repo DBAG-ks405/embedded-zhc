@@ -32,6 +32,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_D07073L[] = { {"07073L", "Seastar Intelligence"} };
+
 extern const PreparedDefinition kDef_D07073L{
     .zigbee_models=kModels_D07073L, .zigbee_models_count=sizeof(kModels_D07073L)/sizeof(kModels_D07073L[0]),
     .manufacturer_name_prefix=nullptr,
@@ -43,6 +45,7 @@ extern const PreparedDefinition kDef_D07073L{
     .to_zigbee=kTz_D07073L, .to_zigbee_count=sizeof(kTz_D07073L)/sizeof(kTz_D07073L[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_D07073L, .fingerprints_count=sizeof(kFp_D07073L)/sizeof(kFp_D07073L[0]),
 };
 
 }  // namespace zhc::devices::immax

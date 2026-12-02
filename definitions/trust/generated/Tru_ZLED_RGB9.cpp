@@ -20,7 +20,6 @@ const TzConverter* const kTz_ZLED_RGB9[] = {
     &::zhc::generic::kTzColor,
     &::zhc::generic::kTzColorTemp,
 };
-constexpr const char* kModels_ZLED_RGB9[] = { "ZLL-ExtendedColo" };
 
 }  // namespace
 
@@ -40,8 +39,10 @@ constexpr BindingSpec kAutoBindings[] = {
     {2, 0x0300},
 };
 
+constexpr FingerprintPair kFp_ZLED_RGB9[] = { {"ZLL-ExtendedColo", "Trust International B.V."} };
+
 extern const PreparedDefinition kDef_ZLED_RGB9{
-    .zigbee_models=kModels_ZLED_RGB9, .zigbee_models_count=sizeof(kModels_ZLED_RGB9)/sizeof(kModels_ZLED_RGB9[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="ZLED-RGB9", .vendor="Trust",
@@ -52,6 +53,7 @@ extern const PreparedDefinition kDef_ZLED_RGB9{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .default_endpoint=2,
+    .fingerprints=kFp_ZLED_RGB9, .fingerprints_count=sizeof(kFp_ZLED_RGB9)/sizeof(kFp_ZLED_RGB9[0]),
 };
 
 }  // namespace zhc::devices::trust

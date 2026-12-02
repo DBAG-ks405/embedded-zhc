@@ -12,7 +12,6 @@ const FzConverter* const kFz_ZCTS_808[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasContactAlarm,
 };
-constexpr const char* kModels_ZCTS_808[] = { "CSW_ADUROLIGHT" };
 
 }  // namespace
 
@@ -29,8 +28,16 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},
 };
 
+constexpr FingerprintPair kFp_ZCTS_808[] = {
+    {"CSW_ADUROLIGHT", "AduroSmart ERIA"},  // upstream adurosmart/81822 not ported
+    {"CSW_ADUROLIGHT", "ERIA"},  // upstream adurosmart/81822 not ported
+    {"CSW_ADUROLIGHT", "AduroSmart Eria"},  // upstream adurosmart/81822 not ported
+    {"CSW_ADUROLIGHT", "Trust International B.V."},
+    {"CSW_ADUROLIGHT", "ADUROLIGHT"},
+};
+
 extern const PreparedDefinition kDef_ZCTS_808{
-    .zigbee_models=kModels_ZCTS_808, .zigbee_models_count=sizeof(kModels_ZCTS_808)/sizeof(kModels_ZCTS_808[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="ZCTS-808", .vendor="Trust",
@@ -40,6 +47,7 @@ extern const PreparedDefinition kDef_ZCTS_808{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_ZCTS_808, .fingerprints_count=sizeof(kFp_ZCTS_808)/sizeof(kFp_ZCTS_808[0]),
 };
 
 }  // namespace zhc::devices::trust

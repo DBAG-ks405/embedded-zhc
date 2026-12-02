@@ -15,7 +15,6 @@ const FzConverter* const kFz_D3157100[] = {
 const TzConverter* const kTz_D3157100[] = {
     &::zhc::generic::kTzThermostat,
 };
-constexpr const char* kModels_D3157100[] = { "3157100", "3157100-E" };
 
 }  // namespace
 
@@ -37,8 +36,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_D3157100[] = { {"3157100", "Centralite"}, {"3157100-E", "Centralite"} };
+
 extern const PreparedDefinition kDef_D3157100{
-    .zigbee_models=kModels_D3157100, .zigbee_models_count=sizeof(kModels_D3157100)/sizeof(kModels_D3157100[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="3157100", .vendor="Centralite",
@@ -48,6 +49,7 @@ extern const PreparedDefinition kDef_D3157100{
     .to_zigbee=kTz_D3157100, .to_zigbee_count=sizeof(kTz_D3157100)/sizeof(kTz_D3157100[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_D3157100, .fingerprints_count=sizeof(kFp_D3157100)/sizeof(kFp_D3157100[0]),
 };
 
 }  // namespace zhc::devices::centralite

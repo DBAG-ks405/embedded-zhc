@@ -48,6 +48,10 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0400},
 };
 
+// z2m: fingerprint [{modelID: "MotionSensor-ZB3.0", manufacturerName: "Shyugj"}]. The gate above matches the
+// legacy model id; the exact pair covers the modelID the upstream def is indexed under.
+constexpr FingerprintPair kFp_S902M_ZG[] = { {"MotionSensor-ZB3.0", "Shyugj"} };
+
 extern const PreparedDefinition kDef_S902M_ZG{
     .zigbee_models=kModels_S902M_ZG, .zigbee_models_count=sizeof(kModels_S902M_ZG)/sizeof(kModels_S902M_ZG[0]),
     .manufacturer_name_prefix=nullptr,
@@ -59,6 +63,7 @@ extern const PreparedDefinition kDef_S902M_ZG{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_S902M_ZG, .fingerprints_count=sizeof(kFp_S902M_ZG)/sizeof(kFp_S902M_ZG[0]),
 };
 
 }  // namespace zhc::devices::hzc_electric

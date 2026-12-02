@@ -17,7 +17,6 @@
 
 namespace zhc::devices::easyiot {
 namespace {
-constexpr const char* kModels_ZB_IR01[] = { "ZB-IR01" };
 
 // TODO(easyiot/ZB-IR01): wire fz/tz against seTunneling cluster
 // (0x1000) commands `transferData` / `commandTransferData` once a
@@ -41,8 +40,10 @@ constexpr BindingSpec kBindings_ZB_IR01[] = {
 
 }  // namespace
 
+constexpr FingerprintPair kFp_ZB_IR01[] = { {"ZB-IR01", "easyiot"} };
+
 extern const PreparedDefinition kDef_ZB_IR01{
-    .zigbee_models=kModels_ZB_IR01, .zigbee_models_count=sizeof(kModels_ZB_IR01)/sizeof(kModels_ZB_IR01[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="ZB-IR01", .vendor="Easyiot",
@@ -52,6 +53,7 @@ extern const PreparedDefinition kDef_ZB_IR01{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ZB_IR01, .bindings_count=sizeof(kBindings_ZB_IR01)/sizeof(kBindings_ZB_IR01[0]),
+    .fingerprints=kFp_ZB_IR01, .fingerprints_count=sizeof(kFp_ZB_IR01)/sizeof(kFp_ZB_IR01[0]),
 };
 
 }  // namespace zhc::devices::easyiot

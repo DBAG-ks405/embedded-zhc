@@ -13,7 +13,6 @@ const FzConverter* const kFz_ZCM_1800[] = {
 const TzConverter* const kTz_ZCM_1800[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_ZCM_1800[] = { "Built-in Switch" };
 
 }  // namespace
 
@@ -28,8 +27,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_ZCM_1800[] = { {"Built-in Switch", "KlikAanKlikUit"} };
+
 extern const PreparedDefinition kDef_ZCM_1800{
-    .zigbee_models=kModels_ZCM_1800, .zigbee_models_count=sizeof(kModels_ZCM_1800)/sizeof(kModels_ZCM_1800[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="ZCM-1800", .vendor="Klikaanklikuit",
@@ -39,6 +40,7 @@ extern const PreparedDefinition kDef_ZCM_1800{
     .to_zigbee=kTz_ZCM_1800, .to_zigbee_count=sizeof(kTz_ZCM_1800)/sizeof(kTz_ZCM_1800[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_ZCM_1800, .fingerprints_count=sizeof(kFp_ZCM_1800)/sizeof(kFp_ZCM_1800[0]),
 };
 
 }  // namespace zhc::devices::klikaanklikuit

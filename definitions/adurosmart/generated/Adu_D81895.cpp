@@ -10,13 +10,18 @@
 namespace zhc::devices::adurosmart {
 namespace {
 
-constexpr const char* kModels_D81895[] = { "AD-E14RGBW3001" };
 
 }  // namespace
 
+constexpr FingerprintPair kFp_D81895[] = {
+    {"AD-E14RGBW3001", "AduroSmart ERIA"},
+    {"AD-E14RGBW3001", "ERIA"},
+    {"AD-E14RGBW3001", "AduroSmart Eria"},
+};
+
 extern const PreparedDefinition kDef_D81895{
-    .zigbee_models=kModels_D81895,
-    .zigbee_models_count=sizeof(kModels_D81895)/sizeof(kModels_D81895[0]),
+    .zigbee_models=nullptr,
+    .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="81895", .vendor="Adurosmart",
@@ -27,6 +32,7 @@ extern const PreparedDefinition kDef_D81895{
     .to_zigbee=kTzAduColorCTLight, .to_zigbee_count=kTzAduColorCTLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsAduColorCTLight, .bindings_count=kBindingsAduColorCTLightCount,
+    .fingerprints=kFp_D81895, .fingerprints_count=sizeof(kFp_D81895)/sizeof(kFp_D81895[0]),
 };
 
 }  // namespace zhc::devices::adurosmart

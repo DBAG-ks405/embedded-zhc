@@ -19,7 +19,6 @@
 namespace zhc::devices::adurosmart {
 namespace {
 
-constexpr const char* kModels_D15090054[] = { "ADUROLIGHT_CSC" };
 
 constexpr const char* kActions_D15090054[] = {
     "toggle",
@@ -48,9 +47,15 @@ constexpr BindingSpec kAutoBindings[] = {
     { 1, 0x0005 },  // genScenes (recall)
 };
 
+constexpr FingerprintPair kFp_D15090054[] = {
+    {"ADUROLIGHT_CSC", "AduroSmart ERIA"},
+    {"ADUROLIGHT_CSC", "ERIA"},
+    {"ADUROLIGHT_CSC", "AduroSmart Eria"},
+};
+
 extern const PreparedDefinition kDef_D15090054{
-    .zigbee_models=kModels_D15090054,
-    .zigbee_models_count=sizeof(kModels_D15090054)/sizeof(kModels_D15090054[0]),
+    .zigbee_models=nullptr,
+    .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="15090054", .vendor="Adurosmart",
@@ -61,6 +66,7 @@ extern const PreparedDefinition kDef_D15090054{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_D15090054, .fingerprints_count=sizeof(kFp_D15090054)/sizeof(kFp_D15090054[0]),
 };
 
 }  // namespace zhc::devices::adurosmart

@@ -24,7 +24,6 @@ const TzConverter* const kTz_DOM_Z_105P_RGBCCT[] = {
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
 };
-constexpr const char* kModels_DOM_Z_105P_RGBCCT[] = { "RGBWC" };
 
 }  // namespace
 
@@ -47,8 +46,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end hand-curated block ---
 
+constexpr FingerprintPair kFp_DOM_Z_105P_RGBCCT[] = { {"RGBWC", "DOMRAEM"} };
+
 extern const PreparedDefinition kDef_DOM_Z_105P_RGBCCT{
-    .zigbee_models=kModels_DOM_Z_105P_RGBCCT, .zigbee_models_count=sizeof(kModels_DOM_Z_105P_RGBCCT)/sizeof(kModels_DOM_Z_105P_RGBCCT[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="DOM-Z-105P_RGBCCT", .vendor="Domraem",
@@ -58,6 +59,7 @@ extern const PreparedDefinition kDef_DOM_Z_105P_RGBCCT{
     .to_zigbee=kTz_DOM_Z_105P_RGBCCT, .to_zigbee_count=sizeof(kTz_DOM_Z_105P_RGBCCT)/sizeof(kTz_DOM_Z_105P_RGBCCT[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_DOM_Z_105P_RGBCCT, .fingerprints_count=sizeof(kFp_DOM_Z_105P_RGBCCT)/sizeof(kFp_DOM_Z_105P_RGBCCT[0]),
 };
 
 }  // namespace zhc::devices::domraem

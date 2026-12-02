@@ -20,7 +20,7 @@ const TzConverter* const kTz_Eco_Dim_07_Eco_Dim_10[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
 };
-constexpr const char* kModels_Eco_Dim_07_Eco_Dim_10[] = { "eco-dim07-zigbee", "eco-dim07-Pro-zigbee", "eco-dim10-zigbee", "Dimmer-Switch-ZB3.0", "EcoDim-Zigbee 3.0" };
+constexpr const char* kModels_Eco_Dim_07_Eco_Dim_10[] = { "eco-dim07-zigbee", "eco-dim07-Pro-zigbee", "eco-dim10-zigbee", "Dimmer-Switch-ZB3.0" };
 
 }  // namespace
 
@@ -37,6 +37,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_Eco_Dim_07_Eco_Dim_10[] = { {"EcoDim-Zigbee 3.0", "EcoDim BV"} };
+
 extern const PreparedDefinition kDef_Eco_Dim_07_Eco_Dim_10{
     .zigbee_models=kModels_Eco_Dim_07_Eco_Dim_10, .zigbee_models_count=sizeof(kModels_Eco_Dim_07_Eco_Dim_10)/sizeof(kModels_Eco_Dim_07_Eco_Dim_10[0]),
     .manufacturer_name_prefix=nullptr,
@@ -48,6 +50,7 @@ extern const PreparedDefinition kDef_Eco_Dim_07_Eco_Dim_10{
     .to_zigbee=kTz_Eco_Dim_07_Eco_Dim_10, .to_zigbee_count=sizeof(kTz_Eco_Dim_07_Eco_Dim_10)/sizeof(kTz_Eco_Dim_07_Eco_Dim_10[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_Eco_Dim_07_Eco_Dim_10, .fingerprints_count=sizeof(kFp_Eco_Dim_07_Eco_Dim_10)/sizeof(kFp_Eco_Dim_07_Eco_Dim_10[0]),
 };
 
 }  // namespace zhc::devices::ecodim

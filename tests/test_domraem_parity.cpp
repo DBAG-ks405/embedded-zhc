@@ -25,7 +25,57 @@
 #include <vector>
 
 #include "definitions/_generic/_shared.hpp"
+#include "zhc/devices/lumi_registry.hpp"
+#include "zhc/devices/tuya_registry.hpp"
+#include "zhc/devices/moes_registry.hpp"
+#include "zhc/devices/philips_registry.hpp"
+#include "zhc/devices/sonoff_registry.hpp"
+#include "zhc/devices/heiman_registry.hpp"
+#include "zhc/devices/saswell_registry.hpp"
+#include "zhc/devices/efekta_registry.hpp"
+#include "zhc/devices/schneider_registry.hpp"
+#include "zhc/devices/ikea_registry.hpp"
+#include "zhc/devices/innr_registry.hpp"
+#include "zhc/devices/gledopto_registry.hpp"
+#include "zhc/devices/sunricher_registry.hpp"
+#include "zhc/devices/namron_registry.hpp"
+#include "zhc/devices/ledvance_registry.hpp"
+#include "zhc/devices/osram_registry.hpp"
+#include "zhc/devices/adeo_registry.hpp"
+#include "zhc/devices/legrand_registry.hpp"
+#include "zhc/devices/shinasystem_registry.hpp"
+#include "zhc/devices/third_reality_registry.hpp"
+#include "zhc/devices/robb_registry.hpp"
+#include "zhc/devices/paulmann_registry.hpp"
+#include "zhc/devices/orvibo_registry.hpp"
+#include "zhc/devices/slacky_diy_registry.hpp"
+#include "zhc/devices/nue_3a_registry.hpp"
+#include "zhc/devices/muller_licht_registry.hpp"
+#include "zhc/devices/develco_registry.hpp"
+#include "zhc/devices/iluminize_registry.hpp"
+#include "zhc/devices/hive_registry.hpp"
+#include "zhc/devices/feibit_registry.hpp"
+#include "zhc/devices/yale_registry.hpp"
+#include "zhc/devices/sengled_registry.hpp"
+#include "zhc/devices/smartthings_registry.hpp"
+#include "zhc/devices/yokis_registry.hpp"
+#include "zhc/devices/zemismart_registry.hpp"
+#include "zhc/devices/ewelink_registry.hpp"
+#include "zhc/devices/candeo_registry.hpp"
+#include "zhc/devices/sylvania_registry.hpp"
+#include "zhc/devices/sinope_registry.hpp"
+#include "zhc/devices/qa_registry.hpp"
+#include "zhc/devices/lincukoo_registry.hpp"
+#include "zhc/devices/bitron_registry.hpp"
+#include "zhc/devices/aurora_lighting_registry.hpp"
+#include "zhc/devices/immax_registry.hpp"
+#include "zhc/devices/bosch_registry.hpp"
+#include "zhc/devices/shelly_registry.hpp"
+#include "zhc/devices/owon_registry.hpp"
+#include "zhc/devices/adurosmart_registry.hpp"
+#include "zhc/devices/tier_e_registries.hpp"
 #include "zhc/runtime/definition.hpp"
+#include "zhc/runtime/definition_runtime.hpp"
 #include "zhc/runtime/dispatch.hpp"
 #include "zhc/types.hpp"
 #include "zhc/zcl/decoder.hpp"
@@ -206,11 +256,128 @@ void test_cct() {
     }
 }
 
+
+// The registry as the hub orders it: zhac-components/components/zhc_adapter/
+// src/zhc_adapter.cpp merge_registries() (:485-:594) adds the named vendors in
+// this exact order (Paulmann at :534) and then loops kTierERegistries (:590).
+// find_definition's Pass 0 / Pass 2 return the FIRST hit, so the order is part
+// of what these tests pin. Keep in step with merge_registries().
+std::vector<const PreparedDefinition*> merged_registry() {
+    std::vector<const PreparedDefinition*> v;
+    const auto add = [&v](const PreparedDefinition* const* src, std::size_t n) {
+        v.insert(v.end(), src, src + n);
+    };
+    add(zhc::devices::lumi::kLumiRegistry, zhc::devices::lumi::kLumiRegistryCount);
+    add(zhc::devices::tuya::kTuyaRegistry, zhc::devices::tuya::kTuyaRegistryCount);
+    add(zhc::devices::moes::kMoesRegistry, zhc::devices::moes::kMoesRegistryCount);
+    add(zhc::devices::philips::kPhilipsRegistry, zhc::devices::philips::kPhilipsRegistryCount);
+    add(zhc::devices::sonoff::kSonoffRegistry, zhc::devices::sonoff::kSonoffRegistryCount);
+    add(zhc::devices::heiman::kHeimanRegistry, zhc::devices::heiman::kHeimanRegistryCount);
+    add(zhc::devices::saswell::kSaswellRegistry, zhc::devices::saswell::kSaswellRegistryCount);
+    add(zhc::devices::efekta::kEfektaRegistry, zhc::devices::efekta::kEfektaRegistryCount);
+    add(zhc::devices::schneider::kSchneiderRegistry, zhc::devices::schneider::kSchneiderRegistryCount);
+    add(zhc::devices::ikea::kIkeaRegistry, zhc::devices::ikea::kIkeaRegistryCount);
+    add(zhc::devices::innr::kInnrRegistry, zhc::devices::innr::kInnrRegistryCount);
+    add(zhc::devices::gledopto::kGledoptoRegistry, zhc::devices::gledopto::kGledoptoRegistryCount);
+    add(zhc::devices::sunricher::kSunricherRegistry, zhc::devices::sunricher::kSunricherRegistryCount);
+    add(zhc::devices::namron::kNamronRegistry, zhc::devices::namron::kNamronRegistryCount);
+    add(zhc::devices::ledvance::kLedvanceRegistry, zhc::devices::ledvance::kLedvanceRegistryCount);
+    add(zhc::devices::osram::kOsramRegistry, zhc::devices::osram::kOsramRegistryCount);
+    add(zhc::devices::adeo::kAdeoRegistry, zhc::devices::adeo::kAdeoRegistryCount);
+    add(zhc::devices::legrand::kLegrandRegistry, zhc::devices::legrand::kLegrandRegistryCount);
+    add(zhc::devices::shinasystem::kShinasystemRegistry, zhc::devices::shinasystem::kShinasystemRegistryCount);
+    add(zhc::devices::third_reality::kThirdRealityRegistry, zhc::devices::third_reality::kThirdRealityRegistryCount);
+    add(zhc::devices::robb::kRobbRegistry, zhc::devices::robb::kRobbRegistryCount);
+    add(zhc::devices::paulmann::kPaulmannRegistry, zhc::devices::paulmann::kPaulmannRegistryCount);
+    add(zhc::devices::orvibo::kOrviboRegistry, zhc::devices::orvibo::kOrviboRegistryCount);
+    add(zhc::devices::slacky_diy::kSlackyDiyRegistry, zhc::devices::slacky_diy::kSlackyDiyRegistryCount);
+    add(zhc::devices::nue_3a::kNue3aRegistry, zhc::devices::nue_3a::kNue3aRegistryCount);
+    add(zhc::devices::muller_licht::kMullerLichtRegistry, zhc::devices::muller_licht::kMullerLichtRegistryCount);
+    add(zhc::devices::develco::kDevelcoRegistry, zhc::devices::develco::kDevelcoRegistryCount);
+    add(zhc::devices::iluminize::kIluminizeRegistry, zhc::devices::iluminize::kIluminizeRegistryCount);
+    add(zhc::devices::hive::kHiveRegistry, zhc::devices::hive::kHiveRegistryCount);
+    add(zhc::devices::feibit::kFeibitRegistry, zhc::devices::feibit::kFeibitRegistryCount);
+    add(zhc::devices::yale::kYaleRegistry, zhc::devices::yale::kYaleRegistryCount);
+    add(zhc::devices::sengled::kSengledRegistry, zhc::devices::sengled::kSengledRegistryCount);
+    add(zhc::devices::smartthings::kSmartthingsRegistry, zhc::devices::smartthings::kSmartthingsRegistryCount);
+    add(zhc::devices::yokis::kYokisRegistry, zhc::devices::yokis::kYokisRegistryCount);
+    add(zhc::devices::zemismart::kZemismartRegistry, zhc::devices::zemismart::kZemismartRegistryCount);
+    add(zhc::devices::ewelink::kEwelinkRegistry, zhc::devices::ewelink::kEwelinkRegistryCount);
+    add(zhc::devices::candeo::kCandeoRegistry, zhc::devices::candeo::kCandeoRegistryCount);
+    add(zhc::devices::sylvania::kSylvaniaRegistry, zhc::devices::sylvania::kSylvaniaRegistryCount);
+    add(zhc::devices::sinope::kSinopeRegistry, zhc::devices::sinope::kSinopeRegistryCount);
+    add(zhc::devices::qa::kQaRegistry, zhc::devices::qa::kQaRegistryCount);
+    add(zhc::devices::lincukoo::kLincukooRegistry, zhc::devices::lincukoo::kLincukooRegistryCount);
+    add(zhc::devices::bitron::kBitronRegistry, zhc::devices::bitron::kBitronRegistryCount);
+    add(zhc::devices::aurora_lighting::kAuroraLightingRegistry, zhc::devices::aurora_lighting::kAuroraLightingRegistryCount);
+    add(zhc::devices::immax::kImmaxRegistry, zhc::devices::immax::kImmaxRegistryCount);
+    add(zhc::devices::bosch::kBoschRegistry, zhc::devices::bosch::kBoschRegistryCount);
+    add(zhc::devices::shelly::kShellyRegistry, zhc::devices::shelly::kShellyRegistryCount);
+    add(zhc::devices::owon::kOwonRegistry, zhc::devices::owon::kOwonRegistryCount);
+    add(zhc::devices::adurosmart::kAdurosmartRegistry, zhc::devices::adurosmart::kAdurosmartRegistryCount);
+    for (std::size_t i = 0; i < zhc::devices::tier_e::kTierERegistriesCount; ++i) {
+        const auto& e = zhc::devices::tier_e::kTierERegistries[i];
+        add(e.reg, e.count);
+    }
+    return v;
+}
+
+// find_definition through the merged registry; the def's z2m `model`, or
+// nullptr when nothing matches.
+const char* resolve(const char* model_id, const char* manufacturer) {
+    static const auto reg = merged_registry();
+    const auto* d = find_definition(model_id, manufacturer, reg);
+    return d ? d->model : nullptr;
+}
+
+bool same(const char* a, const char* b) {
+    return a && b ? std::strcmp(a, b) == 0 : a == b;
+}
+
+// R14: defs that z2m tells apart only by keys the hub cannot check (endpoints, dateCode ...) keep the resolution they had
+// before the sweep: the first def in registry order that held the modelID as a plain model (the pair goes to those
+// only), or nothing when none did. Expected values: what find_definition returned on the pre-sweep defs (704c62f).
+void test_shared_sibling_resolution() {
+    assert(same(resolve("66666",             "eWeLink"),   "SNZB-03"));                 // not SNZB-02 (sonoff.ts:9296 / :9753)
+    assert(same(resolve("EcoDim-Zigbee 3.0", "EcoDim BV"), "Eco-Dim.07/Eco-Dim.10"));  // not the Eco-Dim.05 duo
+    assert(same(resolve("GL-C-007",          "GLEDOPTO"),  nullptr));                   // seven Gledopto defs, none held it
+    assert(same(resolve("GLEDOPTO",          "GLEDOPTO"),  nullptr));
+}
+
+// Spec 2026-12-02 section 3: fingerprint-only z2m defs resolve by the exact
+// (modelID, manufacturerName) pair, nothing else claims their modelIDs.
+// Expected values checked against zhc v26.139.0 src/devices/:
+//   domraem.ts:6/13/41  RGB, RGBW, DIMMER x "DOMRAEM" (fingerprint-only)
+//   paulmann.ts:377     RGB x "Paulmann Licht GmbH" -> 150257
+//   paulmann.ts:104/139/228  RGBW x "Paulmann Licht GmbH" on three defs
+//                       (948.47/29165, 500.47, 924.70). Only the first has
+//                       the bare pair; the other two also need a
+//                       softwareBuildID, so z2m falls back to the first for
+//                       a device without those keys and ZHAC gives the pair
+//                       to that def alone (R11/R12)
+//   ctm.ts:1935         DIMMER x "NorLum Dim OP" -> 4503145
+//   RGB / DIMMER are plain zigbeeModel of no upstream def (gledopto.ts:1305
+//   is an enum value), so an unknown manufacturer resolves to nothing.
+void test_resolution() {
+    assert(same(resolve("RGB",    "DOMRAEM"),             "DOM-Z-105P_RGB"));
+    assert(same(resolve("RGB",    "Paulmann Licht GmbH"), "150257"));
+    assert(same(resolve("RGB",    "Acme"),                nullptr));
+    assert(same(resolve("RGBW",   "DOMRAEM"),             "DOM-Z-105P_RGBW"));
+    // R12: the softwareBuildID-qualified 500.47 / 924.70 entries carry no pair (R11); the unqualified pair of
+    // paulmann.ts:104 is z2m's pick (first match at equal priority, in index order).
+    assert(same(resolve("RGBW",   "Paulmann Licht GmbH"), "948.47/29165"));
+    assert(same(resolve("DIMMER", "DOMRAEM"),             "DOM-Z-105P_DIMMER"));
+    assert(same(resolve("DIMMER", "NorLum Dim OP"),       "4503145"));
+    assert(same(resolve("DIMMER", "Acme"),                nullptr));
+}
+
 }  // namespace
 
 int main() {
     test_rgb();
     test_rgbw();
     test_cct();
+    test_shared_sibling_resolution();
+    test_resolution();
     return 0;
 }

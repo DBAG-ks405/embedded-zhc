@@ -11,7 +11,7 @@ const FzConverter* const kFz_ZSDR_850[] = {
     &::zhc::generic::kFzBattery,
     &::zhc::generic::kFzIasSmokeAlarm,
 };
-constexpr const char* kModels_ZSDR_850[] = { "ZSDR-850", "SmokeSensor-EM" };
+constexpr const char* kModels_ZSDR_850[] = { "ZSDR-850" };
 
 }  // namespace
 
@@ -27,6 +27,8 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0500},
 };
 
+constexpr FingerprintPair kFp_ZSDR_850[] = { {"SmokeSensor-EM", "Trust"} };
+
 extern const PreparedDefinition kDef_ZSDR_850{
     .zigbee_models=kModels_ZSDR_850, .zigbee_models_count=sizeof(kModels_ZSDR_850)/sizeof(kModels_ZSDR_850[0]),
     .manufacturer_name_prefix=nullptr,
@@ -38,6 +40,7 @@ extern const PreparedDefinition kDef_ZSDR_850{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_ZSDR_850, .fingerprints_count=sizeof(kFp_ZSDR_850)/sizeof(kFp_ZSDR_850[0]),
 };
 
 }  // namespace zhc::devices::trust

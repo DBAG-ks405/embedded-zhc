@@ -89,6 +89,8 @@ constexpr ReportingSpec kReports[] = {
     {1, 0x0702, 0x0000, 0x25, 10, 65000, 10, 0},
 };
 
+constexpr FingerprintPair kFp_D4512788[] = { {"D726-ZG", "HZC"} };
+
 extern const PreparedDefinition kDef_D4512788{
     .zigbee_models=kModels_D4512788, .zigbee_models_count=sizeof(kModels_D4512788)/sizeof(kModels_D4512788[0]),
     .manufacturer_name_prefix=nullptr,
@@ -101,6 +103,7 @@ extern const PreparedDefinition kDef_D4512788{
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .reports=kReports, .reports_count=sizeof(kReports)/sizeof(kReports[0]),
+    .fingerprints=kFp_D4512788, .fingerprints_count=sizeof(kFp_D4512788)/sizeof(kFp_D4512788[0]),
 };
 
 }  // namespace zhc::devices::namron

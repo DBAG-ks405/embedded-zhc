@@ -26,6 +26,10 @@ constexpr WhiteLabel kWhiteLabels_TS0222[] = {
     {"HYSYIOT", "HS106Z"},
 };
 
+constexpr FingerprintPair kFp_TS0222[] = {
+    {"HS106Z", "HYSYIOT"},  // upstream hobeian/ZG-106Z not ported
+};
+
 extern const PreparedDefinition kDefTS0222{
     .zigbee_models=kModels,.zigbee_models_count=sizeof(kModels)/sizeof(kModels[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,.manufacturer_names_count=0,
@@ -36,5 +40,7 @@ extern const PreparedDefinition kDefTS0222{
     .from_zigbee=kFz,.from_zigbee_count=sizeof(kFz)/sizeof(kFz[0]),
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,
-    .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]) };
+    .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_TS0222, .fingerprints_count=sizeof(kFp_TS0222)/sizeof(kFp_TS0222[0]),
+};
 }

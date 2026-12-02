@@ -33,7 +33,6 @@ const FzConverter* const kFz_Icon2[] = {
 const TzConverter* const kTz_Icon2[] = {
     &::zhc::generic::kTzThermostat,
 };
-constexpr const char* kModels_Icon2[] = { "0x0210", "0x0211", "0x8040", "0x8041", "0x0042" };
 
 // Multi-endpoint label → endpoint map. Mirrors z2m's `endpoint()`
 // for Icon2: l1..l15 are sequential 1..15; l16 = 232 (firmware quirk).
@@ -59,8 +58,16 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_Icon2[] = {
+    {"0x0210", "Danfoss"},
+    {"0x0211", "Danfoss"},
+    {"0x8040", "Danfoss"},
+    {"0x8041", "Danfoss"},
+    {"0x0042", "Danfoss"},
+};
+
 extern const PreparedDefinition kDef_Icon2{
-    .zigbee_models=kModels_Icon2, .zigbee_models_count=sizeof(kModels_Icon2)/sizeof(kModels_Icon2[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="Icon2", .vendor="Danfoss",
@@ -72,6 +79,7 @@ extern const PreparedDefinition kDef_Icon2{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .endpoint_map       = kEndpoints_Icon2,
     .endpoint_map_count = sizeof(kEndpoints_Icon2)/sizeof(kEndpoints_Icon2[0]),
+    .fingerprints=kFp_Icon2, .fingerprints_count=sizeof(kFp_Icon2)/sizeof(kFp_Icon2[0]),
 };
 
 }  // namespace zhc::devices::danfoss

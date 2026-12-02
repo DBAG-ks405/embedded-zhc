@@ -15,7 +15,6 @@ const TzConverter* const kTz_SR_ZG9101SAC_HP2[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
 };
-constexpr const char* kModels_SR_ZG9101SAC_HP2[] = { "DIM" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_SR_ZG9101SAC_HP2[] = { {"l1", 1}, {"l2", 2} };
 
@@ -34,8 +33,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_SR_ZG9101SAC_HP2[] = { {"DIM", "Sunricher"} };
+
 extern const PreparedDefinition kDef_SR_ZG9101SAC_HP2{
-    .zigbee_models=kModels_SR_ZG9101SAC_HP2, .zigbee_models_count=sizeof(kModels_SR_ZG9101SAC_HP2)/sizeof(kModels_SR_ZG9101SAC_HP2[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="SR-ZG9101SAC-HP2", .vendor="Sunricher",
@@ -47,6 +48,7 @@ extern const PreparedDefinition kDef_SR_ZG9101SAC_HP2{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .endpoint_map       = kEndpoints_SR_ZG9101SAC_HP2,
     .endpoint_map_count = sizeof(kEndpoints_SR_ZG9101SAC_HP2)/sizeof(kEndpoints_SR_ZG9101SAC_HP2[0]),
+    .fingerprints=kFp_SR_ZG9101SAC_HP2, .fingerprints_count=sizeof(kFp_SR_ZG9101SAC_HP2)/sizeof(kFp_SR_ZG9101SAC_HP2[0]),
 };
 
 }  // namespace zhc::devices::sunricher

@@ -55,6 +55,8 @@ constexpr BindingSpec kBind_PS_SPRZMS_SLP3[] = {
 
 }  // namespace
 
+constexpr FingerprintPair kFp_PS_SPRZMS_SLP3[] = { {"PS-SPRZMS-SLP3", "PLAID SYSTEMS"} };
+
 extern const PreparedDefinition kDef_PS_SPRZMS_SLP3{
     .zigbee_models=kModels_PS_SPRZMS_SLP3, .zigbee_models_count=sizeof(kModels_PS_SPRZMS_SLP3)/sizeof(kModels_PS_SPRZMS_SLP3[0]),
     .manufacturer_name_prefix=nullptr,
@@ -67,6 +69,7 @@ extern const PreparedDefinition kDef_PS_SPRZMS_SLP3{
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBind_PS_SPRZMS_SLP3,
     .bindings_count           = sizeof(kBind_PS_SPRZMS_SLP3)/sizeof(kBind_PS_SPRZMS_SLP3[0]),
+    .fingerprints=kFp_PS_SPRZMS_SLP3, .fingerprints_count=sizeof(kFp_PS_SPRZMS_SLP3)/sizeof(kFp_PS_SPRZMS_SLP3[0]),
 };
 
 }  // namespace zhc::devices::plaid

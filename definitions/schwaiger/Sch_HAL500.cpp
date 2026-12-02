@@ -22,7 +22,6 @@ const TzConverter* const kTz_HAL500[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
 };
-constexpr const char* kModels_HAL500[] = { "ZBT-CCTLight-GU100904" };
 
 }  // namespace
 
@@ -38,8 +37,10 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0300},
 };
 
+constexpr FingerprintPair kFp_HAL500[] = { {"ZBT-CCTLight-GU100904", "LDS"} };
+
 extern const PreparedDefinition kDef_HAL500{
-    .zigbee_models=kModels_HAL500, .zigbee_models_count=sizeof(kModels_HAL500)/sizeof(kModels_HAL500[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="HAL500", .vendor="Schwaiger",
@@ -49,6 +50,7 @@ extern const PreparedDefinition kDef_HAL500{
     .to_zigbee=kTz_HAL500, .to_zigbee_count=sizeof(kTz_HAL500)/sizeof(kTz_HAL500[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_HAL500, .fingerprints_count=sizeof(kFp_HAL500)/sizeof(kFp_HAL500[0]),
 };
 
 }  // namespace zhc::devices::schwaiger

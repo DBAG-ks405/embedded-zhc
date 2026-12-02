@@ -33,6 +33,8 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0300},
 };
 
+constexpr FingerprintPair kFp_ZLED_TUNE9[] = { {"ZLL-ColorTempera", "Trust International B.V."} };
+
 extern const PreparedDefinition kDef_ZLED_TUNE9{
     .zigbee_models=kModels_ZLED_TUNE9, .zigbee_models_count=sizeof(kModels_ZLED_TUNE9)/sizeof(kModels_ZLED_TUNE9[0]),
     .manufacturer_name_prefix=nullptr,
@@ -44,6 +46,7 @@ extern const PreparedDefinition kDef_ZLED_TUNE9{
     .to_zigbee=kTz_ZLED_TUNE9, .to_zigbee_count=sizeof(kTz_ZLED_TUNE9)/sizeof(kTz_ZLED_TUNE9[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_ZLED_TUNE9, .fingerprints_count=sizeof(kFp_ZLED_TUNE9)/sizeof(kFp_ZLED_TUNE9[0]),
 };
 
 }  // namespace zhc::devices::trust

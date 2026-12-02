@@ -15,6 +15,18 @@ constexpr const char* kModels_D81809_81813[] = { "ZLL-ExtendedColo", "ZLL-Extend
 
 }  // namespace
 
+constexpr FingerprintPair kFp_D81809_81813[] = {
+    {"AD-RGBW3001", "AduroSmart ERIA"},
+    {"AD-RGBW3001", "ERIA"},
+    {"AD-RGBW3001", "AduroSmart Eria"},
+    {"AD-RGBWH3001", "AduroSmart ERIA"},
+    {"AD-RGBWH3001", "ERIA"},
+    {"AD-RGBWH3001", "AduroSmart Eria"},
+    {"AD-BR3RGBW3001", "AduroSmart ERIA"},
+    {"AD-BR3RGBW3001", "ERIA"},
+    {"AD-BR3RGBW3001", "AduroSmart Eria"},
+};
+
 extern const PreparedDefinition kDef_D81809_81813{
     .zigbee_models=kModels_D81809_81813,
     .zigbee_models_count=sizeof(kModels_D81809_81813)/sizeof(kModels_D81809_81813[0]),
@@ -29,6 +41,7 @@ extern const PreparedDefinition kDef_D81809_81813{
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsAduColorCTLight, .bindings_count=kBindingsAduColorCTLightCount,
     .default_endpoint = 2,
+    .fingerprints=kFp_D81809_81813, .fingerprints_count=sizeof(kFp_D81809_81813)/sizeof(kFp_D81809_81813[0]),
 };
 
 }  // namespace zhc::devices::adurosmart

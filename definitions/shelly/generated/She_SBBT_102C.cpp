@@ -18,7 +18,6 @@ const FzConverter* const kFz_SBBT_102C[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr const char* kModels_SBBT_102C[] = { "BLU Button Tough 1 ZB" };
 
 }  // namespace
 
@@ -37,8 +36,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_SBBT_102C[] = { {"BLU Button Tough 1 ZB", "Shelly"} };
+
 extern const PreparedDefinition kDef_SBBT_102C{
-    .zigbee_models=kModels_SBBT_102C, .zigbee_models_count=sizeof(kModels_SBBT_102C)/sizeof(kModels_SBBT_102C[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="SBBT-102C", .vendor="Shelly",
@@ -48,6 +49,7 @@ extern const PreparedDefinition kDef_SBBT_102C{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_SBBT_102C, .fingerprints_count=sizeof(kFp_SBBT_102C)/sizeof(kFp_SBBT_102C[0]),
 };
 
 }  // namespace zhc::devices::shelly

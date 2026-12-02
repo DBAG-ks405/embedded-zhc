@@ -24,7 +24,6 @@ const FzConverter* const kFz_SZT06[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr const char* kModels_SZT06[] = { "SZT06" };
 
 constexpr Expose kExp_SZT06[] = {
     { "temperature", ExposeType::Numeric, ::zhc::Access::State, "\xC2\xB0""C", nullptr, nullptr, 0 },
@@ -41,8 +40,10 @@ constexpr BindingSpec kBind_SZT06[] = {
 
 }  // namespace
 
+constexpr FingerprintPair kFp_SZT06[] = { {"SZT06", "LINCUKOO"} };
+
 extern const PreparedDefinition kDef_SZT06{
-    .zigbee_models=kModels_SZT06, .zigbee_models_count=sizeof(kModels_SZT06)/sizeof(kModels_SZT06[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="SZT06", .vendor="Lincukoo",
@@ -52,6 +53,7 @@ extern const PreparedDefinition kDef_SZT06{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBind_SZT06, .bindings_count=sizeof(kBind_SZT06)/sizeof(kBind_SZT06[0]),
+    .fingerprints=kFp_SZT06, .fingerprints_count=sizeof(kFp_SZT06)/sizeof(kFp_SZT06[0]),
 };
 
 }  // namespace zhc::devices::lincukoo

@@ -156,11 +156,15 @@ void test_sm309_s_metering() {
 void test_sm323_v2_metering() {
     using namespace zhc::devices::samotech;
     const auto& def = kDef_SM323_v2;
-    // Carries both zigbee model + the HK_DIM_A fingerprint variant.
+    // Carries the SM323 zigbee model plus the HK_DIM_A fingerprint variant; z2m
+    // matches HK_DIM_A only with manufacturerName "Samotech", so it is an exact pair.
     bool has_sm323 = false, has_hk = false;
     for (std::size_t i = 0; i < def.zigbee_models_count; ++i) {
         if (std::strcmp(def.zigbee_models[i], "SM323") == 0) has_sm323 = true;
-        if (std::strcmp(def.zigbee_models[i], "HK_DIM_A") == 0) has_hk = true;
+    }
+    for (std::size_t i = 0; i < def.fingerprints_count; ++i) {
+        if (std::strcmp(def.fingerprints[i].model, "HK_DIM_A") == 0 &&
+            std::strcmp(def.fingerprints[i].manufacturer, "Samotech") == 0) has_hk = true;
     }
     assert(has_sm323 && has_hk);
     assert_metering_both_single_ep(def);

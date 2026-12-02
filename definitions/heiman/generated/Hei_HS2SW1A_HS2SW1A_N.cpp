@@ -28,6 +28,11 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_HS2SW1A_HS2SW1A_N[] = {
+    {"HS2SW1A-EF-3.0", "HEIMAN"},
+    {"HS2SW1A-EFR-3.0", "HEIMAN"},
+};
+
 extern const PreparedDefinition kDef_HS2SW1A_HS2SW1A_N{
     .zigbee_models=kModels_HS2SW1A_HS2SW1A_N, .zigbee_models_count=sizeof(kModels_HS2SW1A_HS2SW1A_N)/sizeof(kModels_HS2SW1A_HS2SW1A_N[0]),
     .manufacturer_name_prefix=nullptr,
@@ -39,6 +44,7 @@ extern const PreparedDefinition kDef_HS2SW1A_HS2SW1A_N{
     .to_zigbee=kTz_HS2SW1A_HS2SW1A_N, .to_zigbee_count=sizeof(kTz_HS2SW1A_HS2SW1A_N)/sizeof(kTz_HS2SW1A_HS2SW1A_N[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_HS2SW1A_HS2SW1A_N, .fingerprints_count=sizeof(kFp_HS2SW1A_HS2SW1A_N)/sizeof(kFp_HS2SW1A_HS2SW1A_N[0]),
 };
 
 }  // namespace zhc::devices::heiman

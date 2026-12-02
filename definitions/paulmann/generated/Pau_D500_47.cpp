@@ -8,7 +8,7 @@
 
 namespace zhc::devices::paulmann {
 namespace {
-constexpr const char* kModels_D500_47[] = { "500.47", "RGBW" };
+constexpr const char* kModels_D500_47[] = { "500.47" };
 }  // namespace
 
 extern const PreparedDefinition kDef_D500_47{

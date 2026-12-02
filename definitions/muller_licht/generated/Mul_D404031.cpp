@@ -10,12 +10,11 @@ namespace zhc::devices::muller_licht {
 namespace {
 
 
-constexpr const char* kModels_D404031[] = { "CCT Lighting" };
 
 }  // namespace
 
 extern const PreparedDefinition kDef_D404031{
-    .zigbee_models=kModels_D404031, .zigbee_models_count=sizeof(kModels_D404031)/sizeof(kModels_D404031[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="404031", .vendor="MullerLicht",

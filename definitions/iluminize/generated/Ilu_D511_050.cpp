@@ -13,9 +13,11 @@
 namespace zhc::devices::iluminize {
 namespace {
 
-constexpr const char* kModels_D511_050[] = { "511.050", "RGBWW Lighting" };
+constexpr const char* kModels_D511_050[] = { "511.050" };
 
 }  // namespace
+
+constexpr FingerprintPair kFp_D511_050[] = { {"RGBWW Lighting", "Iluminize"} };
 
 extern const PreparedDefinition kDef_D511_050{
     .zigbee_models=kModels_D511_050,
@@ -30,6 +32,7 @@ extern const PreparedDefinition kDef_D511_050{
     .to_zigbee=kTzIluColorCTLight, .to_zigbee_count=kTzIluColorCTLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsIluColorCTLight, .bindings_count=kBindingsIluColorCTLightCount,
+    .fingerprints=kFp_D511_050, .fingerprints_count=sizeof(kFp_D511_050)/sizeof(kFp_D511_050[0]),
 };
 
 }  // namespace zhc::devices::iluminize

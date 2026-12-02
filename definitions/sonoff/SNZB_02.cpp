@@ -60,6 +60,8 @@ constexpr WhiteLabel kWhiteLabels_SNZB_02[] = {
 
 }  // namespace
 
+constexpr FingerprintPair kFp_SNZB_02[] = { {"TH01", "Zbeacon"} };
+
 extern const PreparedDefinition kDef_SNZB_02{
     .zigbee_models            = kModels_SNZB_02,
     .zigbee_models_count      = sizeof(kModels_SNZB_02)/sizeof(kModels_SNZB_02[0]),
@@ -81,6 +83,7 @@ extern const PreparedDefinition kDef_SNZB_02{
     .on_event                 = nullptr,
     .bindings                 = kBindings_SNZB_02,
     .bindings_count           = sizeof(kBindings_SNZB_02)/sizeof(kBindings_SNZB_02[0]),
+    .fingerprints=kFp_SNZB_02, .fingerprints_count=sizeof(kFp_SNZB_02)/sizeof(kFp_SNZB_02[0]),
 };
 
 }  // namespace zhc::devices::sonoff

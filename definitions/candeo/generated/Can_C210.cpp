@@ -18,7 +18,7 @@ const TzConverter* const kTz_C210[] = {
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzPowerOnBehavior1
 };
-constexpr const char* kModels_C210[] = { "Dimmer-Switch-ZB3.0", "C210" };
+constexpr const char* kModels_C210[] = { "Dimmer-Switch-ZB3.0" };
 
 constexpr Expose kAutoExposes[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -33,6 +33,8 @@ constexpr BindingSpec kAutoBindings[] = {
 
 }  // namespace
 
+constexpr FingerprintPair kFp_C210[] = { {"C210", "Candeo"}, {"Dimmer-Switch-ZB3.0", "Smart Dim"} };
+
 extern const PreparedDefinition kDef_C210{
     .zigbee_models=kModels_C210, .zigbee_models_count=sizeof(kModels_C210)/sizeof(kModels_C210[0]),
     .manufacturer_name_prefix=nullptr,
@@ -44,6 +46,7 @@ extern const PreparedDefinition kDef_C210{
     .to_zigbee=kTz_C210, .to_zigbee_count=sizeof(kTz_C210)/sizeof(kTz_C210[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_C210, .fingerprints_count=sizeof(kFp_C210)/sizeof(kFp_C210[0]),
 };
 
 }  // namespace zhc::devices::candeo

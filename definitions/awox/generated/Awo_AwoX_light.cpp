@@ -9,7 +9,6 @@
 namespace zhc::devices::awox {
 namespace {
 
-constexpr const char* kModels_AwoX_light[] = { "TLSR82xx" };
 
 }  // namespace
 
@@ -18,8 +17,10 @@ constexpr WhiteLabel kWhiteLabels_AwoX_light[] = {
     {"EGLO","12229"},
     {"EGLO","12256"},
 };
+constexpr FingerprintPair kFp_AwoX_light[] = { {"TLSR82xx", "AwoX"} };
+
 extern const PreparedDefinition kDef_AwoX_light{
-    .zigbee_models=kModels_AwoX_light, .zigbee_models_count=sizeof(kModels_AwoX_light)/sizeof(kModels_AwoX_light[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="AwoX-light", .vendor="Awox",
@@ -30,6 +31,7 @@ extern const PreparedDefinition kDef_AwoX_light{
     .to_zigbee=kTzAwoxLight, .to_zigbee_count=kTzAwoxLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsAwoxLight, .bindings_count=kBindingsAwoxLightCount,
+    .fingerprints=kFp_AwoX_light, .fingerprints_count=sizeof(kFp_AwoX_light)/sizeof(kFp_AwoX_light[0]),
 };
 
 }  // namespace zhc::devices::awox

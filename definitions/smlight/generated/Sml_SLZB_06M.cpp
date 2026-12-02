@@ -13,7 +13,7 @@ const FzConverter* const kFz_SLZB_06M[] = {
 const TzConverter* const kTz_SLZB_06M[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_SLZB_06M[] = { "SLZB-06M", "SLZB-06", "SLZB-06P7", "SLZB-06P10", "SLZB-07", "SLZB-07P10", "SLZB-07P7", "SLZB-0xp7", "SLZB-07Mg24", "SLZB-06Mg24", "SLZB-06Mg26", "SLZB-MR3 CC2674P10" };
+constexpr const char* kModels_SLZB_06M[] = { "SLZB-06M", "SLZB-06", "SLZB-06P7", "SLZB-06P10", "SLZB-07", "SLZB-07P10", "SLZB-07P7", "SLZB-0xp7", "SLZB-07Mg24", "SLZB-06Mg24", "SLZB-06Mg26", "SLZB-06Mg26U", "SLZB-MR3 CC2674P10" };
 
 }  // namespace
 

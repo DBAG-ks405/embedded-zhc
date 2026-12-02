@@ -13,7 +13,6 @@
 namespace zhc::devices::adurosmart {
 namespace {
 
-constexpr const char* kModels_D81825[] = { "Adurolight_NCC" };
 
 constexpr const char* kActions_D81825[] = { "on", "off", "up", "down" };
 
@@ -66,9 +65,15 @@ constexpr BindingSpec kAutoBindings[] = {
     { 1, 0x0008 },  // genLevelCtrl (z2m configure)
 };
 
+constexpr FingerprintPair kFp_D81825[] = {
+    {"Adurolight_NCC", "AduroSmart ERIA"},
+    {"Adurolight_NCC", "ERIA"},
+    {"Adurolight_NCC", "AduroSmart Eria"},
+};
+
 extern const PreparedDefinition kDef_D81825{
-    .zigbee_models=kModels_D81825,
-    .zigbee_models_count=sizeof(kModels_D81825)/sizeof(kModels_D81825[0]),
+    .zigbee_models=nullptr,
+    .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="81825", .vendor="Adurosmart",
@@ -79,6 +84,7 @@ extern const PreparedDefinition kDef_D81825{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_D81825, .fingerprints_count=sizeof(kFp_D81825)/sizeof(kFp_D81825[0]),
 };
 
 }  // namespace zhc::devices::adurosmart

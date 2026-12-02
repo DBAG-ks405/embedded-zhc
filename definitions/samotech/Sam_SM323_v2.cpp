@@ -28,7 +28,7 @@ const TzConverter* const kTz_SM323_v2[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
 };
-constexpr const char* kModels_SM323_v2[] = { "SM323", "HK_DIM_A" };
+constexpr const char* kModels_SM323_v2[] = { "SM323" };
 
 }  // namespace
 
@@ -51,6 +51,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end hand-edited block ---
 
+constexpr FingerprintPair kFp_SM323_v2[] = { {"HK_DIM_A", "Samotech"} };
+
 extern const PreparedDefinition kDef_SM323_v2{
     .zigbee_models=kModels_SM323_v2, .zigbee_models_count=sizeof(kModels_SM323_v2)/sizeof(kModels_SM323_v2[0]),
     .manufacturer_name_prefix=nullptr,
@@ -62,6 +64,7 @@ extern const PreparedDefinition kDef_SM323_v2{
     .to_zigbee=kTz_SM323_v2, .to_zigbee_count=sizeof(kTz_SM323_v2)/sizeof(kTz_SM323_v2[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_SM323_v2, .fingerprints_count=sizeof(kFp_SM323_v2)/sizeof(kFp_SM323_v2[0]),
 };
 
 }  // namespace zhc::devices::samotech

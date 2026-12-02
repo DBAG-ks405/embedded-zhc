@@ -11,6 +11,8 @@ namespace {
 constexpr const char* kModels_D93999[] = { "H036-0001", "Dimmable" };
 }  // namespace
 
+constexpr FingerprintPair kFp_D93999[] = { {"Dimmable", "Paulmann Licht GmbH"} };
+
 extern const PreparedDefinition kDef_D93999{
     .zigbee_models=kModels_D93999, .zigbee_models_count=sizeof(kModels_D93999)/sizeof(kModels_D93999[0]),
     .manufacturer_name_prefix=nullptr,
@@ -22,6 +24,7 @@ extern const PreparedDefinition kDef_D93999{
     .to_zigbee=kTzPaulmannLight, .to_zigbee_count=kTzPaulmannLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsPaulmannLight, .bindings_count=kBindingsPaulmannLightCount,
+    .fingerprints=kFp_D93999, .fingerprints_count=sizeof(kFp_D93999)/sizeof(kFp_D93999[0]),
 };
 
 }  // namespace zhc::devices::paulmann

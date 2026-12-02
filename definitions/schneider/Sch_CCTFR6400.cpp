@@ -78,7 +78,6 @@ const TzConverter* const kTz_CCTFR6400[] = {
     &::zhc::schneider::kTzSchneiderControlType,
     &::zhc::schneider::kTzSchneiderHeatingFuel,
 };
-constexpr const char* kModels_CCTFR6400[] = { "Thermostat" };
 constexpr const char* kActionOpts[] = { "boost_set", "boost_cancel" };
 
 }  // namespace
@@ -108,8 +107,10 @@ constexpr BindingSpec kAutoBindings[] = {
     {1, 0x0405},
 };
 
+constexpr FingerprintPair kFp_CCTFR6400[] = { {"Thermostat", "Schneider Electric"} };
+
 extern const PreparedDefinition kDef_CCTFR6400{
-    .zigbee_models=kModels_CCTFR6400, .zigbee_models_count=sizeof(kModels_CCTFR6400)/sizeof(kModels_CCTFR6400[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="CCTFR6400", .vendor="Schneider",
@@ -119,6 +120,7 @@ extern const PreparedDefinition kDef_CCTFR6400{
     .to_zigbee=kTz_CCTFR6400, .to_zigbee_count=sizeof(kTz_CCTFR6400)/sizeof(kTz_CCTFR6400[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_CCTFR6400, .fingerprints_count=sizeof(kFp_CCTFR6400)/sizeof(kFp_CCTFR6400[0]),
 };
 
 }  // namespace zhc::devices::schneider

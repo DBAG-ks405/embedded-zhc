@@ -159,6 +159,12 @@ bool has_model(const PreparedDefinition& d, const char* name) {
         if (d.zigbee_models[i] && std::strcmp(d.zigbee_models[i], name) == 0) return true;
     return false;
 }
+bool has_pair(const PreparedDefinition& d, const char* model, const char* manu) {
+    for (std::size_t i = 0; i < d.fingerprints_count; ++i)
+        if (std::strcmp(d.fingerprints[i].model, model) == 0 &&
+            std::strcmp(d.fingerprints[i].manufacturer, manu) == 0) return true;
+    return false;
+}
 bool has_manu(const PreparedDefinition& d, const char* name) {
     for (std::size_t i = 0; i < d.manufacturer_names_count; ++i)
         if (d.manufacturer_names[i] && std::strcmp(d.manufacturer_names[i], name) == 0) return true;
@@ -455,11 +461,21 @@ void model_case() {
         }
     }
     check(bad == 0, "exact-case matches unchanged");
-    // A differently-cased pair keeps each spelling on its own def.
-    for (const char* zm : {"SLZB-06MG24", "SLZB-06Mg24", "DIMMER", "Dimmer"}) {
-        const PreparedDefinition* r = find_definition(zm, "x", all());
-        if (!r || !has_model(*r, zm)) { std::printf("  %s\n", zm); check(false, "case pair kept"); }
+    // A differently-cased pair keeps each spelling on its own def: a plain model by its
+    // exact case, a fingerprint-only one by its exact (modelID, manufacturerName) pair.
+    struct Spelling { const char* model; const char* manu; };
+    for (const Spelling& s : {Spelling{"SLZB-06Mg24", "x"}, Spelling{"DIMMER", "DOMRAEM"}, Spelling{"Dimmer", "Shelly"}}) {
+        const PreparedDefinition* r = find_definition(s.model, s.manu, all());
+        if (!r || !(has_model(*r, s.model) || has_pair(*r, s.model, s.manu))) {
+            std::printf("  %s\n", s.model);
+            check(false, "case pair kept");
+        }
     }
+    // R11a: the Silabs router's SLZB-06MG24 x SMLIGHT entry needs applicationVersion 200; z2m falls back to the SMLIGHT
+    // def, whose zigbeeModel "SLZB-06Mg24" it compares lower-cased. So the upper-case spelling is no pair: it reaches
+    // the SMLIGHT def through the case-insensitive pass.
+    const PreparedDefinition* sm = find_definition("SLZB-06MG24", "SMLIGHT", all());
+    check(sm && std::strcmp(sm->model, "SLZB-06M") == 0 && has_model(*sm, "SLZB-06Mg24"), "case pair kept");
 }
 
 // ── 4. dead controls ────────────────────────────────────────────────
