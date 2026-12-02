@@ -50,9 +50,8 @@ std::uint8_t time_start(const PreparedDefinition& def,
 //
 // z2m's `tuyaBase({forceTimeUpdates: true})`: "allow force updating for
 // device with a very bad clock -- every hour when a message is received the
-// time will be updated". True when the device's manufacturerName (or
-// zigbeeModel) is among the fingerprints of such a definition (65 of them,
-// 180 names), looked up the way time_start() does. It says only that the hub
+// time will be updated". True when the device's manufacturerName is among the
+// fingerprints of such a definition (65 of them, 174 manufacturer names), looked up the way time_start() does. It says only that the hub
 // should push the time unasked; the epoch still comes from time_start(), and
 // z2m pushes nothing while that is "off". `def` is not consulted: no
 // definition field overrides the table (there is only `tuya_time_start`).
