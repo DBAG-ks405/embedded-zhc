@@ -13,10 +13,18 @@ collision has fewer wired axes than a later candidate.
 Exits non-zero when any real collision is found (same key, no manu
 disambiguation). Soft warnings go to stderr but don't fail.
 
+Cross-vendor plain modelIDs also fail: a modelID listed in `zigbee_models`
+of defs (no manufacturer gating) of different `.vendor` strings must be in
+tools/collision_allowlist.txt (`modelID<TAB>reason`, `#` comments), with
+the upstream reason. Allowlist lines without a reason and entries that no
+longer collide fail too. A modelID held only as a `FingerprintPair`, or on
+a manufacturer-gated def, is never a plain claim.
+
 Run:
-    python3 embedded/zhc/tools/audit_collisions.py
+    python3 embedded/zhc/tools/audit_collisions.py [--root DIR] [--allowlist FILE]
 """
 from __future__ import annotations
+import argparse
 import os
 import re
 import sys
@@ -24,27 +32,57 @@ from pathlib import Path
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parent.parent / "definitions"
+ALLOWLIST = Path(__file__).resolve().parent / "collision_allowlist.txt"
 
+STR_LIT = r'"(?:[^"\\]|\\.)*"'     # one C string literal, escapes kept raw
 ARR_RE = re.compile(
     r"(?:constexpr\s+)?const\s+char\s*\*(?:\s+const)?\s+"
-    r"(\w+)\s*\[\s*\]\s*=\s*\{([^}]*)\}",
+    rf"(\w+)\s*\[\s*\]\s*=\s*\{{((?:{STR_LIT}|[^}}\"])*)\}}",
 )
+ELEM_RE = re.compile(rf"(?:{STR_LIT}\s*)+")   # adjacent literals = one element
+PAIR_ARR_RE = re.compile(
+    r"(?:constexpr\s+)?(?:const\s+)?FingerprintPair\s+(\w+)\s*\[\s*\]\s*=\s*"
+    r"\{(.*?)\}\s*;", re.DOTALL)
+PAIR_RE = re.compile(
+    rf'\{{\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\}}')
 FIELD_PTR_RE = re.compile(r"\.(\w+)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)")
 MODEL_RE     = re.compile(r'\.model\s*=\s*"([^"]+)"')
+VENDOR_RE    = re.compile(r'\.vendor\s*=\s*"([^"]*)"')
+DEF_RE       = re.compile(r"extern const PreparedDefinition (kDef\w+)")
 
 
-def extract_cpp(cpp: Path) -> dict:
+def extract_cpp(cpp: Path) -> list[dict]:
+    """One info dict per `extern const PreparedDefinition kDef*` in the file
+    (some cpps hold several). Arrays are file-wide; fields are read from the
+    def's own initializer only."""
     t = cpp.read_text(errors="replace")
     arrays = {}
     for m in ARR_RE.finditer(t):
-        vals = re.findall(r'"([^"]+)"', m.group(2))
+        # C joins adjacent literals: "a" "\xBD" "b" is the single string a\xBDb.
+        vals = ["".join(re.findall(r'"((?:[^"\\]|\\.)*)"', e))
+                for e in ELEM_RE.findall(m.group(2))]
+        vals = [v for v in vals if v]
         if vals:
             arrays[m.group(1)] = vals
 
-    def arr(field: str) -> list[str]:
+    pair_arrays = {m.group(1): PAIR_RE.findall(m.group(2))
+                   for m in PAIR_ARR_RE.finditer(t)}
+
+    starts = list(DEF_RE.finditer(t))
+    out = []
+    for i, dm in enumerate(starts):
+        seg = t[dm.start(): starts[i + 1].start() if i + 1 < len(starts)
+                else len(t)]
+        out.append(_extract_def(cpp, dm.group(1), seg, arrays, pair_arrays))
+    return out
+
+
+def _extract_def(cpp: Path, sym: str, t: str, arrays: dict,
+                 pair_arrays: dict) -> dict:
+    def arr(field: str, table=arrays) -> list:
         for m in FIELD_PTR_RE.finditer(t):
             if m.group(1) == field:
-                return arrays.get(m.group(2), [])
+                return table.get(m.group(2), [])
         return []
 
     def has(field: str) -> bool:
@@ -66,10 +104,18 @@ def extract_cpp(cpp: Path) -> dict:
                      not re.search(r"exposes_count\s*=\s*0\b", t)),
     }
     model_m = MODEL_RE.search(t)
+    vendor_m = VENDOR_RE.search(t)
+    prefix_m = re.search(
+        r"\.manufacturer_name_prefix\s*=\s*(?!nullptr\b|NULL\b|0\b)[^\s,}]", t)
+    manu = arr("manufacturer_names")
     return {
         "path":              cpp,
+        "sym":               sym,
         "zigbee_models":     arr("zigbee_models"),
-        "manufacturer_names": arr("manufacturer_names"),
+        "manufacturer_names": manu,
+        "gated":             bool(manu or prefix_m),
+        "fingerprints":      arr("fingerprints", pair_arrays),
+        "vendor_name":       vendor_m.group(1) if vendor_m else "",
         "model":             model_m.group(1) if model_m else "",
         "axes":              axes,
         "axes_count":        sum(axes.values()),
@@ -129,14 +175,12 @@ def scan() -> tuple[list[dict], dict[str, str]]:
         name = cpp.name
         if name in ("registry.cpp", "_shared.cpp"): continue
         if name.startswith("_"): continue
-        info = extract_cpp(cpp)
-        if not (info["zigbee_models"] or info["manufacturer_names"]):
-            continue
-        m = re.search(r"extern const PreparedDefinition (kDef\w+)",
-                       cpp.read_text(errors="replace"))
-        if m:
-            sym_to_info[m.group(1)] = info
-            sym_to_vendor[m.group(1)] = cpp.relative_to(ROOT).parts[0]
+        for info in extract_cpp(cpp):
+            if not (info["zigbee_models"] or info["manufacturer_names"]
+                    or info["fingerprints"]):
+                continue
+            sym_to_info[info["sym"]] = info
+            sym_to_vendor[info["sym"]] = cpp.relative_to(ROOT).parts[0]
 
     vendor_order = _adapter_vendor_order()
     ordered = []
@@ -151,7 +195,36 @@ def scan() -> tuple[list[dict], dict[str, str]]:
     return ordered, sym_to_vendor
 
 
-def main():
+def load_allowlist(path: Path) -> tuple[dict[str, str], list[str]]:
+    """Parse `modelID<TAB>reason` lines (`#` comments and blanks skipped).
+    Returns ({modelID: reason}, errors). A missing file is an empty list."""
+    allow: dict[str, str] = {}
+    errs: list[str] = []
+    if not path.exists():
+        return allow, errs
+    for n, line in enumerate(path.read_text().splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        model, _, reason = line.partition("\t")
+        if not reason.strip():
+            errs.append(f"allowlist line {n}: {model!r} has no reason")
+        elif model in allow:
+            errs.append(f"allowlist line {n}: {model!r} listed twice")
+        else:
+            allow[model] = reason.strip()
+    return allow, errs
+
+
+def main(argv=None):
+    global ROOT
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    ap.add_argument("--root", type=Path, default=ROOT,
+                    help="definitions/ directory to scan")
+    ap.add_argument("--allowlist", type=Path, default=ALLOWLIST,
+                    help="cross-vendor plain modelID allowlist")
+    args = ap.parse_args(argv)
+    ROOT = args.root.resolve()
+
     defs, sym_to_vendor = scan()
     print(f"scanned {len(defs)} device cpps", file=sys.stderr)
 
@@ -163,7 +236,7 @@ def main():
             for zm in d["zigbee_models"] or [""]:
                 for mn in d["manufacturer_names"]:
                     tuya_buckets[(zm, mn)].append(d)
-        else:
+        elif not d["gated"]:   # prefix-only defs are gated, not plain
             for zm in d["zigbee_models"]:
                 plain_buckets[zm].append(d)
 
@@ -225,9 +298,31 @@ def main():
             print(f"  {kind} {key} — vendors: {vendors}",
                   file=sys.stderr)
 
-    # Fail on same-vendor weak picks only — they're dispatch bugs.
-    fail = len(weak_hard) > 0
+    # Cross-vendor plain modelIDs: each must be allowlisted with a reason.
+    def vendor_of(d):
+        return d["vendor_name"] or d["vendor"]
 
+    cross = {k: g for k, g in plain_buckets.items()
+             if len({vendor_of(d) for d in g}) > 1}
+    allow, errs = load_allowlist(args.allowlist)
+    print(f"  Plain cross-vendor modelIDs (allowlist): "
+          f"{len(cross)} ({len(allow)} allowlisted)", file=sys.stderr)
+    for key in sorted(cross.keys() - allow.keys()):
+        who = ", ".join(sorted({f"{vendor_of(d)} ({d['path'].name})"
+                                for d in cross[key]}))
+        errs.append(f"cross-vendor plain modelID {key!r} is not allowlisted: "
+                    f"{who}")
+    for key in sorted(allow.keys() - cross.keys()):
+        errs.append(f"stale allowlist entry {key!r}: no longer a "
+                    f"cross-vendor plain collision")
+
+    # Fail on same-vendor weak picks (dispatch bugs) and allowlist errors.
+    fail = len(weak_hard) > 0 or bool(errs)
+
+    if errs:
+        print("\n== Collision allowlist ==", file=sys.stderr)
+        for e in errs:
+            print(f"  {e}", file=sys.stderr)
     if fail:
         print("\n[FAIL] fingerprint-collision audit", file=sys.stderr)
         return 1

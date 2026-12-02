@@ -3954,10 +3954,14 @@ add_test(NAME zhc_fixtures
 # Fingerprint-collision audit: fails when a Tuya (model+manu) or
 # plain (model) bucket has two cpps claiming the same key AND the
 # registry's first pick has fewer wired axes than another candidate
-# of the SAME vendor. Cross-vendor collisions (legitimate whitelabel
-# overlaps) are informational.
+# of the SAME vendor. Cross-vendor weak picks are informational, but a
+# plain modelID listed by defs of different vendors must be in
+# tools/collision_allowlist.txt with its upstream reason (stale entries and
+# entries without a reason fail too).
 add_test(NAME zhc_collision_audit
          COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_collisions.py)
+add_test(NAME zhc_collision_audit_selftest
+         COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_audit_collisions.py)
 
 # Legacy Tuya action-name guard: pins kFzTuya{OnOff,Multi,Button}Action
 # usage to its 2026-05-15 baseline. New uses (or growth in an existing
