@@ -927,6 +927,246 @@ void w2_efekta() {
     }
 }
 
+// ── Wave 3: Aqara/Lumi and lighting ─────────────────────────────────
+
+std::string merged_sig(const DispatchResult& r) {
+    std::string s;
+    for (std::uint8_t i = 0; i < r.merged.count; ++i) {
+        const KeyValue& kv = r.merged.items[i];
+        s += kv.key; s += '=';
+        switch (kv.value.type) {
+            case ValueType::StringRef: s += kv.value.str ? kv.value.str : "(null)"; break;
+            case ValueType::Uint:      s += std::to_string(kv.value.u); break;
+            case ValueType::Int:       s += std::to_string(kv.value.i); break;
+            case ValueType::Bool:      s += kv.value.b ? "true" : "false"; break;
+            case ValueType::Float:     s += std::to_string(kv.value.f); break;
+            default:                   s += '?'; break;
+        }
+        s += ';';
+    }
+    return s;
+}
+// moveToColorTemp mireds the definition sends for `color_temp` (-1 = refused).
+int ct_sent(const PreparedDefinition& d, double mireds) {
+    const Encoded e = encode(d, "color_temp", num(mireds));
+    if (!e.ok || e.cluster != 0x0300 || e.frame.size() < 5 || e.frame[2] != 0x0A) return -1;
+    return e.frame[3] | (e.frame[4] << 8);
+}
+bool ct_range(const PreparedDefinition& d, int lo, int hi) {
+    const Expose* ct = find_expose(d, "color_temp");
+    return ct && ct->value_min == lo && ct->value_max == hi && ct_sent(d, lo - 1) == lo && ct_sent(d, hi + 1) == hi &&
+           ct_sent(d, (lo + hi) / 2) == (lo + hi) / 2;
+}
+// house m.light: on/off, brightness, colour temperature, xy + hue/saturation, power_on_behavior (0x4003).
+bool house_light(const PreparedDefinition& d) {
+    Report pob; pob.u8(0x4003, 0x30, 0xFF);
+    Report ct; ct.u16(0x0007, 0x21, 300);
+    return has_expose(d, "state") && has_expose(d, "brightness") && has_expose(d, "color_x") && has_expose(d, "hue") &&
+           is_enum(d, "power_on_behavior", 4) && has_option(find_expose(d, "power_on_behavior"), "toggle") &&
+           find_expose(d, "power_on_behavior")->category == ExposeCategory::Config &&
+           r_str(dispatch(d, 0x0006, 1, pob.span()), "power_on_behavior", "previous") &&
+           is_write(encode(d, "power_on_behavior", str("previous")), 0x0006, 0x4003, 0x30, 0xFF) &&
+           approx(r_float(dispatch(d, 0x0300, 1, ct.span()), "color_temp"), 300.0f) &&
+           encode(d, "hue", num(120)).cluster == 0x0300 && encode(d, "brightness", num(100)).ok;
+}
+
+// Owner regression pin: the QBKG11LM rocker decodes through the shared
+// kFzLumiActionMultistate exactly as at 8639f99 (the W100 actions stay def-local).
+// Passes before AND after wave 3 by design. Baseline recorded at 17cf880, where
+// QBKG11LM.cpp, fz_lumi_action_multistate and src/runtime are unchanged since 8639f99.
+void w3_owner_pin_qbkg11lm() {
+    std::printf("W3 owner pin (QBKG11LM)\n");
+    const struct { std::uint16_t raw; const char* want; } frames[] = {
+        {0, "action=hold;"}, {1, "action=single;"}, {2, "action=double;"}, {3, "action=triple;"},
+        {255, "action=release;"},
+    };
+    for (const char* zm : {"lumi.ctrl_ln1", "lumi.ctrl_ln1.aq1"}) {
+        const PreparedDefinition& d = def_for(zm, "LUMI");
+        check(d.model && std::strcmp(d.model, "QBKG11LM") == 0, "QBKG11LM resolves");
+        for (const auto& f : frames) {
+            Report r; r.u16(0x0055, 0x21, f.raw);
+            const std::string got = merged_sig(dispatch(d, 0x0012, 1, r.span()));
+            if (got != f.want) {
+                std::printf("  %s presentValue %u: got %s want %s\n", zm, unsigned(f.raw), got.c_str(), f.want);
+                check(false, "QBKG11LM button frame decodes as at 8639f99");
+            }
+        }
+    }
+}
+
+// L5 / L6 / E1: Aqara W100 (TH-S04D).
+void w3_w100() {
+    std::printf("W3 Aqara W100 (TH-S04D)\n");
+    const PreparedDefinition& d = def_for("lumi.sensor_ht.agl001", "LUMI");
+    // L5: m.temperature / m.humidity, reporting 1 s .. 1 h, change 1.
+    Report t; t.u16(0x0000, 0x29, 2150);
+    Report h; h.u16(0x0000, 0x21, 5530);
+    check(approx(r_float(dispatch(d, 0x0402, 1, t.span()), "temperature"), 21.5f) &&
+              approx(r_float(dispatch(d, 0x0405, 1, h.span()), "humidity"), 55.3f),
+          "W100 temperature / humidity decode");
+    const Expose* te = find_expose(d, "temperature");
+    const Expose* he = find_expose(d, "humidity");
+    check(te && te->unit && std::strcmp(te->unit, "\xC2\xB0""C") == 0 && he && he->unit && std::strcmp(he->unit, "%") == 0,
+          "W100 temperature °C / humidity % exposes");
+    const ReportingSpec* rt = find_report(d, 1, 0x0402, 0x0000);
+    const ReportingSpec* rh = find_report(d, 1, 0x0405, 0x0000);
+    check(rt && rt->attr_type == 0x29 && rt->min_interval == 1 && rt->max_interval == 3600 && rt->reportable_change == 1 &&
+              rh && rh->attr_type == 0x21 && rh->min_interval == 1 && rh->max_interval == 3600 && rh->reportable_change == 1 &&
+              has_bind(d, 1, 0x0402) && has_bind(d, 1, 0x0405),
+          "W100 binds + reports msTemperatureMeasurement / msRelativeHumidity (1, 3600, 1)");
+    // L6: z2m 26.139 binds manuSpecificLumi ("0x0174 and 0x00F7 are only reported when bound").
+    check(has_bind(d, 1, 0xFCC0), "W100 binds 0xFCC0");
+    // E1: plus / center / minus on EP 1 / 2 / 3, genMultistateInput {hold 0, single 1, double 2, release 255}.
+    const struct { std::uint8_t ep; std::uint16_t raw; const char* want; } acts[] = {
+        {1, 1, "single_plus"}, {2, 2, "double_center"}, {3, 255, "release_minus"}, {1, 0, "hold_plus"},
+        {3, 1, "single_minus"},
+    };
+    for (const auto& a : acts) {
+        Report r; r.u16(0x0055, 0x21, a.raw);
+        if (!r_str(dispatch(d, 0x0012, a.ep, r.span()), "action", a.want)) {
+            std::printf("  ep %u value %u\n", unsigned(a.ep), unsigned(a.raw)); check(false, "W100 action");
+        }
+    }
+    Report tr; tr.u16(0x0055, 0x21, 3);
+    Report on; on.u16(0x0055, 0x21, 1);
+    check(!dispatch(d, 0x0012, 1, tr.span()).merged.find("action") &&
+              r_str(dispatch(d, 0x0012, 1, on.span()), "action", "single_plus"),
+          "W100: presentValue 3 is no action (not in z2m's lookup), 1 is");
+    const Expose* ae = find_expose(d, "action");
+    check(ae && ae->type == ExposeType::Enum && ae->enum_count == 12 && has_option(ae, "hold_center") &&
+              has_option(ae, "release_minus") && !has_option(ae, "single"),
+          "W100 action expose: {hold, single, double, release} x {plus, center, minus}");
+    // E1: manuSpecificLumi settings, code 0x115F.
+    {
+        Report s(0x115F);
+        s.u16(0x0167, 0x29, 2650).u16(0x0166, 0x29, 0xFE0C).u16(0x016E, 0x29, 8000).u16(0x016D, 0x29, 2000)
+         .u8(0x0170, 0x20, 3).raw(0x0162, 0x23, {0xDC, 0x05, 0x00, 0x00}).u8(0x0165, 0x20, 3)
+         .raw(0x0163, 0x23, {0x60, 0xEA, 0x00, 0x00}).u16(0x0164, 0x21, 20).u8(0x016C, 0x20, 1)
+         .raw(0x016A, 0x23, {0xC0, 0x27, 0x09, 0x00}).u16(0x016B, 0x21, 250).u8(0x0173, 0x10, 0);
+        const DispatchResult r = dispatch(d, 0xFCC0, 1, s.span());
+        check(approx(r_float(r, "high_temperature"), 26.5f) && approx(r_float(r, "low_temperature"), -5.0f) &&
+                  approx(r_float(r, "high_humidity"), 80.0f) && approx(r_float(r, "low_humidity"), 20.0f),
+              "W100 alert thresholds decode (int16 /100)");
+        check(r_str(r, "sampling", "high") && r_str(r, "temp_report_mode", "threshold_period") &&
+                  r_str(r, "humi_report_mode", "threshold"),
+              "W100 sampling / report modes decode");
+        check(approx(r_float(r, "period"), 1.5f) && approx(r_float(r, "temp_period"), 60.0f) &&
+                  approx(r_float(r, "humi_period"), 600.0f) && approx(r_float(r, "temp_threshold"), 0.2f) &&
+                  approx(r_float(r, "humi_threshold"), 2.5f),
+              "W100 periods (u32 /1000) and thresholds (u16 /100) decode");
+        check(r_bool(r, "auto_hide_middle_line", true), "W100 auto_hide_middle_line: 0 -> true (inverted)");
+        Report s1(0x115F); s1.u8(0x0173, 0x10, 1);
+        check(r_bool(dispatch(d, 0xFCC0, 1, s1.span()), "auto_hide_middle_line", false), "W100 auto_hide_middle_line: 1 -> false");
+    }
+    const struct { const char* key; Value v; std::uint16_t attr; std::uint8_t type; std::uint32_t wire; } writes[] = {
+        {"high_temperature", num(30.5), 0x0167, 0x29, 3050},
+        {"low_temperature", num(-20), 0x0166, 0x29, 0xF830},
+        {"high_humidity", num(65), 0x016E, 0x29, 6500},
+        {"low_humidity", num(0), 0x016D, 0x29, 0},
+        {"sampling", str("custom"), 0x0170, 0x20, 4},
+        {"period", num(0.5), 0x0162, 0x23, 500},
+        {"temp_report_mode", str("no"), 0x0165, 0x20, 0},
+        {"temp_period", num(600), 0x0163, 0x23, 600000},
+        {"temp_threshold", num(0.2), 0x0164, 0x21, 20},
+        {"humi_report_mode", str("period"), 0x016C, 0x20, 2},
+        {"humi_period", num(1), 0x016A, 0x23, 1000},
+        {"humi_threshold", num(10), 0x016B, 0x21, 1000},
+        {"auto_hide_middle_line", flag(true), 0x0173, 0x10, 0},
+        {"auto_hide_middle_line", flag(false), 0x0173, 0x10, 1},
+    };
+    for (const auto& w : writes) {
+        if (!is_write(encode(d, w.key, w.v), 0xFCC0, w.attr, w.type, w.wire, 0x115F)) {
+            std::printf("  %s\n", w.key); check(false, "W100 setting write (0xFCC0, mfg 0x115F)");
+        }
+        const Expose* e = find_expose(d, w.key);
+        if (!(e && e->access == Access::StateSet && e->category == ExposeCategory::Config)) {
+            std::printf("  %s\n", w.key); check(false, "W100 setting expose (StateSet, Config)");
+        }
+    }
+    // Each bound is accepted and the value just past it refused (z2m valueMin..valueMax x scale).
+    const struct { const char* key; double lo, hi, step; } ranges[] = {
+        {"high_temperature", 26, 60, 0.5}, {"low_temperature", -20, 20, 0.5}, {"high_humidity", 65, 100, 1},
+        {"low_humidity", 0, 30, 1},        {"period", 0.5, 600, 0.5},        {"temp_period", 1, 600, 1},
+        {"temp_threshold", 0.2, 3, 0.1},   {"humi_period", 1, 600, 1},       {"humi_threshold", 2, 10, 0.5},
+    };
+    for (const auto& g : ranges) {
+        if (!(encode(d, g.key, num(g.lo)).ok && encode(d, g.key, num(g.hi)).ok &&
+              !encode(d, g.key, num(g.lo - g.step)).ok && !encode(d, g.key, num(g.hi + g.step)).ok)) {
+            std::printf("  %s\n", g.key); check(false, "W100 setting takes z2m's range, refuses past it");
+        }
+    }
+    check(encode(d, "sampling", str("low")).ok && !encode(d, "sampling", str("fast")).ok,
+          "W100 sampling refuses an unknown label");
+    check(is_enum(d, "sampling", 4) && is_enum(d, "temp_report_mode", 4) && is_enum(d, "humi_report_mode", 4),
+          "W100 enum settings carry z2m's options");
+}
+
+// P1 / N34-N36: Philips.
+void w3_philips() {
+    std::printf("W3 Philips\n");
+    {   // P1: 929003053801 joins 4096730U9 on the Cher ceiling light.
+        const PreparedDefinition* a = find_definition("929003053801", "Signify Netherlands B.V.", all());
+        const PreparedDefinition* b = find_definition("4096730U9", "Signify Netherlands B.V.", all());
+        check(a && a == b && std::strcmp(a->model, "046677803087") == 0, "929003053801 / 4096730U9 -> 046677803087");
+    }
+    resolves({"929003693901", "Signify Netherlands B.V.", "929003693901"});   // N34 Hue Signe
+    resolves({"929003736801_01", "Signify Netherlands B.V.", "929003736801"});   // N35 Datura
+    resolves({"929003736801_02", "Signify Netherlands B.V.", "929003736801"});
+    resolves({"LCA024", "Signify Netherlands B.V.", "9290038538A"});   // N36
+    const struct { const char* zm; int lo, hi; } lights[] = {
+        {"929003693901", 153, 500}, {"929003736801_01", 153, 500}, {"LCA024", 50, 1000}};
+    for (const auto& l : lights) {
+        const PreparedDefinition& d = def_for(l.zm, "Signify Netherlands B.V.");
+        if (!(ct_range(d, l.lo, l.hi) && house_light(d) && d.bindings_count == 0 && d.reports_count == 0)) {
+            std::printf("  %s\n", l.zm); check(false, "Philips light: CT range, colour, power_on_behavior, no binds");
+        }
+    }
+}
+
+// R1 / R2: Innr RB 287 C / RS 242 C colour + CT 50..1000.
+void w3_innr() {
+    std::printf("W3 Innr RB 287 C / RS 242 C\n");
+    for (const char* zm : {"RB 287 C", "RS 242 C"}) {
+        const PreparedDefinition& d = def_for(zm, "innr");
+        Report ct; ct.u16(0x0007, 0x21, 900);
+        if (!(ct_range(d, 50, 1000) && approx(r_float(dispatch(d, 0x0300, 1, ct.span()), "color_temp"), 900.0f) &&
+              has_expose(d, "color_xy") && has_expose(d, "color_hs") && encode(d, "color_xy", str("0.3,0.4")).cluster == 0x0300 &&
+              has_bind(d, 1, 0x0300))) {
+            std::printf("  %s\n", zm); check(false, "Innr colour light, colour temperature 50..1000 mired");
+        }
+    }
+}
+
+// T1: teelicht radio_power (0xFC00 0x0004 ENUM8).
+void w3_teelicht() {
+    std::printf("W3 teelicht radio_power\n");
+    const PreparedDefinition& d = def_for("teelicht-c6", "teelicht");
+    Report r; r.u8(0x0004, 0x30, 2);
+    const Expose* e = find_expose(d, "radio_power");
+    check(r_str(dispatch(d, 0xFC00, 1, r.span()), "radio_power", "boost") &&
+              is_write(encode(d, "radio_power", str("eco")), 0xFC00, 0x0004, 0x30, 0) &&
+              is_write(encode(d, "radio_power", str("normal")), 0xFC00, 0x0004, 0x30, 1) &&
+              e && e->type == ExposeType::Enum && e->enum_count == 3 && has_option(e, "boost") &&
+              e->access == Access::StateSet && e->category == ExposeCategory::Config,
+          "teelicht radio_power {eco 0, normal 1, boost 2}");
+}
+
+// N28-N30: Aqara T1 / T2 colour lights.
+void w3_lumi_lights() {
+    std::printf("W3 Aqara lights\n");
+    resolves({"lumi.models.4447_6207", "Aqara", "LB-L18D"});
+    resolves({"lumi.models.4447_6213", "Aqara", "LS-L08D"});
+    resolves({"lumi.models.4447_6212", "Aqara", "LS-L05E"});
+    for (const char* zm : {"lumi.models.4447_6207", "lumi.models.4447_6213", "lumi.models.4447_6212"}) {
+        const PreparedDefinition& d = def_for(zm, "Aqara");
+        if (!(ct_range(d, 111, 500) && house_light(d) && d.bindings_count == 0 && d.reports_count == 0 &&
+              d.vendor && std::strcmp(d.vendor, "Aqara") == 0)) {
+            std::printf("  %s\n", zm); check(false, "Aqara light: CT 111..500, colour, power_on_behavior, no binds");
+        }
+    }
+    check(has_wl(def_for("lumi.models.4447_6213", "Aqara"), "Aqara", "LS-L08E"), "LS-L08D white label LS-L08E");
+}
+
 }  // namespace
 
 int main() {
@@ -955,6 +1195,13 @@ int main() {
     w2_custom_cluster_controls();
     w2_sensors();
     w2_efekta();
+    // Wave 3 (Aqara/Lumi and lighting)
+    w3_owner_pin_qbkg11lm();
+    w3_w100();
+    w3_philips();
+    w3_innr();
+    w3_teelicht();
+    w3_lumi_lights();
     if (g_failures) { std::printf("FAILED: %d check(s)\n", g_failures); return 1; }
     std::printf("all parity-26139 checks passed\n");
     return 0;

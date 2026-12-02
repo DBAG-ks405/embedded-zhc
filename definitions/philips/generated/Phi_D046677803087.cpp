@@ -3,13 +3,14 @@
 // Tier 1: Philips 046677803087 — auto-generated.
 // Hue White ambiance Cher ceiling light
 // z2m-source: philips.ts #046677803087.
+// Hand-fixed (z2m v26.139.0, philips.ts #046677803087): zigbeeModel 929003053801 joins 4096730U9.
 #include "definitions/_generic/_shared.hpp"
 #include "definitions/philips/_shared.hpp"
 
 namespace zhc::devices::philips {
 namespace {
 
-constexpr const char* kModels_D046677803087[] = { "4096730U9" };
+constexpr const char* kModels_D046677803087[] = { "4096730U9", "929003053801" };
 
 }  // namespace
 

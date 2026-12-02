@@ -628,6 +628,7 @@ add_library(zhc_definitions OBJECT
     definitions/lumi/FP310.cpp
     definitions/lumi/SSWQD22LM.cpp
     definitions/lumi/GDSD12LM.cpp
+    definitions/lumi/LB_L18D.cpp
     definitions/tuya/TS0601_1gang_switch.cpp
     definitions/tuya/TS0601_2gang_switch.cpp
     definitions/tuya/TS0601_3gang_switch.cpp

@@ -113,6 +113,12 @@ across the ZHAC platform.
   horizontal 100050312600–100050313100 (Nirvana+ 100052992400) and vertical
   100051841900 / 100051842100 / 100051842200 (100052994200). Ledger:
   `zhac-tools/parity/catchup_26133_26139/PROGRESS.md`.
+- **z2m v26.139.0 parity, wave 3 (Aqara/Lumi and lighting).** Same branch and ledger.
+  - Aqara W100 (TH-S04D): temperature and humidity (bound, reported 1 s – 1 h on any change), the plus / center / minus buttons as `action` (`single_plus`, `hold_center`, `release_minus`, …) and its settings (`high_temperature` / `low_temperature` / `high_humidity` / `low_humidity` alerts, `sampling`, `period`, `temp_report_mode` / `temp_period` / `temp_threshold`, the `humi_*` trio, `auto_hide_middle_line`); it also binds 0xFCC0, as z2m does, because the W100 reports its battery heartbeat only when bound.
+  - teelicht `radio_power` (eco / normal / boost), on rev H boards from firmware 0.5.0.
+  - Innr RB 287 C and RS 242 C: colour (xy / hue-saturation) and colour temperature 50–1000 mired; they had on/off and brightness only.
+  - New Aqara lights: LB-L18D Floor lamp T1, LS-L08D LED downlight T2 RGB CCT (white label LS-L08E), LS-L05E LED strip T2 (colour, colour temperature 111–500 mired, `power_on_behavior`).
+  - New Philips lights: 929003693901 Hue Signe table lamp, 929003736801 Hue Datura ceiling light, 9290038538A Hue A19 1100 lm (LCA024), with colour, colour temperature and `power_on_behavior`; zigbee model 929003053801 is detected as 046677803087 (Hue White ambiance Cher ceiling light).
 
 ### Fixed
 
