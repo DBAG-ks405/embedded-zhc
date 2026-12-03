@@ -10,7 +10,7 @@ across the ZHAC platform.
 
 ### Changed
 
-- BHT-002: on/off is now `system_mode` (`off` / `heat`), as in z2m. Rules and automations that used `state` on these thermostats must switch to `system_mode`. A thermostat that reported `state` before the update keeps that old row (and a rule on it keeps reading the frozen value) until the hub forgets the device: remove the thermostat on its page and pair it again. Re-interview does not clear it.
+- BHT-002: on/off is now `system_mode` (`off` / `heat`), as in z2m. Rules and automations that used `state` on these thermostats must switch to `system_mode`. A thermostat that reported `state` before the update keeps that old row (and a rule on it keeps reading the frozen value) until its cache is cleared: press **Re-interview** once on the thermostat's page after the update (zhac-components clears the cached rows on a re-interview).
 
 - Tuya soil sensors `_TZE200_2se8efxh`, `_TZE200_9cqcpkgb`, `_TZE200_ga1maeof`, `_TZE200_myd45weu`, `_TZE204_myd45weu`, `_TZE284_myd45weu`, `_TZE284_2se8efxh` and `_TZE284_oitavov2` now resolve to the `TS0601_soil` def, z2m's one def for them (tuya.ts:6265-6278), instead of eight stand-alone generated defs. The model is `TS0601_soil` (was `TS0601__TZE200_myd45weu` etc.), and the pairing step sends the Tuya magic packet like z2m's `tuyaBase`. Datapoints and exposes are unchanged (`soil_moisture`, `temperature`, `temperature_unit`, `battery`, `battery_state`). The generated defs are deleted; `_TZE204_myd45weu` no longer lists the `QT-07S` white label, which z2m attaches to its `TS0222` def, not to the soil sensor. `tests/test_tze200_soil.cpp` pins the eight IDs.
 
