@@ -2,7 +2,7 @@
 
 Host-testable C++20 static-memory library that consolidates the
 Zigbee device-definition layer used by [ZHAC]. Hubs built on it recognise
-4 989 device definitions from 400 manufacturers, adapted from
+5 226 device definitions from 436 manufacturers, adapted from
 [zigbee-herdsman-converters] into C++ records with no heap allocation
 ([searchable list](https://zhac.org/devices/)).
 
