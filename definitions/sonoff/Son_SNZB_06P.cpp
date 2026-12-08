@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 // SPDX-License-Identifier: Apache-2.0
+// Tier 2: SONOFF SNZB-06P, hand-kept since PR #1 (@DBAG-ks405): occupancy, occupancy_timeout,
+// occupancy_sensitivity and the eWeLink 0xFC11 illumination, as z2m; the generated copy exposed a
+// switch with battery and voltage.
 // z2m-source: sonoff.ts #SNZB-06P.
 #include "definitions/_generic/_shared.hpp"
 

@@ -10,7 +10,7 @@ across the ZHAC platform.
 
 ### Changed
 
-- SONOFF SNZB-06P now reports `occupancy` and `illumination` (`dim`/`bright`) and supports reading and writing `occupancy_timeout` and `occupancy_sensitivity`, replacing the incorrect switch and battery fields.
+- SONOFF SNZB-06P now reports `occupancy` and `illumination` (`dim`/`bright`) and supports reading and writing `occupancy_timeout` and `occupancy_sensitivity`, replacing the incorrect switch and battery fields. Contributed by @DBAG-ks405 (PR #1); the definition is now a hand-kept Tier 2 file (`definitions/sonoff/Son_SNZB_06P.cpp`), so the next z2m import keeps it.
 
 - `README.md`: the library holds 5 226 device definitions from 436 manufacturers, as the supported-devices list says (the README still said 4 989 from 400).
 
@@ -6019,5 +6019,3 @@ Tests: `zhc_lumi_aqara_fixes_tests` (real 0x00F7 payloads from z2m issues for ei
   `dp_1`, `dp_104`, … and can identify/port them. Fires ONLY on no-match, so
   fully-ported devices are unaffected. (`src/runtime/dispatch.cpp`,
   `tests/test_tuya_alarms.cpp`)
-</content>
-</invoke>
