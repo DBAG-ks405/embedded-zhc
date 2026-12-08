@@ -4,8 +4,10 @@
 // LED controller 5 in 1.
 // z2m extend: m.light({colorTemp: {range: [158, 495]}})
 //   → on/off + level + colorTemp (tunable-white, no color).
-// The auto-generator collapses m.light() to on/off + brightness only,
-// dropping the colorTemp axis — this file restores it.
+// The auto-generator collapses m.light() to on/off + brightness only; this
+// file is hand-maintained and carries the rest of m.light: color_temp
+// (+ color_temp_startup, move / step), effect, power_on_behavior, brightness
+// move / step.
 // z2m-source: domraem.ts #DOM-Z-105P_CCT.
 #include "definitions/_generic/_shared.hpp"
 
@@ -15,22 +17,38 @@ const FzConverter* const kFz_DOM_Z_105P_CCT[] = {
     &::zhc::generic::kFzOnOff,
     &::zhc::generic::kFzBrightness,
     &::zhc::generic::kFzColorTemperature,
+    &::zhc::generic::kFzColorTempStartup,
+    &::zhc::generic::kFzPowerOnBehavior1,
 };
 const TzConverter* const kTz_DOM_Z_105P_CCT[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
     &::zhc::generic::kTzColorTemp,
+    &::zhc::generic::kTzColorTempStartup,
+    &::zhc::generic::kTzPowerOnBehavior1,
+    &::zhc::generic::kTzEffect,
+    &::zhc::generic::kTzBrightnessMove,
+    &::zhc::generic::kTzBrightnessStep,
+    &::zhc::generic::kTzColorTempMove,
+    &::zhc::generic::kTzColorTempStep,
 };
-constexpr const char* kModels_DOM_Z_105P_CCT[] = { "CCT" };
+
+constexpr const char* kEffects[] = {
+    "blink", "breathe", "okay", "channel_change", "finish_effect", "stop_effect" };
+constexpr const char* kPowerOn[] = { "off", "on", "toggle", "previous" };
 
 }  // namespace
-
 
 // Hand-curated CTLight surface (CT range 158–495 mired per z2m).
 constexpr Expose kAutoExposes[] = {
     {"state",      ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"brightness", ExposeType::Numeric, Access::StateSet, nullptr, nullptr, nullptr, 0},
     {"color_temp", ExposeType::Numeric, Access::StateSet, "mired", nullptr, nullptr, 0, ExposeCategory::State, 158, 495, 0},
+    {"color_temp_startup", ExposeType::Numeric, Access::StateSet, "mired", "Color temperature after cold power on of this light", nullptr, 0, ExposeCategory::State, 158, 495, 0},
+    {"effect", ExposeType::Enum, Access::Set, nullptr, "Triggers an effect on the light (e.g. make light blink for a few seconds)",
+     kEffects, sizeof(kEffects)/sizeof(kEffects[0])},
+    {"power_on_behavior", ExposeType::Enum, Access::StateSet, nullptr, "Controls the behavior when the device is powered on after power loss",
+     kPowerOn, sizeof(kPowerOn)/sizeof(kPowerOn[0]), ExposeCategory::Config},
 };
 
 constexpr BindingSpec kAutoBindings[] = {
@@ -40,17 +58,20 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end hand-curated block ---
 
+constexpr FingerprintPair kFp_DOM_Z_105P_CCT[] = { {"CCT", "DOMRAEM"} };
+
 extern const PreparedDefinition kDef_DOM_Z_105P_CCT{
-    .zigbee_models=kModels_DOM_Z_105P_CCT, .zigbee_models_count=sizeof(kModels_DOM_Z_105P_CCT)/sizeof(kModels_DOM_Z_105P_CCT[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
-    .model="DOM-Z-105P_CCT", .vendor="Domraem",
+    .model="DOM-Z-105P_CCT", .vendor="DOMRAEM",
     .meta=nullptr, .exposes=kAutoExposes, .exposes_count=sizeof(kAutoExposes)/sizeof(kAutoExposes[0]),
     .white_labels=nullptr, .white_labels_count=0,
     .from_zigbee=kFz_DOM_Z_105P_CCT, .from_zigbee_count=sizeof(kFz_DOM_Z_105P_CCT)/sizeof(kFz_DOM_Z_105P_CCT[0]),
     .to_zigbee=kTz_DOM_Z_105P_CCT, .to_zigbee_count=sizeof(kTz_DOM_Z_105P_CCT)/sizeof(kTz_DOM_Z_105P_CCT[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_DOM_Z_105P_CCT, .fingerprints_count=sizeof(kFp_DOM_Z_105P_CCT)/sizeof(kFp_DOM_Z_105P_CCT[0]),
 };
 
 }  // namespace zhc::devices::domraem

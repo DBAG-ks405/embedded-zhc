@@ -14,7 +14,6 @@ const FzConverter* const kFz_HM1RC_2_E[] = {
 const TzConverter* const kTz_HM1RC_2_E[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_HM1RC_2_E[] = { "RC-EF-3.0" };
 
 }  // namespace
 
@@ -32,8 +31,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_HM1RC_2_E[] = { {"RC-EF-3.0", "HEIMAN"} };
+
 extern const PreparedDefinition kDef_HM1RC_2_E{
-    .zigbee_models=kModels_HM1RC_2_E, .zigbee_models_count=sizeof(kModels_HM1RC_2_E)/sizeof(kModels_HM1RC_2_E[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="HM1RC-2-E", .vendor="Heiman",
@@ -43,6 +44,7 @@ extern const PreparedDefinition kDef_HM1RC_2_E{
     .to_zigbee=kTz_HM1RC_2_E, .to_zigbee_count=sizeof(kTz_HM1RC_2_E)/sizeof(kTz_HM1RC_2_E[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_HM1RC_2_E, .fingerprints_count=sizeof(kFp_HM1RC_2_E)/sizeof(kFp_HM1RC_2_E[0]),
 };
 
 }  // namespace zhc::devices::heiman

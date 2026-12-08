@@ -13,7 +13,6 @@ const FzConverter* const kFz_NUE_AUWZO2[] = {
 const TzConverter* const kTz_NUE_AUWZO2[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_NUE_AUWZO2[] = { "LXN-2S27LX1.0" };
 
 constexpr ::zhc::EndpointLabel kEndpoints_NUE_AUWZO2[] = { {"left", 1}, {"right", 2} };
 
@@ -30,8 +29,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_NUE_AUWZO2[] = { {"LXN-2S27LX1.0", "3A Smart Home DE"} };
+
 extern const PreparedDefinition kDef_NUE_AUWZO2{
-    .zigbee_models=kModels_NUE_AUWZO2, .zigbee_models_count=sizeof(kModels_NUE_AUWZO2)/sizeof(kModels_NUE_AUWZO2[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="NUE-AUWZO2", .vendor="Nue3a",
@@ -43,6 +44,7 @@ extern const PreparedDefinition kDef_NUE_AUWZO2{
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .endpoint_map       = kEndpoints_NUE_AUWZO2,
     .endpoint_map_count = sizeof(kEndpoints_NUE_AUWZO2)/sizeof(kEndpoints_NUE_AUWZO2[0]),
+    .fingerprints=kFp_NUE_AUWZO2, .fingerprints_count=sizeof(kFp_NUE_AUWZO2)/sizeof(kFp_NUE_AUWZO2[0]),
 };
 
 }  // namespace zhc::devices::nue_3a

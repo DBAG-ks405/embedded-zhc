@@ -36,6 +36,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_SNZB_05P[] = {
+    {"SNZB-05P", "Zbeacon"},  // upstream besisglas/WL01 not ported
+};
+
 extern const PreparedDefinition kDef_SNZB_05P{
     .zigbee_models=kModels_SNZB_05P, .zigbee_models_count=sizeof(kModels_SNZB_05P)/sizeof(kModels_SNZB_05P[0]),
     .manufacturer_name_prefix=nullptr,
@@ -47,6 +51,7 @@ extern const PreparedDefinition kDef_SNZB_05P{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_SNZB_05P, .fingerprints_count=sizeof(kFp_SNZB_05P)/sizeof(kFp_SNZB_05P[0]),
 };
 
 }  // namespace zhc::devices::sonoff

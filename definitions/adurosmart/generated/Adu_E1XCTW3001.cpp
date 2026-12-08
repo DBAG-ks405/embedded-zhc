@@ -10,13 +10,21 @@
 namespace zhc::devices::adurosmart {
 namespace {
 
-constexpr const char* kModels_E1XCTW3001[] = { "AD-E1XCTW3001" };
 
 }  // namespace
 
+constexpr FingerprintPair kFp_E1XCTW3001[] = {
+    {"AD-E1XCTW3001", "AduroSmart ERIA"},
+    {"AD-E1XCTW3001", "ERIA"},
+    {"AD-E1XCTW3001", "AduroSmart Eria"},
+    {"AD-E1XCT3001", "AduroSmart ERIA"},
+    {"AD-E1XCT3001", "ERIA"},
+    {"AD-E1XCT3001", "AduroSmart Eria"},
+};
+
 extern const PreparedDefinition kDef_E1XCTW3001{
-    .zigbee_models=kModels_E1XCTW3001,
-    .zigbee_models_count=sizeof(kModels_E1XCTW3001)/sizeof(kModels_E1XCTW3001[0]),
+    .zigbee_models=nullptr,
+    .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="E1XCTW3001", .vendor="Adurosmart",
@@ -27,6 +35,7 @@ extern const PreparedDefinition kDef_E1XCTW3001{
     .to_zigbee=kTzAduCTLight, .to_zigbee_count=kTzAduCTLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsAduCTLight, .bindings_count=kBindingsAduCTLightCount,
+    .fingerprints=kFp_E1XCTW3001, .fingerprints_count=sizeof(kFp_E1XCTW3001)/sizeof(kFp_E1XCTW3001[0]),
 };
 
 }  // namespace zhc::devices::adurosmart

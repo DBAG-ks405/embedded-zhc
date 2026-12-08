@@ -14,7 +14,6 @@ const FzConverter* const kFz_S4PL_00116US[] = {
 const TzConverter* const kTz_S4PL_00116US[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_S4PL_00116US[] = { "Plug US" };
 
 }  // namespace
 
@@ -32,8 +31,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_S4PL_00116US[] = { {"Plug US", "Shelly"} };
+
 extern const PreparedDefinition kDef_S4PL_00116US{
-    .zigbee_models=kModels_S4PL_00116US, .zigbee_models_count=sizeof(kModels_S4PL_00116US)/sizeof(kModels_S4PL_00116US[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="S4PL-00116US", .vendor="Shelly",
@@ -43,6 +44,7 @@ extern const PreparedDefinition kDef_S4PL_00116US{
     .to_zigbee=kTz_S4PL_00116US, .to_zigbee_count=sizeof(kTz_S4PL_00116US)/sizeof(kTz_S4PL_00116US[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_S4PL_00116US, .fingerprints_count=sizeof(kFp_S4PL_00116US)/sizeof(kFp_S4PL_00116US[0]),
 };
 
 }  // namespace zhc::devices::shelly

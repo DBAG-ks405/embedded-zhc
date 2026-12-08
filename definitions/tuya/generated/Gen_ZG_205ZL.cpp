@@ -89,6 +89,11 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_Gen_ZG_205ZL[] = {
+    {"CK-BL702-MWS-01(7016)", "ZGAF-205L"},
+    {"HS205ZL", "HYSYIOT"},
+};
+
 extern const PreparedDefinition kDefGen_ZG_205ZL{
     .zigbee_models=kModelsGen_ZG_205ZL,.zigbee_models_count=sizeof(kModelsGen_ZG_205ZL)/sizeof(kModelsGen_ZG_205ZL[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,
@@ -100,6 +105,7 @@ extern const PreparedDefinition kDefGen_ZG_205ZL{
     .to_zigbee=kTz_Gen_ZG_205ZL,.to_zigbee_count=sizeof(kTz_Gen_ZG_205ZL)/sizeof(kTz_Gen_ZG_205ZL[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_Gen_ZG_205ZL, .fingerprints_count=sizeof(kFp_Gen_ZG_205ZL)/sizeof(kFp_Gen_ZG_205ZL[0]),
 };
 
 namespace {
@@ -120,7 +126,10 @@ extern const PreparedDefinition kDefGen_ZG_205ZL_TS0225{
     .to_zigbee=kTz_Gen_ZG_205ZL,.to_zigbee_count=sizeof(kTz_Gen_ZG_205ZL)/sizeof(kTz_Gen_ZG_205ZL[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_Gen_ZG_205ZL, .fingerprints_count=sizeof(kFp_Gen_ZG_205ZL)/sizeof(kFp_Gen_ZG_205ZL[0]),
 };
+
+constexpr FingerprintPair kFp_Gen_ZG_205ZL_CK[] = { {"HS205ZL", "HYSYIOT"} };
 
 extern const PreparedDefinition kDefGen_ZG_205ZL_CK{
     .zigbee_models=kModelsGen_ZG_205ZL_CK,.zigbee_models_count=sizeof(kModelsGen_ZG_205ZL_CK)/sizeof(kModelsGen_ZG_205ZL_CK[0]),
@@ -133,5 +142,6 @@ extern const PreparedDefinition kDefGen_ZG_205ZL_CK{
     .to_zigbee=kTz_Gen_ZG_205ZL,.to_zigbee_count=sizeof(kTz_Gen_ZG_205ZL)/sizeof(kTz_Gen_ZG_205ZL[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_Gen_ZG_205ZL_CK, .fingerprints_count=sizeof(kFp_Gen_ZG_205ZL_CK)/sizeof(kFp_Gen_ZG_205ZL_CK[0]),
 };
 }

@@ -99,6 +99,21 @@ using ConfigureSleepFn = void (*)(std::uint16_t wait_ms);
 using StateTextFn = bool (*)(std::uint16_t device_index, const char* key,
                              char* out, std::size_t cap);
 
+// Sentinel for `RuntimeContext::transition_ds`: no per-command transition was
+// given. The unit is tenths of a second otherwise.
+inline constexpr std::uint16_t kTransitionUnset = 0xFFFF;
+
+// Attribute reads a Tz converter asks the adapter to issue after its command
+// (z2m's `readAfterWriteTime` / state read-backs): read i is attribute
+// `attr[i]` of `cluster[i]`; the adapter batches same-cluster reads into one
+// frame and sends them `delay_ms` after the command. `count` 0 = none.
+struct TzReadBack {
+    std::uint16_t cluster[2]{};
+    std::uint16_t attr[2]{};
+    std::uint8_t  count{0};
+    std::uint16_t delay_ms{0};
+};
+
 struct RuntimeContext {
     NowMsFn              now_ms;
     LogFn                log;
@@ -135,6 +150,18 @@ struct RuntimeContext {
     // a larger bump (or moving the arena off-stack) needs HW stack profiling.
     char                  ep_scratch[512]{};
     std::uint16_t         ep_scratch_used = 0;
+
+    // Tz path inputs/outputs (see dispatch_to_zigbee).
+    // `transition_ds`: the command's `transition` in tenths of a second, set
+    // by the sender; kTransitionUnset = none.
+    std::uint16_t         transition_ds = kTransitionUnset;
+    // A converter sets this to send its frame on another cluster than its
+    // TzConverter::cluster_id (an on/off fade goes through genLevelCtrl).
+    // 0xFFFF = keep the converter's. Reset before every converter call.
+    std::uint16_t         tz_cluster_override = 0xFFFF;
+    // A converter fills this to request a read-back after the command. Reset
+    // before every converter call; copied into TzDispatchResult on success.
+    TzReadBack            read_back{};
 
     // Copy `len` bytes from `src` into the per-dispatch arena and NUL-
     // terminate. Returns a stable C-string pointer valid until the
@@ -174,6 +201,15 @@ struct RuntimeContext {
     }
 };
 
+// Tz helpers: was a per-command transition given, and its length in tenths
+// of a second (0 when unset, so an encoder can send it unconditionally).
+inline bool transition_specified(const RuntimeContext& ctx) {
+    return ctx.transition_ds != kTransitionUnset;
+}
+inline std::uint16_t transition_time(const RuntimeContext& ctx) {
+    return transition_specified(ctx) ? ctx.transition_ds : std::uint16_t{0};
+}
+
 struct DispatchResult {
     bool any_matched{false};
     FixedPayload<ZHC_FIXED_PAYLOAD_CAP> merged{};
@@ -199,6 +235,7 @@ struct TzDispatchResult {
     std::uint16_t command_id{0};
     std::size_t   frame_size{0};
     std::uint8_t  endpoint{0};   // the converter's TzConverter::endpoint; 0 = caller's
+    TzReadBack    read_back{};   // the converter's read-back request; count 0 = none
 };
 
 // Walk `def.to_zigbee` looking for a TzConverter that claims `key`.

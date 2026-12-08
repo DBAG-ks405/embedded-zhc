@@ -14,7 +14,7 @@ const FzConverter* const kFz_SNZB_03[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr const char* kModels_SNZB_03[] = { "MS01", "MSO1", "SNZB-03", "CK-TLSR8656-SS5-01(7002)", "66666" };
+constexpr const char* kModels_SNZB_03[] = { "MS01", "MSO1", "SNZB-03", "CK-TLSR8656-SS5-01(7002)" };
 
 }  // namespace
 
@@ -37,6 +37,12 @@ constexpr WhiteLabel kWhiteLabels_SNZB_03[] = {
     {"eWeLink","SNZB-03_eWeLink"},
     {"eWeLink","CK-TLSR8656-SS5-01(7002)"},
 };
+constexpr FingerprintPair kFp_SNZB_03[] = {
+    {"MS01", "zbeacon"},  // upstream besisglas/MS01 not ported
+    {"66666", "eWeLink"},
+    {"SNZB-03", "eWeLink"},
+};
+
 extern const PreparedDefinition kDef_SNZB_03{
     .zigbee_models=kModels_SNZB_03, .zigbee_models_count=sizeof(kModels_SNZB_03)/sizeof(kModels_SNZB_03[0]),
     .manufacturer_name_prefix=nullptr,
@@ -48,6 +54,7 @@ extern const PreparedDefinition kDef_SNZB_03{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_SNZB_03, .fingerprints_count=sizeof(kFp_SNZB_03)/sizeof(kFp_SNZB_03[0]),
 };
 
 }  // namespace zhc::devices::sonoff

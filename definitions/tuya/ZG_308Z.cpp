@@ -56,6 +56,8 @@ constexpr const char* kM_tuya[] = { "TS0601" };
 constexpr const char* kN_tuya[] = { "_TZD200_y0rvjm11" };
 }  // namespace
 
+constexpr FingerprintPair kFp_ZG_308Z[] = { {"HS308Z", "HYSYIOT"} };
+
 extern const PreparedDefinition kDef_ZG_308Z{
     .zigbee_models=kM,.zigbee_models_count=sizeof(kM)/sizeof(kM[0]),.manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr,.manufacturer_names_count=0,
@@ -64,7 +66,9 @@ extern const PreparedDefinition kDef_ZG_308Z{
     .white_labels=kWL,.white_labels_count=sizeof(kWL)/sizeof(kWL[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .fingerprints=kFp_ZG_308Z, .fingerprints_count=sizeof(kFp_ZG_308Z)/sizeof(kFp_ZG_308Z[0]),
+};
 
 extern const PreparedDefinition kDef_ZG_308Z_tuya{
     .zigbee_models=kM_tuya,.zigbee_models_count=sizeof(kM_tuya)/sizeof(kM_tuya[0]),.manufacturer_name_prefix=nullptr,
@@ -74,6 +78,8 @@ extern const PreparedDefinition kDef_ZG_308Z_tuya{
     .white_labels=kWL,.white_labels_count=sizeof(kWL)/sizeof(kWL[0]),
     .from_zigbee=FX::fz_list,.from_zigbee_count=FX::fz_count,
     .to_zigbee=FX::tz_list,.to_zigbee_count=FX::tz_count,
-    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr };
+    .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
+    .fingerprints=kFp_ZG_308Z, .fingerprints_count=sizeof(kFp_ZG_308Z)/sizeof(kFp_ZG_308Z[0]),
+};
 
 }  // namespace zhc::devices::tuya

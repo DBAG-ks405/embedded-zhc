@@ -19,7 +19,6 @@ const FzConverter* const kFz_ZB_LTH01[] = {
     &::zhc::generic::kFzIlluminance,
     &::zhc::generic::kFzBattery,
 };
-constexpr const char* kModels_ZB_LTH01[] = { "ZB-LTH01" };
 
 constexpr Expose kExposes_ZB_LTH01[] = {
     {"temperature", ExposeType::Numeric, Access::State, "°C", nullptr, nullptr, 0},
@@ -38,8 +37,10 @@ constexpr BindingSpec kBindings_ZB_LTH01[] = {
 
 }  // namespace
 
+constexpr FingerprintPair kFp_ZB_LTH01[] = { {"ZB-LTH01", "easyiot"} };
+
 extern const PreparedDefinition kDef_ZB_LTH01{
-    .zigbee_models=kModels_ZB_LTH01, .zigbee_models_count=sizeof(kModels_ZB_LTH01)/sizeof(kModels_ZB_LTH01[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="ZB-LTH01", .vendor="Easyiot",
@@ -49,6 +50,7 @@ extern const PreparedDefinition kDef_ZB_LTH01{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindings_ZB_LTH01, .bindings_count=sizeof(kBindings_ZB_LTH01)/sizeof(kBindings_ZB_LTH01[0]),
+    .fingerprints=kFp_ZB_LTH01, .fingerprints_count=sizeof(kFp_ZB_LTH01)/sizeof(kFp_ZB_LTH01[0]),
 };
 
 }  // namespace zhc::devices::easyiot

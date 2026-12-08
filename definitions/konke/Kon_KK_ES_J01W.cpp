@@ -12,12 +12,11 @@
 // msTemperatureMeasurement (0x0402), msRelativeHumidity (0x0405) and
 // msIlluminanceMeasurement (0x0400) decoders + the matching exposes.
 //
-// NOTE on fingerprint: z2m gates modelID "TS0222" to manufacturerName
-// "_TYZB01_fi5yftwv" while leaving "3AFE090103021000" ungated. The matcher's
-// manufacturer gating is whole-def (applies to all zigbee_models), so the
-// "_TYZB01_fi5yftwv" restriction cannot be expressed per-model here without
-// also gating the 3AFE model. Left model-only to match the pre-existing
-// behaviour; see gaps[] for the per-model fingerprint INFRA note.
+// Fingerprint: z2m gates modelID "TS0222" to manufacturerName
+// "_TYZB01_fi5yftwv" (konke.ts:109) and leaves "3AFE090103021000" ungated.
+// manufacturer_names gates the whole def, which would drop the 3AFE model for
+// every other manufacturer, so TS0222 is an exact (modelID, manufacturerName)
+// pair (matcher Pass 0) and only 3AFE090103021000 stays a plain model.
 #include "definitions/_generic/_shared.hpp"
 
 namespace zhc::devices::konke {
@@ -29,7 +28,8 @@ const FzConverter* const kFz_KK_ES_J01W[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr const char* kModels_KK_ES_J01W[] = { "TS0222", "3AFE090103021000" };
+constexpr const char* kModels_KK_ES_J01W[] = { "3AFE090103021000" };
+constexpr FingerprintPair kFp_KK_ES_J01W[] = { {"TS0222", "_TYZB01_fi5yftwv"} };
 
 constexpr Expose kAutoExposes[] = {
     {"temperature", ExposeType::Numeric, Access::State, "\xC2\xB0""C", nullptr, nullptr, 0},
@@ -59,6 +59,7 @@ extern const PreparedDefinition kDef_KK_ES_J01W{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_KK_ES_J01W, .fingerprints_count=sizeof(kFp_KK_ES_J01W)/sizeof(kFp_KK_ES_J01W[0]),
 };
 
 }  // namespace zhc::devices::konke

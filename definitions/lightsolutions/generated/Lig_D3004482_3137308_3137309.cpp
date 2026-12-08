@@ -15,7 +15,6 @@ const TzConverter* const kTz_D3004482_3137308_3137309[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
 };
-constexpr const char* kModels_D3004482_3137308_3137309[] = { "Dimmer-Switch-ZB3.0" };
 
 }  // namespace
 
@@ -32,8 +31,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_D3004482_3137308_3137309[] = { {"Dimmer-Switch-ZB3.0", "Light Solutions"} };
+
 extern const PreparedDefinition kDef_D3004482_3137308_3137309{
-    .zigbee_models=kModels_D3004482_3137308_3137309, .zigbee_models_count=sizeof(kModels_D3004482_3137308_3137309)/sizeof(kModels_D3004482_3137308_3137309[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="3004482/3137308/3137309", .vendor="Lightsolutions",
@@ -43,6 +44,7 @@ extern const PreparedDefinition kDef_D3004482_3137308_3137309{
     .to_zigbee=kTz_D3004482_3137308_3137309, .to_zigbee_count=sizeof(kTz_D3004482_3137308_3137309)/sizeof(kTz_D3004482_3137308_3137309[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_D3004482_3137308_3137309, .fingerprints_count=sizeof(kFp_D3004482_3137308_3137309)/sizeof(kFp_D3004482_3137308_3137309[0]),
 };
 
 }  // namespace zhc::devices::lightsolutions

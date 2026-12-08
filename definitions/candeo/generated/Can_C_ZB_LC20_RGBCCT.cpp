@@ -22,7 +22,6 @@ const TzConverter* const kTz_C_ZB_LC20_RGBCCT[] = {
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzPowerOnBehavior1
 };
-constexpr const char* kModels_C_ZB_LC20_RGBCCT[] = { "C-ZB-LC20-RGBCCT", "C-ZB-LC20v2-RGBCCT" };
 
 constexpr Expose kAutoExposes[] = {
     {"state",             ExposeType::Binary,  Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -43,8 +42,13 @@ constexpr BindingSpec kAutoBindings[] = {
 
 }  // namespace
 
+constexpr FingerprintPair kFp_C_ZB_LC20_RGBCCT[] = {
+    {"C-ZB-LC20-RGBCCT", "Candeo"},
+    {"C-ZB-LC20v2-RGBCCT", "Candeo"},
+};
+
 extern const PreparedDefinition kDef_C_ZB_LC20_RGBCCT{
-    .zigbee_models=kModels_C_ZB_LC20_RGBCCT, .zigbee_models_count=sizeof(kModels_C_ZB_LC20_RGBCCT)/sizeof(kModels_C_ZB_LC20_RGBCCT[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="C-ZB-LC20-RGBCCT", .vendor="Candeo",
@@ -54,6 +58,7 @@ extern const PreparedDefinition kDef_C_ZB_LC20_RGBCCT{
     .to_zigbee=kTz_C_ZB_LC20_RGBCCT, .to_zigbee_count=sizeof(kTz_C_ZB_LC20_RGBCCT)/sizeof(kTz_C_ZB_LC20_RGBCCT[0]),
     .configure=nullptr, .on_event=nullptr,
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_C_ZB_LC20_RGBCCT, .fingerprints_count=sizeof(kFp_C_ZB_LC20_RGBCCT)/sizeof(kFp_C_ZB_LC20_RGBCCT[0]),
 };
 
 }  // namespace zhc::devices::candeo

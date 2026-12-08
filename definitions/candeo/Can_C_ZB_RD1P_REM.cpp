@@ -14,9 +14,6 @@ const FzConverter* const kFz_C_ZB_RD1P_REM[] = {
     &::zhc::candeo::kFzRd1pKnobPress,
     &::zhc::candeo::kFzRd1pKnobRotation
 };
-constexpr const char* kModels_C_ZB_RD1P_REM[] = {
-    "C-ZB-RD1P-REM", "C-ZB-RD1Pv2-REM",
-};
 
 constexpr Expose kAutoExposes[] = {
     {"energy",            ExposeType::Numeric, Access::State,    "kWh",   nullptr, nullptr, 0},
@@ -37,8 +34,13 @@ constexpr ::zhc::EndpointLabel kEndpoints_C_ZB_RD1P_REM[] = { {"l1", 1}, {"l2", 
 
 }  // namespace
 
+constexpr FingerprintPair kFp_C_ZB_RD1P_REM[] = {
+    {"C-ZB-RD1P-REM", "Candeo"},
+    {"C-ZB-RD1Pv2-REM", "Candeo"},
+};
+
 extern const PreparedDefinition kDef_C_ZB_RD1P_REM{
-    .zigbee_models=kModels_C_ZB_RD1P_REM, .zigbee_models_count=sizeof(kModels_C_ZB_RD1P_REM)/sizeof(kModels_C_ZB_RD1P_REM[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="C-ZB-RD1P-REM", .vendor="Candeo",
@@ -50,6 +52,7 @@ extern const PreparedDefinition kDef_C_ZB_RD1P_REM{
     .bindings=kAutoBindings, .bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
     .endpoint_map       = kEndpoints_C_ZB_RD1P_REM,
     .endpoint_map_count = sizeof(kEndpoints_C_ZB_RD1P_REM)/sizeof(kEndpoints_C_ZB_RD1P_REM[0]),
+    .fingerprints=kFp_C_ZB_RD1P_REM, .fingerprints_count=sizeof(kFp_C_ZB_RD1P_REM)/sizeof(kFp_C_ZB_RD1P_REM[0]),
 };
 
 }  // namespace zhc::devices::candeo

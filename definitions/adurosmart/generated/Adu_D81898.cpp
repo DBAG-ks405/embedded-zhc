@@ -10,13 +10,18 @@
 namespace zhc::devices::adurosmart {
 namespace {
 
-constexpr const char* kModels_D81898[] = { "ONOFFRELAY" };
 
 }  // namespace
 
+constexpr FingerprintPair kFp_D81898[] = {
+    {"ONOFFRELAY", "AduroSmart ERIA"},
+    {"ONOFFRELAY", "ERIA"},
+    {"ONOFFRELAY", "AduroSmart Eria"},
+};
+
 extern const PreparedDefinition kDef_D81898{
-    .zigbee_models=kModels_D81898,
-    .zigbee_models_count=sizeof(kModels_D81898)/sizeof(kModels_D81898[0]),
+    .zigbee_models=nullptr,
+    .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="81898", .vendor="Adurosmart",
@@ -27,6 +32,7 @@ extern const PreparedDefinition kDef_D81898{
     .to_zigbee=kTzAduOnOff, .to_zigbee_count=kTzAduOnOffCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsAduOnOff, .bindings_count=kBindingsAduOnOffCount,
+    .fingerprints=kFp_D81898, .fingerprints_count=sizeof(kFp_D81898)/sizeof(kFp_D81898[0]),
 };
 
 }  // namespace zhc::devices::adurosmart

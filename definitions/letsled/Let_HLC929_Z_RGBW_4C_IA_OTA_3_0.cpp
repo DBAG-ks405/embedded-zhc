@@ -23,7 +23,6 @@ const TzConverter* const kTz_HLC929_Z_RGBW_4C_IA_OTA_3_0[] = {
     &::zhc::generic::kTzColorTemp,
     &::zhc::generic::kTzColor,
 };
-constexpr const char* kModels_HLC929_Z_RGBW_4C_IA_OTA_3_0[] = { "RGBW Down Light" };
 
 }  // namespace
 
@@ -46,8 +45,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end hand-curated block ---
 
+constexpr FingerprintPair kFp_HLC929_Z_RGBW_4C_IA_OTA_3_0[] = { {"RGBW Down Light", "Letsleds China"} };
+
 extern const PreparedDefinition kDef_HLC929_Z_RGBW_4C_IA_OTA_3_0{
-    .zigbee_models=kModels_HLC929_Z_RGBW_4C_IA_OTA_3_0, .zigbee_models_count=sizeof(kModels_HLC929_Z_RGBW_4C_IA_OTA_3_0)/sizeof(kModels_HLC929_Z_RGBW_4C_IA_OTA_3_0[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="HLC929-Z-RGBW-4C-IA-OTA-3.0", .vendor="Letsled",
@@ -57,6 +58,7 @@ extern const PreparedDefinition kDef_HLC929_Z_RGBW_4C_IA_OTA_3_0{
     .to_zigbee=kTz_HLC929_Z_RGBW_4C_IA_OTA_3_0, .to_zigbee_count=sizeof(kTz_HLC929_Z_RGBW_4C_IA_OTA_3_0)/sizeof(kTz_HLC929_Z_RGBW_4C_IA_OTA_3_0[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_HLC929_Z_RGBW_4C_IA_OTA_3_0, .fingerprints_count=sizeof(kFp_HLC929_Z_RGBW_4C_IA_OTA_3_0)/sizeof(kFp_HLC929_Z_RGBW_4C_IA_OTA_3_0[0]),
 };
 
 }  // namespace zhc::devices::letsled

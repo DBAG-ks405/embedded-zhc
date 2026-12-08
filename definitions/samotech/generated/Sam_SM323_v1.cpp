@@ -15,7 +15,6 @@ const TzConverter* const kTz_SM323_v1[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
 };
-constexpr const char* kModels_SM323_v1[] = { "Dimmer-Switch-ZB3.0" };
 
 }  // namespace
 
@@ -32,8 +31,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_SM323_v1[] = { {"Dimmer-Switch-ZB3.0", "Samotech"} };
+
 extern const PreparedDefinition kDef_SM323_v1{
-    .zigbee_models=kModels_SM323_v1, .zigbee_models_count=sizeof(kModels_SM323_v1)/sizeof(kModels_SM323_v1[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="SM323_v1", .vendor="Samotech",
@@ -43,6 +44,7 @@ extern const PreparedDefinition kDef_SM323_v1{
     .to_zigbee=kTz_SM323_v1, .to_zigbee_count=sizeof(kTz_SM323_v1)/sizeof(kTz_SM323_v1[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_SM323_v1, .fingerprints_count=sizeof(kFp_SM323_v1)/sizeof(kFp_SM323_v1[0]),
 };
 
 }  // namespace zhc::devices::samotech

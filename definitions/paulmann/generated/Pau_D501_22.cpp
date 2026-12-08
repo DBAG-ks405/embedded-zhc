@@ -8,11 +8,15 @@
 
 namespace zhc::devices::paulmann {
 namespace {
-constexpr const char* kModels_D501_22[] = { "Dimmable Light", "Dimmable Light " };
 }  // namespace
 
+constexpr FingerprintPair kFp_D501_22[] = {
+    {"Dimmable Light", "Paulmann lamp"},
+    {"Dimmable Light ", "Paulmann lamp "},
+};
+
 extern const PreparedDefinition kDef_D501_22{
-    .zigbee_models=kModels_D501_22, .zigbee_models_count=sizeof(kModels_D501_22)/sizeof(kModels_D501_22[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="501.22", .vendor="Paulmann",
@@ -22,6 +26,7 @@ extern const PreparedDefinition kDef_D501_22{
     .to_zigbee=kTzPaulmannLight, .to_zigbee_count=kTzPaulmannLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsPaulmannLight, .bindings_count=kBindingsPaulmannLightCount,
+    .fingerprints=kFp_D501_22, .fingerprints_count=sizeof(kFp_D501_22)/sizeof(kFp_D501_22[0]),
 };
 
 }  // namespace zhc::devices::paulmann

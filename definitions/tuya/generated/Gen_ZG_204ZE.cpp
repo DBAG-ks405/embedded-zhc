@@ -57,6 +57,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_Gen_ZG_204ZE[] = { {"CK-BL702-MWS-01(7016)", "ZG-204ZE"} };
+
 extern const PreparedDefinition kDefGen_ZG_204ZE{
     .zigbee_models=kModelsGen_ZG_204ZE,.zigbee_models_count=1,
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,
@@ -68,5 +70,6 @@ extern const PreparedDefinition kDefGen_ZG_204ZE{
     .to_zigbee=kTz_Gen_ZG_204ZE,.to_zigbee_count=sizeof(kTz_Gen_ZG_204ZE)/sizeof(kTz_Gen_ZG_204ZE[0]),
     .configure=::zhc::tuya::extend::tuya_base_configure(),.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_Gen_ZG_204ZE, .fingerprints_count=sizeof(kFp_Gen_ZG_204ZE)/sizeof(kFp_Gen_ZG_204ZE[0]),
 };
 }

@@ -75,6 +75,10 @@ bool fz_color_temperature(const DecodedMessage& msg,
 
 extern const FzConverter kFzColorTemperature;
 
+// z2m `color_temp_startup` (lightingColorCtrl attr 0x4010
+// startUpColorTemperature) report decoder.
+extern const FzConverter kFzColorTempStartup;
+
 // lightingColorCtrl color report decoder. Handles every attribute
 // flavour z2m's `fz.color_colortemp` covers in one converter:
 //   attr 0x0000 currentHue            (u8 [0,254])  → "hue"
@@ -588,6 +592,14 @@ extern const FzConverter kFzLock;
 //   Value::Bool        — true → 0x01 on, false → 0x00 off
 //   Value::StringRef   — "ON" / "OFF" / "TOGGLE" (case-sensitive; z2m
 //                        sends uppercase)
+//
+// With a `transition` (RuntimeContext::transition_ds), or after an OFF that had
+// one, on a light whose definition writes `brightness` on genLevelCtrl, on/off
+// is a fade (z2m tz.light_onoff_brightness): moveToLevelWithOnOff on cluster
+// 0x0008 (ctx.tz_cluster_override), to level 0 for OFF and back to the
+// brightness the light had for ON. The remembered level and the "turned off
+// with a transition" flag are one slot per device (a multi-endpoint light keeps
+// plain genOnOff). Without a transition this is the plain genOnOff command.
 bool tz_on_off(std::string_view key,
                 const Value& input,
                 const TzConverter& self,
@@ -600,8 +612,9 @@ extern const TzConverter kTzOnOff;
 
 // genLevelCtrl (0x0008) "brightness" setter. Emits the
 // `moveToLevelWithOnOff` (0x04) command so the device wakes from off
-// when a non-zero brightness arrives. `transition_time` is fixed at 0
-// in v1; per-device curves can override via `user_config` later.
+// when a non-zero brightness arrives. The command's `transition`
+// (RuntimeContext::transition_ds, tenths of a second) is its transition time;
+// 0 when none was given.
 //
 // Accepts `Value::Uint` 0-254, and 255 sent as 254 (z2m
 // tz.light_onoff_brightness); a `Value::Float` rounds to the nearest level
@@ -687,6 +700,33 @@ bool tz_color(std::string_view key,
                std::size_t& out_size);
 
 extern const TzConverter kTzColor;
+
+// z2m light setters beyond on/off + brightness + colour (light parity). Each
+// is declared here and defined in definitions/_generic/_shared.cpp:
+//   kTzColorEnhancedHue   kTzColor, hs writes as enhancedMoveToHueAndSaturation (0x43)
+//   kTzColorTempStartup   color_temp_startup: write startUpColorTemperature (0x4010)
+//   kTzBrightnessMove     genLevelCtrl move / moveWithOnOff
+//   kTzBrightnessStep     genLevelCtrl step / stepWithOnOff
+//   kTzColorTempMove      lightingColorCtrl moveColorTemp
+//   kTzColorTempStep      lightingColorCtrl stepColorTemp
+//   kTzHueSatMove         lightingColorCtrl moveHue / moveSaturation
+//   kTzHueSatStep         lightingColorCtrl stepHue / stepSaturation
+// The move / step / hue-sat ones claim several keys (wildcard `key`, each
+// encoder abstains on the others'), send optionsMask = optionsOverride = 0 as
+// z2m does, and refuse NaN, out-of-range and wrongly typed values (the caller
+// then gets "no converter"). Numbers are Uint / Int / Float (rounded); the
+// words are "stop", and for color_temp_move "release" / "up" / "down" / "0" /
+// "1". A transition is the command's `transition` (transition_ds). They ask for
+// z2m's attribute read-backs through RuntimeContext::read_back. Rates and
+// limits are z2m toZigbee.ts' (see the comments in _shared.cpp).
+extern const TzConverter kTzColorEnhancedHue;
+extern const TzConverter kTzColorTempStartup;
+extern const TzConverter kTzBrightnessMove;
+extern const TzConverter kTzBrightnessStep;
+extern const TzConverter kTzColorTempMove;
+extern const TzConverter kTzColorTempStep;
+extern const TzConverter kTzHueSatMove;
+extern const TzConverter kTzHueSatStep;
 
 // What a definition does with `color_hex` ("#rrggbb"): `read` when it decodes
 // colour (kFzColor), `write` when it wires kTzColor; the two are independent

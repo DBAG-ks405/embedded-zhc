@@ -19,7 +19,6 @@ const FzConverter* const kFz_SBRC_005B_B[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr const char* kModels_SBRC_005B_B[] = { "BLU Remote Control ZB" };
 
 }  // namespace
 
@@ -38,8 +37,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_SBRC_005B_B[] = { {"BLU Remote Control ZB", "Shelly"} };
+
 extern const PreparedDefinition kDef_SBRC_005B_B{
-    .zigbee_models=kModels_SBRC_005B_B, .zigbee_models_count=sizeof(kModels_SBRC_005B_B)/sizeof(kModels_SBRC_005B_B[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="SBRC-005B-B", .vendor="Shelly",
@@ -49,6 +50,7 @@ extern const PreparedDefinition kDef_SBRC_005B_B{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_SBRC_005B_B, .fingerprints_count=sizeof(kFp_SBRC_005B_B)/sizeof(kFp_SBRC_005B_B[0]),
 };
 
 }  // namespace zhc::devices::shelly

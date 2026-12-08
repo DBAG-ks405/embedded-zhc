@@ -15,7 +15,6 @@ const TzConverter* const kTz_D4503145[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
 };
-constexpr const char* kModels_D4503145[] = { "DIMMER" };
 
 }  // namespace
 
@@ -32,8 +31,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_D4503145[] = { {"DIMMER", "NorLum Dim OP"} };
+
 extern const PreparedDefinition kDef_D4503145{
-    .zigbee_models=kModels_D4503145, .zigbee_models_count=sizeof(kModels_D4503145)/sizeof(kModels_D4503145[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="4503145", .vendor="Ctm",
@@ -43,6 +44,7 @@ extern const PreparedDefinition kDef_D4503145{
     .to_zigbee=kTz_D4503145, .to_zigbee_count=sizeof(kTz_D4503145)/sizeof(kTz_D4503145[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_D4503145, .fingerprints_count=sizeof(kFp_D4503145)/sizeof(kFp_D4503145[0]),
 };
 
 }  // namespace zhc::devices::ctm

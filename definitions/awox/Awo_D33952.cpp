@@ -41,7 +41,7 @@ const FzConverter* const kFz_D33952[] = {
     &::zhc::generic::kFzCommandRecall,
     &::zhc::generic::kFzCommandStepColorTemp,
 };
-constexpr const char* kModels_D33952[] = { "ERCU_Zm", "TLSR82xx" };
+constexpr const char* kModels_D33952[] = { "ERCU_Zm" };
 
 static constexpr const char* kActionOpts_Awo_D33952[] = {"on", "off", "red", "refresh", "refresh_colored", "blue", "yellow", "green", "brightness_step_up", "brightness_step_down", "brightness_move_up", "brightness_move_down", "brightness_stop", "recall_1", "color_temperature_step_up", "color_temperature_step_down", "color_blue", "color_green", "color_yellow", "color_red", "color_temp_warm", "color_temp_cold", "light_movement", "refresh", "recall_1", "recall_2"};
 constexpr Expose kAutoExposes[] = {
@@ -54,6 +54,8 @@ constexpr BindingSpec kAutoBindings[] = {
 
 }  // namespace
 
+constexpr FingerprintPair kFp_D33952[] = { {"TLSR82xx", "AwoX"} };
+
 extern const PreparedDefinition kDef_D33952{
     .zigbee_models=kModels_D33952, .zigbee_models_count=sizeof(kModels_D33952)/sizeof(kModels_D33952[0]),
     .manufacturer_name_prefix=nullptr,
@@ -65,6 +67,7 @@ extern const PreparedDefinition kDef_D33952{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_D33952, .fingerprints_count=sizeof(kFp_D33952)/sizeof(kFp_D33952[0]),
 };
 
 }  // namespace zhc::devices::awox

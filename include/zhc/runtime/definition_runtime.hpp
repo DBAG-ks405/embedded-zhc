@@ -29,6 +29,10 @@ const PreparedDefinition* find_definition_by_model(
 // Extended resolver that also consults `manufacturer_name`.
 //
 // Match rules, in order:
+//   0. A def whose `fingerprints` hold the exact (model_id,
+//      manufacturer_name) pair wins before everything below, first in
+//      registry order. Needs a non-null `manufacturer_name`. A def may
+//      carry only pairs (`zigbee_models` null, count 0).
 //   1. zigbee_models exact-match on `model_id`. Skip on miss.
 //   2. If the candidate has neither `manufacturer_name_prefix` nor
 //      `manufacturer_names`, the zigbeeModel match alone wins.

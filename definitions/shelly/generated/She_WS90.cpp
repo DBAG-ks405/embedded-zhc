@@ -85,7 +85,6 @@ const FzConverter* const kFz_WS90[] = {
     &kFzIlluminance,
 };
 
-constexpr const char* kModels_WS90[] = { "Ecowitt WS90" };
 
 }  // namespace
 
@@ -109,8 +108,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_WS90[] = { {"Ecowitt WS90", "Shelly"} };
+
 extern const PreparedDefinition kDef_WS90{
-    .zigbee_models=kModels_WS90, .zigbee_models_count=sizeof(kModels_WS90)/sizeof(kModels_WS90[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="WS90", .vendor="Shelly",
@@ -120,6 +121,7 @@ extern const PreparedDefinition kDef_WS90{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_WS90, .fingerprints_count=sizeof(kFp_WS90)/sizeof(kFp_WS90[0]),
 };
 
 }  // namespace zhc::devices::shelly

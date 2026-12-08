@@ -1,0 +1,17 @@
+# Cross-vendor plain modelIDs that zigbee-herdsman-converters v26.139.0 itself
+# lists on defs of different vendors (checked by audit_collisions.py).
+# Format: modelID<TAB>reason, one per line; blank lines and # comments are ignored.
+# The reason names the upstream defs (src/devices/<file>.ts:<line>) and the key z2m
+# uses to tell them apart. The hub matches on modelID + manufacturerName only, so a
+# key it cannot see leaves the modelID plain on each def that carries it.
+# An entry that no longer collides fails the audit (stale): delete it.
+Dimmer-Switch-ZB3.0	z2m: Candeo C210 (candeo.ts:493) and Ecodim Eco-Dim.07/Eco-Dim.10 (ecodim.ts:52) both fingerprint Dimmer-Switch-ZB3.0; told apart only by manufacturerID (4098 vs 4714)
+GreenPower_2	z2m: EnOcean PTM 215Z/PTM 215ZE (enocean.ts:137,175), LED Trading 9133 (led_trading.ts:38), Legrand ZLGP17/ZLGP18 (legrand.ts:663), Philips 8718696743133 (philips.ts:3971) and Sunricher SR-ZGP2801K2-DIM/K4-DIM/K-5C (sunricher.ts:2365,2377,2393) all fingerprint GreenPower_2; told apart only by an ieeeAddr regex
+GreenPower_254	z2m: Legrand ZLGP14/ZLGP15/ZLGP16 (legrand.ts:642), Schneider Electric A9MEM1570 (schneider_electric.ts:3744) and ELKO EKO01825 (schneider_electric.ts:4485) all fingerprint GreenPower_254; told apart only by an ieeeAddr regex
+HK-SL-RELAY-A	z2m: Sunricher SR-ZG9100A-S lists it in zigbeeModel (sunricher.ts:2303) and Vesternet VES-ZB-SWI-005 fingerprints it (vesternet.ts:150-151); told apart only by softwareBuildID (2.5.3_r47, 2.9.2_r54)
+HK-ZCC-A	z2m: Sunricher SR-ZG9080A lists it in zigbeeModel (sunricher.ts:2349) and Vesternet VES-ZB-MOT-019 fingerprints it (vesternet.ts:75); told apart only by softwareBuildID (2.5.3_r48)
+ON/OFF -M	z2m: Sunricher ZG9101SAC-HP-Switch-B lists it in zigbeeModel (sunricher.ts:2186) and Vesternet VES-ZB-HLD-017 fingerprints it (vesternet.ts:51-53); told apart only by softwareBuildID (2.9.2_r54, 2.9.2_r55, 2.9.2_r56)
+TLSR82xx	z2m: EGLO 99106 (eglo.ts:308) and TNCE TNCE_CLIMATE (tnce.ts:10) both fingerprint TLSR82xx; told apart only by endpoints (deviceID 263 vs 770) and manufacturerID 4417 vs manufacturerName TELINK
+ZG2833K4_EU06	z2m: ROBB ROB_200-008-0 lists it in zigbeeModel (robb.ts:274) and Vesternet VES-ZB-WAL-011 fingerprints it (vesternet.ts:238-239); told apart only by softwareBuildID (2.5.3_r20, 2.7.6_r25)
+ZG2833K8_EU05	z2m: Sunricher SR-ZG9001K8-DIM lists it in zigbeeModel (sunricher.ts:1042) and Vesternet VES-ZB-WAL-012 fingerprints it (vesternet.ts:273-275); told apart only by softwareBuildID (2.5.3_r20, 2.7.6_r25, 2.7.6_r27)
+ZGRC-KEY-013	z2m: Sunricher SR-ZG9001K12-DIM-Z4 lists it in zigbeeModel (sunricher.ts:2128) and Vesternet VES-ZB-REM-013 fingerprints it (vesternet.ts:92-94); told apart only by softwareBuildID (2.5.3_r20, 2.7.6_r25, 2.7.6_r27)

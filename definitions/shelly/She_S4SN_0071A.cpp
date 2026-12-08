@@ -28,7 +28,6 @@ const FzConverter* const kFz_S4SN_0071A[] = {
     &::zhc::generic::kFzIasWaterLeakAlarm,
 };
 
-constexpr const char* kModels_S4SN_0071A[] = { "Flood", "Flood S" };
 
 constexpr WhiteLabel kWhiteLabels_S4SN_0071A[] = {
     {"Shelly", "S4SN-0071Z"},   // Flood S Gen 4, modelID "Flood S"
@@ -51,8 +50,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_S4SN_0071A[] = { {"Flood", "Shelly"}, {"Flood S", "Shelly"} };
+
 extern const PreparedDefinition kDef_S4SN_0071A{
-    .zigbee_models=kModels_S4SN_0071A, .zigbee_models_count=sizeof(kModels_S4SN_0071A)/sizeof(kModels_S4SN_0071A[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="S4SN-0071A", .vendor="Shelly",
@@ -62,6 +63,7 @@ extern const PreparedDefinition kDef_S4SN_0071A{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_S4SN_0071A, .fingerprints_count=sizeof(kFp_S4SN_0071A)/sizeof(kFp_S4SN_0071A[0]),
 };
 
 }  // namespace zhc::devices::shelly

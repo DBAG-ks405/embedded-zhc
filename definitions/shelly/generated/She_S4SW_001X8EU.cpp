@@ -28,6 +28,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_S4SW_001X8EU[] = { {"1", "Shelly"} };
+
 extern const PreparedDefinition kDef_S4SW_001X8EU{
     .zigbee_models=kModels_S4SW_001X8EU, .zigbee_models_count=sizeof(kModels_S4SW_001X8EU)/sizeof(kModels_S4SW_001X8EU[0]),
     .manufacturer_name_prefix=nullptr,
@@ -39,6 +41,7 @@ extern const PreparedDefinition kDef_S4SW_001X8EU{
     .to_zigbee=kTz_S4SW_001X8EU, .to_zigbee_count=sizeof(kTz_S4SW_001X8EU)/sizeof(kTz_S4SW_001X8EU[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_S4SW_001X8EU, .fingerprints_count=sizeof(kFp_S4SW_001X8EU)/sizeof(kFp_S4SW_001X8EU[0]),
 };
 
 }  // namespace zhc::devices::shelly

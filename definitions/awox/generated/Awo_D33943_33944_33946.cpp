@@ -9,9 +9,11 @@
 namespace zhc::devices::awox {
 namespace {
 
-constexpr const char* kModels_D33943_33944_33946[] = { "ESMLzm_c5_GU10", "TLSR82xx" };
+constexpr const char* kModels_D33943_33944_33946[] = { "ESMLzm_c5_GU10" };
 
 }  // namespace
+
+constexpr FingerprintPair kFp_D33943_33944_33946[] = { {"TLSR82xx", "AwoX"} };
 
 extern const PreparedDefinition kDef_D33943_33944_33946{
     .zigbee_models=kModels_D33943_33944_33946,
@@ -26,6 +28,7 @@ extern const PreparedDefinition kDef_D33943_33944_33946{
     .to_zigbee=kTzAwoxColorCTLight, .to_zigbee_count=kTzAwoxColorCTLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsAwoxColorCTLight, .bindings_count=kBindingsAwoxColorCTLightCount,
+    .fingerprints=kFp_D33943_33944_33946, .fingerprints_count=sizeof(kFp_D33943_33944_33946)/sizeof(kFp_D33943_33944_33946[0]),
 };
 
 }  // namespace zhc::devices::awox

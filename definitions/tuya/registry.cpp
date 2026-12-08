@@ -511,7 +511,6 @@ extern const PreparedDefinition kDefGen__TZE200_2dpplnsn;
 extern const PreparedDefinition kDefGen__TZE200_2imwyigp;
 extern const PreparedDefinition kDefGen__TZE200_2m38mh6k;
 extern const PreparedDefinition kDefGen__TZE200_2odrmqwq;
-extern const PreparedDefinition kDefGen__TZE200_2se8efxh;
 extern const PreparedDefinition kDefGen__TZE200_2vfxweng;
 extern const PreparedDefinition kDefGen__TZE200_3p5ydos3;
 extern const PreparedDefinition kDefGen__TZE200_3ylew7b4;
@@ -531,7 +530,6 @@ extern const PreparedDefinition kDefGen__TZE200_7yoranx2;
 extern const PreparedDefinition kDefGen__TZE200_86nbew0j;
 extern const PreparedDefinition kDefGen__TZE200_8eazvzo6;
 extern const PreparedDefinition kDefGen__TZE200_8ply8mjj;
-extern const PreparedDefinition kDefGen__TZE200_9cqcpkgb;
 extern const PreparedDefinition kDefGen__TZE200_9cxuhakf;
 extern const PreparedDefinition kDefGen__TZE200_9i9dt8is;
 extern const PreparedDefinition kDefGen__TZE200_9p5xmj5r;
@@ -589,7 +587,6 @@ extern const PreparedDefinition kDefGen__TZE200_fsow0qsk;
 extern const PreparedDefinition kDefGen__TZE200_g5wdnuow;
 extern const PreparedDefinition kDefGen__TZE200_g5xqosu7;
 extern const PreparedDefinition kDefGen__TZE200_g9a3awaj;
-extern const PreparedDefinition kDefGen__TZE200_ga1maeof;
 extern const PreparedDefinition kDefGen__TZE200_gaj531w3;
 extern const PreparedDefinition kDefGen__TZE200_gbagoilo;
 extern const PreparedDefinition kDefGen__TZE200_ggev5fsl;
@@ -645,7 +642,6 @@ extern const PreparedDefinition kDefTZE200_mja3fuja;
 extern const PreparedDefinition kDef_TZE200_mlglxwp3;
 extern const PreparedDefinition kDefGen__TZE200_mp902om5;
 extern const PreparedDefinition kDefGen__TZE200_mwvfvw8g;
-extern const PreparedDefinition kDefGen__TZE200_myd45weu;
 extern const PreparedDefinition kDefGen__TZE200_n1aauwb4;
 extern const PreparedDefinition kDefGen__TZE200_npj9bug3;
 extern const PreparedDefinition kDefGen__TZE200_nslr42tt;
@@ -876,7 +872,6 @@ extern const PreparedDefinition kDefGen__TZE204_mul9abs3;
 extern const PreparedDefinition kDefGen__TZE204_muvkrjr5;
 extern const PreparedDefinition kDefGen__TZE204_mvtclclq;
 extern const PreparedDefinition kDef__TZE204_mwomyz5n;
-extern const PreparedDefinition kDefGen__TZE204_myd45weu;
 extern const PreparedDefinition kDefGen__TZE204_n9ctkb6j;
 extern const PreparedDefinition kDefGen__TZE204_nbkshs6k;
 extern const PreparedDefinition kDefGen__TZE204_ncti2pro;
@@ -958,7 +953,6 @@ extern const PreparedDefinition kDefGen__TZE284_1lvln0x6;
 extern const PreparedDefinition kDefGen__TZE284_1wnh8bqp;
 extern const PreparedDefinition kDefGen__TZE284_2baujqot;
 extern const PreparedDefinition kDefGen__TZE284_2gi1hy8s;
-extern const PreparedDefinition kDefGen__TZE284_2se8efxh;
 extern const PreparedDefinition kDefGen__TZE284_33bwcga2;
 extern const PreparedDefinition kDefGen__TZE284_3regm3h6;
 extern const PreparedDefinition kDefGen__TZE284_3urschql;
@@ -1048,7 +1042,6 @@ extern const PreparedDefinition kDefGen__TZE284_mrffaamu;
 extern const PreparedDefinition kDefGen__TZE284_mul9abs3;
 extern const PreparedDefinition kDefGen__TZE284_mvtclclq;
 extern const PreparedDefinition kDefGen__TZE284_mxujdmxo;
-extern const PreparedDefinition kDefGen__TZE284_myd45weu;
 extern const PreparedDefinition kDef__TZE284_nbv4tdaz;
 extern const PreparedDefinition kDefGen__TZE284_nhgdf6qr;
 extern const PreparedDefinition kDefGen__TZE284_nj7sfid2;
@@ -1058,7 +1051,6 @@ extern const PreparedDefinition kDefGen__TZE284_ny94onlb;
 extern const PreparedDefinition kDefGen__TZE284_o3x45p96;
 extern const PreparedDefinition kDefGen__TZE284_o9ofysmo;
 extern const PreparedDefinition kDefGen__TZE284_ogx8u5z6;
-extern const PreparedDefinition kDefGen__TZE284_oitavov2;
 extern const PreparedDefinition kDefGen__TZE284_ozf4e02o;
 extern const PreparedDefinition kDefGen__TZE284_p3dbf6qs;
 extern const PreparedDefinition kDefGen__TZE284_pcdmj88b;
@@ -1157,7 +1149,6 @@ extern const PreparedDefinition kDefTS0210;
 extern const PreparedDefinition kDefTS0211;
 extern const PreparedDefinition kDefTS0215A;
 extern const PreparedDefinition kDefTS0218;
-extern const PreparedDefinition kDefTS0219;
 extern const PreparedDefinition kDefTS0222;
 extern const PreparedDefinition kDefTS030F;
 extern const PreparedDefinition kDefTS0501A;
@@ -2045,7 +2036,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_2imwyigp,
     &kDefGen__TZE200_2m38mh6k,
     &kDefGen__TZE200_2odrmqwq,
-    &kDefGen__TZE200_2se8efxh,
     &kDefGen__TZE200_2vfxweng,
     &kDefGen__TZE200_3p5ydos3,
     &kDefGen__TZE200_3ylew7b4,
@@ -2065,7 +2055,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_86nbew0j,
     &kDefGen__TZE200_8eazvzo6,
     &kDefGen__TZE200_8ply8mjj,
-    &kDefGen__TZE200_9cqcpkgb,
     &kDefGen__TZE200_9cxuhakf,
     &kDefGen__TZE200_9i9dt8is,
     &kDefGen__TZE200_9p5xmj5r,
@@ -2123,7 +2112,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE200_g5wdnuow,
     &kDefGen__TZE200_g5xqosu7,
     &kDefGen__TZE200_g9a3awaj,
-    &kDefGen__TZE200_ga1maeof,
     &kDefGen__TZE200_gaj531w3,
     &kDefGen__TZE200_gbagoilo,
     &kDefGen__TZE200_ggev5fsl,
@@ -2179,7 +2167,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDef_TZE200_mlglxwp3,
     &kDefGen__TZE200_mp902om5,
     &kDefGen__TZE200_mwvfvw8g,
-    &kDefGen__TZE200_myd45weu,
     &kDefGen__TZE200_n1aauwb4,
     &kDefGen__TZE200_npj9bug3,
     &kDefGen__TZE200_nslr42tt,
@@ -2410,7 +2397,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE204_muvkrjr5,
     &kDefGen__TZE204_mvtclclq,
     &kDef__TZE204_mwomyz5n,
-    &kDefGen__TZE204_myd45weu,
     &kDefGen__TZE204_n9ctkb6j,
     &kDefGen__TZE204_nbkshs6k,
     &kDefGen__TZE204_ncti2pro,
@@ -2492,7 +2478,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE284_1wnh8bqp,
     &kDefGen__TZE284_2baujqot,
     &kDefGen__TZE284_2gi1hy8s,
-    &kDefGen__TZE284_2se8efxh,
     &kDefGen__TZE284_33bwcga2,
     &kDefGen__TZE284_3regm3h6,
     &kDefGen__TZE284_3urschql,
@@ -2582,7 +2567,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE284_mul9abs3,
     &kDefGen__TZE284_mvtclclq,
     &kDefGen__TZE284_mxujdmxo,
-    &kDefGen__TZE284_myd45weu,
     &kDef__TZE284_nbv4tdaz,
     &kDefGen__TZE284_nhgdf6qr,
     &kDefGen__TZE284_nj7sfid2,
@@ -2592,7 +2576,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefGen__TZE284_o3x45p96,
     &kDefGen__TZE284_o9ofysmo,
     &kDefGen__TZE284_ogx8u5z6,
-    &kDefGen__TZE284_oitavov2,
     &kDefGen__TZE284_ozf4e02o,
     &kDefGen__TZE284_p3dbf6qs,
     &kDefGen__TZE284_pcdmj88b,
@@ -2691,7 +2674,6 @@ extern const PreparedDefinition* const kTuyaRegistry[] = {
     &kDefTS0211,
     &kDefTS0215A,
     &kDefTS0218,
-    &kDefTS0219,
     &kDefTS0222,
     &kDefTS030F,
     &kDefTS0501A,

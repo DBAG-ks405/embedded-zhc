@@ -16,7 +16,6 @@ const TzConverter* const kTz_SR_ZG9040A_ZG9041A_D[] = {
     &::zhc::generic::kTzOnOff,
     &::zhc::generic::kTzBrightness,
 };
-constexpr const char* kModels_SR_ZG9040A_ZG9041A_D[] = { "HK-SL-DIM-A" };
 
 }  // namespace
 
@@ -36,8 +35,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_SR_ZG9040A_ZG9041A_D[] = { {"HK-SL-DIM-A", "Sunricher"} };
+
 extern const PreparedDefinition kDef_SR_ZG9040A_ZG9041A_D{
-    .zigbee_models=kModels_SR_ZG9040A_ZG9041A_D, .zigbee_models_count=sizeof(kModels_SR_ZG9040A_ZG9041A_D)/sizeof(kModels_SR_ZG9040A_ZG9041A_D[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="SR-ZG9040A/ZG9041A-D", .vendor="Sunricher",
@@ -47,6 +48,7 @@ extern const PreparedDefinition kDef_SR_ZG9040A_ZG9041A_D{
     .to_zigbee=kTz_SR_ZG9040A_ZG9041A_D, .to_zigbee_count=sizeof(kTz_SR_ZG9040A_ZG9041A_D)/sizeof(kTz_SR_ZG9040A_ZG9041A_D[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_SR_ZG9040A_ZG9041A_D, .fingerprints_count=sizeof(kFp_SR_ZG9040A_ZG9041A_D)/sizeof(kFp_SR_ZG9040A_ZG9041A_D[0]),
 };
 
 }  // namespace zhc::devices::sunricher

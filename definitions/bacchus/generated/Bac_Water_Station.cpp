@@ -35,7 +35,6 @@ const FzConverter* const kFz_Water_Station[] = {
     &::zhc::generic::kFzIasZone,
 };
 
-constexpr const char* kModels_Water_Station[] = { "Water_Station", "Water_Station.Modkam" };
 
 constexpr Expose kExp_Water_Station[] = {
     // On/off pumps + beeper. State exposed once at Tier-1 — multi-endpoint
@@ -77,8 +76,13 @@ constexpr ::zhc::EndpointLabel kEndpoints_Water_Station[] = { {"1", 1}, {"2", 2}
 
 }  // namespace
 
+constexpr FingerprintPair kFp_Water_Station[] = {
+    {"Water_Station", "Bacchus"},
+    {"Water_Station.Modkam", "Bacchus"},
+};
+
 extern const PreparedDefinition kDef_Water_Station{
-    .zigbee_models=kModels_Water_Station, .zigbee_models_count=sizeof(kModels_Water_Station)/sizeof(kModels_Water_Station[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="Water_Station", .vendor="Bacchus",
@@ -90,6 +94,7 @@ extern const PreparedDefinition kDef_Water_Station{
     .bindings=kBind_Water_Station, .bindings_count=sizeof(kBind_Water_Station)/sizeof(kBind_Water_Station[0]),
     .endpoint_map       = kEndpoints_Water_Station,
     .endpoint_map_count = sizeof(kEndpoints_Water_Station)/sizeof(kEndpoints_Water_Station[0]),
+    .fingerprints=kFp_Water_Station, .fingerprints_count=sizeof(kFp_Water_Station)/sizeof(kFp_Water_Station[0]),
 };
 
 }  // namespace zhc::devices::bacchus

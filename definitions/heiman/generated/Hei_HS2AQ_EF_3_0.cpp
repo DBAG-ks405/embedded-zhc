@@ -14,7 +14,6 @@ const FzConverter* const kFz_HS2AQ_EF_3_0[] = {
     &::zhc::heiman::kFzHeimanAirQuality,
 };
 
-constexpr const char* kModels_HS2AQ_EF_3_0[] = { "HS2AQ-EF-3.0" };
 
 }  // namespace
 
@@ -30,8 +29,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_HS2AQ_EF_3_0[] = { {"HS2AQ-EF-3.0", "HEIMAN"} };
+
 extern const PreparedDefinition kDef_HS2AQ_EF_3_0{
-    .zigbee_models=kModels_HS2AQ_EF_3_0, .zigbee_models_count=sizeof(kModels_HS2AQ_EF_3_0)/sizeof(kModels_HS2AQ_EF_3_0[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="HS2AQ-EF-3.0", .vendor="Heiman",
@@ -41,6 +42,7 @@ extern const PreparedDefinition kDef_HS2AQ_EF_3_0{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_HS2AQ_EF_3_0, .fingerprints_count=sizeof(kFp_HS2AQ_EF_3_0)/sizeof(kFp_HS2AQ_EF_3_0[0]),
 };
 
 }  // namespace zhc::devices::heiman

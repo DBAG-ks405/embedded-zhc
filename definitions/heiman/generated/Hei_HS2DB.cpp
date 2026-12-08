@@ -15,7 +15,6 @@ const FzConverter* const kFz_HS2DB[] = {
 const TzConverter* const kTz_HS2DB[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_HS2DB[] = { "DoorBell-EM" };
 
 }  // namespace
 
@@ -37,8 +36,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_HS2DB[] = { {"DoorBell-EM", "HEIMAN"} };
+
 extern const PreparedDefinition kDef_HS2DB{
-    .zigbee_models=kModels_HS2DB, .zigbee_models_count=sizeof(kModels_HS2DB)/sizeof(kModels_HS2DB[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="HS2DB", .vendor="Heiman",
@@ -48,6 +49,7 @@ extern const PreparedDefinition kDef_HS2DB{
     .to_zigbee=kTz_HS2DB, .to_zigbee_count=sizeof(kTz_HS2DB)/sizeof(kTz_HS2DB[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_HS2DB, .fingerprints_count=sizeof(kFp_HS2DB)/sizeof(kFp_HS2DB[0]),
 };
 
 }  // namespace zhc::devices::heiman

@@ -9,12 +9,13 @@
 namespace zhc::devices::muller_licht {
 namespace {
 
-constexpr const char* kModels_D404021[] = { "tint Smart Switch" };
 
 }  // namespace
 
+constexpr FingerprintPair kFp_D404021[] = { {"tint Smart Switch", "MLI"}, {"switch01", "MLI"} };
+
 extern const PreparedDefinition kDef_D404021{
-    .zigbee_models=kModels_D404021, .zigbee_models_count=sizeof(kModels_D404021)/sizeof(kModels_D404021[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="404021", .vendor="MullerLicht",
@@ -24,6 +25,7 @@ extern const PreparedDefinition kDef_D404021{
     .to_zigbee=kTzMullerLichtOnOff, .to_zigbee_count=kTzMullerLichtOnOffCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsMullerLichtOnOff, .bindings_count=kBindingsMullerLichtOnOffCount,
+    .fingerprints=kFp_D404021, .fingerprints_count=sizeof(kFp_D404021)/sizeof(kFp_D404021[0]),
 };
 
 }  // namespace zhc::devices::muller_licht

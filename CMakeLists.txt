@@ -318,7 +318,6 @@ add_library(zhc_definitions OBJECT
     definitions/tuya/TS0504A.cpp
     definitions/tuya/TS030F.cpp
     definitions/tuya/TS0218.cpp
-    definitions/tuya/TS0219.cpp
     definitions/tuya/TS0111.cpp
     definitions/tuya/TZE200_dust.cpp
     definitions/tuya/TZE200_purifier.cpp
@@ -984,6 +983,15 @@ target_link_libraries(zhc_lumi_aqara_fixes_tests PRIVATE zhc_definitions)
 add_executable(zhc_tuya_matcher_tests tests/test_tuya_matcher.cpp)
 target_link_libraries(zhc_tuya_matcher_tests PRIVATE zhc_runtime)
 
+# Matcher Pass 0: exact (modelID, manufacturerName) fingerprint pairs, plus
+# null-safe zigbee_models for fingerprint-only defs.
+add_executable(zhc_fingerprint_match_tests tests/test_fingerprint_match.cpp)
+target_link_libraries(zhc_fingerprint_match_tests PRIVATE zhc_runtime)
+
+# Tz dispatch: cluster override, read-back request, transition helpers.
+add_executable(zhc_dispatch_tz_override_tests tests/test_dispatch_tz_override.cpp)
+target_link_libraries(zhc_dispatch_tz_override_tests PRIVATE zhc_runtime)
+
 add_executable(zhc_tuya_dp_tests tests/test_tuya_dp.cpp)
 target_link_libraries(zhc_tuya_dp_tests PRIVATE zhc_parser)
 
@@ -1032,6 +1040,16 @@ target_link_libraries(zhc_tz_generic_tests PRIVATE zhc_definitions)
 
 add_executable(zhc_color_tests tests/test_color.cpp)
 target_link_libraries(zhc_color_tests PRIVATE zhc_definitions)
+
+# z2m `transition` in the shared light encoders, the on/off fade through
+# genLevelCtrl and kTzColorEnhancedHue.
+add_executable(zhc_light_transition_tests tests/test_light_transition.cpp)
+target_link_libraries(zhc_light_transition_tests PRIVATE zhc_definitions)
+
+# z2m brightness / color_temp / hue / saturation move + step and
+# color_temp_startup (write + report).
+add_executable(zhc_light_move_step_tests tests/test_light_move_step.cpp)
+target_link_libraries(zhc_light_move_step_tests PRIVATE zhc_definitions)
 
 add_executable(zhc_tuya_tz_tests tests/test_tuya_tz.cpp)
 target_link_libraries(zhc_tuya_tz_tests PRIVATE zhc_definitions)
@@ -3552,6 +3570,8 @@ add_test(NAME zhc_wave_d_tests        COMMAND zhc_wave_d_tests)
 add_test(NAME zhc_wave_e_tests        COMMAND zhc_wave_e_tests)
 add_test(NAME zhc_lumi_registry_tests COMMAND zhc_lumi_registry_tests)
 add_test(NAME zhc_tuya_matcher_tests  COMMAND zhc_tuya_matcher_tests)
+add_test(NAME zhc_fingerprint_match_tests COMMAND zhc_fingerprint_match_tests)
+add_test(NAME zhc_dispatch_tz_override_tests COMMAND zhc_dispatch_tz_override_tests)
 add_test(NAME zhc_tuya_dp_tests       COMMAND zhc_tuya_dp_tests)
 add_test(NAME zhc_tuya_calibration_tests COMMAND zhc_tuya_calibration_tests)
 add_test(NAME zhc_tuya_mcu_sync_time_tests COMMAND zhc_tuya_mcu_sync_time_tests)
@@ -3569,6 +3589,8 @@ add_test(NAME zhc_tuya_factories_tests     COMMAND zhc_tuya_factories_tests)
 add_test(NAME zhc_tuya_devices_tests       COMMAND zhc_tuya_devices_tests)
 add_test(NAME zhc_tz_generic_tests          COMMAND zhc_tz_generic_tests)
 add_test(NAME zhc_color_tests               COMMAND zhc_color_tests)
+add_test(NAME zhc_light_transition_tests     COMMAND zhc_light_transition_tests)
+add_test(NAME zhc_light_move_step_tests      COMMAND zhc_light_move_step_tests)
 add_test(NAME zhc_tuya_tz_tests             COMMAND zhc_tuya_tz_tests)
 add_test(NAME zhc_tuya_dp_onoff_words_tests COMMAND zhc_tuya_dp_onoff_words_tests)
 add_test(NAME zhc_tuya_switch_reports_tests COMMAND zhc_tuya_switch_reports_tests)
@@ -3944,10 +3966,14 @@ add_test(NAME zhc_fixtures
 # Fingerprint-collision audit: fails when a Tuya (model+manu) or
 # plain (model) bucket has two cpps claiming the same key AND the
 # registry's first pick has fewer wired axes than another candidate
-# of the SAME vendor. Cross-vendor collisions (legitimate whitelabel
-# overlaps) are informational.
+# of the SAME vendor. Cross-vendor weak picks are informational, but a
+# plain modelID listed by defs of different vendors must be in
+# tools/collision_allowlist.txt with its upstream reason (stale entries and
+# entries without a reason fail too).
 add_test(NAME zhc_collision_audit
          COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_collisions.py)
+add_test(NAME zhc_collision_audit_selftest
+         COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/test_audit_collisions.py)
 
 # Legacy Tuya action-name guard: pins kFzTuya{OnOff,Multi,Button}Action
 # usage to its 2026-05-15 baseline. New uses (or growth in an existing

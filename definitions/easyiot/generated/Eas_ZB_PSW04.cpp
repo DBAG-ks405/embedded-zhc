@@ -17,7 +17,6 @@ const FzConverter* const kFz_ZB_PSW04[] = {
 const TzConverter* const kTz_ZB_PSW04[] = {
     &::zhc::generic::kTzOnOff,
 };
-constexpr const char* kModels_ZB_PSW04[] = { "ZB-PSW04" };
 
 constexpr Expose kExposes_ZB_PSW04[] = {
     {"state", ExposeType::Binary, Access::StateSet, nullptr, nullptr, nullptr, 0},
@@ -31,8 +30,10 @@ constexpr ::zhc::EndpointLabel kEndpoints_ZB_PSW04[] = { {"l1", 1}, {"l2", 2}, {
 
 }  // namespace
 
+constexpr FingerprintPair kFp_ZB_PSW04[] = { {"ZB-PSW04", "easyiot"} };
+
 extern const PreparedDefinition kDef_ZB_PSW04{
-    .zigbee_models=kModels_ZB_PSW04, .zigbee_models_count=sizeof(kModels_ZB_PSW04)/sizeof(kModels_ZB_PSW04[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="ZB-PSW04", .vendor="Easyiot",
@@ -44,6 +45,7 @@ extern const PreparedDefinition kDef_ZB_PSW04{
     .bindings=kBindings_ZB_PSW04, .bindings_count=sizeof(kBindings_ZB_PSW04)/sizeof(kBindings_ZB_PSW04[0]),
     .endpoint_map       = kEndpoints_ZB_PSW04,
     .endpoint_map_count = sizeof(kEndpoints_ZB_PSW04)/sizeof(kEndpoints_ZB_PSW04[0]),
+    .fingerprints=kFp_ZB_PSW04, .fingerprints_count=sizeof(kFp_ZB_PSW04)/sizeof(kFp_ZB_PSW04[0]),
 };
 
 }  // namespace zhc::devices::easyiot

@@ -24,6 +24,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_Gen_ZG_101ZD[] = { {"HS101ZD", "HYSYIOT"}, {"HS101Z_D_1", "HYSYIOT"} };
+
 extern const PreparedDefinition kDefGen_ZG_101ZD{
     .zigbee_models=kModelsGen_ZG_101ZD,.zigbee_models_count=sizeof(kModelsGen_ZG_101ZD)/sizeof(kModelsGen_ZG_101ZD[0]),
     .manufacturer_name_prefix=nullptr,.manufacturer_names=nullptr,
@@ -35,5 +37,6 @@ extern const PreparedDefinition kDefGen_ZG_101ZD{
     .to_zigbee=nullptr,.to_zigbee_count=0,
     .configure=nullptr,.on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_Gen_ZG_101ZD, .fingerprints_count=sizeof(kFp_Gen_ZG_101ZD)/sizeof(kFp_Gen_ZG_101ZD[0]),
 };
 }

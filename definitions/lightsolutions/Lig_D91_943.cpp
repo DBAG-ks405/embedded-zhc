@@ -45,6 +45,8 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end Tier 2 override block ---
 
+constexpr FingerprintPair kFp_D91_943[] = { {"01F", "Light"} };
+
 extern const PreparedDefinition kDef_D91_943{
     .zigbee_models=kModels_D91_943, .zigbee_models_count=sizeof(kModels_D91_943)/sizeof(kModels_D91_943[0]),
     .manufacturer_name_prefix=nullptr,
@@ -56,6 +58,7 @@ extern const PreparedDefinition kDef_D91_943{
     .to_zigbee=kTz_D91_943, .to_zigbee_count=sizeof(kTz_D91_943)/sizeof(kTz_D91_943[0]),
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_D91_943, .fingerprints_count=sizeof(kFp_D91_943)/sizeof(kFp_D91_943[0]),
 };
 
 }  // namespace zhc::devices::lightsolutions

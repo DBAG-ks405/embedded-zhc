@@ -10,12 +10,13 @@ namespace zhc::devices::muller_licht {
 namespace {
 
 
-constexpr const char* kModels_D45727[] = { "Bulb white" };
 
 }  // namespace
 
+constexpr FingerprintPair kFp_D45727[] = { {"Bulb white", "MLI"} };
+
 extern const PreparedDefinition kDef_D45727{
-    .zigbee_models=kModels_D45727, .zigbee_models_count=sizeof(kModels_D45727)/sizeof(kModels_D45727[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="45727", .vendor="MullerLicht",
@@ -26,6 +27,7 @@ extern const PreparedDefinition kDef_D45727{
     .configure=nullptr, .on_event=nullptr,
     .bindings                 = kBindingsMullerLichtCTLight,
     .bindings_count           = kBindingsMullerLichtCTLightCount,
+    .fingerprints=kFp_D45727, .fingerprints_count=sizeof(kFp_D45727)/sizeof(kFp_D45727[0]),
 };
 
 }  // namespace zhc::devices::muller_licht

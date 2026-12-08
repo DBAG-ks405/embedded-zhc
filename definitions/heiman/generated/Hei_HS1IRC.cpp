@@ -11,7 +11,6 @@ const FzConverter* const kFz_HS1IRC[] = {
     &::zhc::generic::kFzBattery,
 };
 
-constexpr const char* kModels_HS1IRC[] = { "IRControl-EM" };
 
 }  // namespace
 
@@ -27,8 +26,10 @@ constexpr BindingSpec kAutoBindings[] = {
 };
 // --- end auto-generated block ---
 
+constexpr FingerprintPair kFp_HS1IRC[] = { {"IRControl-EM", "HEIMAN"} };
+
 extern const PreparedDefinition kDef_HS1IRC{
-    .zigbee_models=kModels_HS1IRC, .zigbee_models_count=sizeof(kModels_HS1IRC)/sizeof(kModels_HS1IRC[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="HS1IRC", .vendor="Heiman",
@@ -38,6 +39,7 @@ extern const PreparedDefinition kDef_HS1IRC{
     .to_zigbee=nullptr, .to_zigbee_count=0,
     .configure=nullptr, .on_event=nullptr,
 .bindings=kAutoBindings,.bindings_count=sizeof(kAutoBindings)/sizeof(kAutoBindings[0]),
+    .fingerprints=kFp_HS1IRC, .fingerprints_count=sizeof(kFp_HS1IRC)/sizeof(kFp_HS1IRC[0]),
 };
 
 }  // namespace zhc::devices::heiman

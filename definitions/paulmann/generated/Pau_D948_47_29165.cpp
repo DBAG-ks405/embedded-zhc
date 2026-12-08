@@ -8,11 +8,12 @@
 
 namespace zhc::devices::paulmann {
 namespace {
-constexpr const char* kModels_D948_47_29165[] = { "RGBW" };
 }  // namespace
 
+constexpr FingerprintPair kFp_D948_47_29165[] = { {"RGBW", "Paulmann Licht GmbH"} };
+
 extern const PreparedDefinition kDef_D948_47_29165{
-    .zigbee_models=kModels_D948_47_29165, .zigbee_models_count=sizeof(kModels_D948_47_29165)/sizeof(kModels_D948_47_29165[0]),
+    .zigbee_models=nullptr, .zigbee_models_count=0,
     .manufacturer_name_prefix=nullptr,
     .manufacturer_names=nullptr, .manufacturer_names_count=0,
     .model="948.47/29165", .vendor="Paulmann",
@@ -22,6 +23,7 @@ extern const PreparedDefinition kDef_D948_47_29165{
     .to_zigbee=kTzPaulmannColorCTLight, .to_zigbee_count=kTzPaulmannColorCTLightCount,
     .configure=nullptr, .on_event=nullptr,
     .bindings=kBindingsPaulmannColorCTLight, .bindings_count=kBindingsPaulmannColorCTLightCount,
+    .fingerprints=kFp_D948_47_29165, .fingerprints_count=sizeof(kFp_D948_47_29165)/sizeof(kFp_D948_47_29165[0]),
 };
 
 }  // namespace zhc::devices::paulmann
